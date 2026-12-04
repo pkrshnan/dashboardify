@@ -117,6 +117,8 @@ Home screen tokens ([design/README.md](design/README.md#look)).
   every page fills the rest of the window, so a page's own index column sits against it.
 - **Tab bar:** a capsule 16 px from the edges above the home indicator, blurred `fill`; 11 px
   names; Search a round centre button. Pages pad their bottom to clear it; "‹ Home" links go.
+  Tapping the current tab goes back to its first screen, and there scrolls to the top, as in iOS.
+  It hides while a text field has the keyboard.
 - **Command bar:** 640 px, 15% from the top, `fill` with a `line-3` hairline and 12 px corners
   over a dimmed page; 17 px input, 40 px rows (44 on the phone, a full-height sheet), selected
   row `line-2`, section names and the key footer in text-3.

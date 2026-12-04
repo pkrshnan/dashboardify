@@ -199,6 +199,14 @@ zooming into text boxes under 16 px; pinch zoom still works.
 Weight 200 only for hero, 300 for large and display. Formats: "3 Nov", 24-hour times, "7h 12m",
 "3d late".
 
+**iPhone:** the page should feel like an installed app. Taps don't flash grey or double-tap zoom;
+pressed buttons and tabs dim to 55%. Full-height views use `100dvh`, so Safari's bars don't cut
+them off. Padding clears every safe-area inset, the notch side in landscape too. Lists and menus
+that scroll inside the page stop at their ends (`overscroll-behavior: contain`) instead of
+scrolling the page behind; the page itself keeps iOS's bounce. Tabs, tap-to-top and the keyboard
+are in [navigation.md](../navigation.md#look). Phone numbers aren't turned into links. Safari 26
+ignores `theme-color` and tints its bars from the page background, which is already `background`.
+
 ## Not done yet
 
 Health rows outside their band first; a strain target from recovery; light mode.
