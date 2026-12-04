@@ -3,7 +3,7 @@
 // calendar it goes on, and which real place "at …" was found as. Return adds it. Until a calendar is connected, Event is off and everything becomes
 // a reminder.
 
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { CaptureKind } from "../../src/capture/parse";
 import type { CaptureHints } from "../../src/home/calendar";
 import type { CaptureResult, Token } from "../api";
@@ -273,21 +273,28 @@ interface MirrorProps {
   onInput: (text: string) => void;
 }
 
-/** A transparent input over a copy of its text, so phrases can be highlighted as you type. */
+/**
+ * A transparent input over a copy of its text, so phrases can be highlighted as you type. Once
+ * the line is wider than the box the input scrolls to keep the caret in view, and the copy has
+ * to scroll with it, or the caret drifts off the text and the end of the line can't be seen.
+ */
 function Mirror({ text, shown, color, input, busy, onInput }: MirrorProps) {
+  const copy = useRef<HTMLDivElement | null>(null);
+  useScrollWith(input, copy, text);
   return (
     <div class="capture-field">
       <div class="capture-mirror" aria-hidden="true">
-        {segments(text, shown?.parse).map((run, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: runs have no identity beyond their order
-          <span
-            key={i}
-            class={run.kind ? `mark-${run.kind}` : undefined}
-            style={markStyle(run.kind, color)}
-          >
-            {run.text}
-          </span>
-        ))}
+        <div ref={copy} class="capture-mirror-text">
+          {segments(text, shown?.parse).map((run, i) => (
+            <span
+              key={i}
+              class={run.kind ? `mark-${run.kind}` : undefined}
+              style={markStyle(run.kind, color)}
+            >
+              {run.text}
+            </span>
+          ))}
+        </div>
       </div>
       <input
         ref={input}
@@ -296,12 +303,50 @@ function Mirror({ text, shown, color, input, busy, onInput }: MirrorProps) {
         placeholder="Lunch with Sam tomorrow 12:30–13:30, or Call dentist Fri 10:00"
         enterKeyHint="done"
         autocomplete="off"
+        autocapitalize="sentences"
         value={text}
         readOnly={busy}
         onInput={(e) => onInput(e.currentTarget.value)}
       />
     </div>
   );
+}
+
+/**
+ * Moves `copy` by the input's horizontal scroll. The browser scrolls the input after it lays out
+ * the new text, and moving the caret by tap, arrow or the iOS cursor drag scrolls it without an
+ * input event, so this follows the input's own scroll events as well as each change of text.
+ */
+function useScrollWith(
+  input: { current: HTMLInputElement | null },
+  copy: { current: HTMLElement | null },
+  text: string,
+) {
+  useLayoutEffect(() => {
+    const field = input.current;
+    if (!field) {
+      return;
+    }
+    const follow = () => {
+      if (copy.current) {
+        copy.current.style.transform = `translateX(${-field.scrollLeft}px)`;
+      }
+    };
+    follow();
+    const frame = requestAnimationFrame(follow);
+    const events = ["scroll", "keyup", "select", "focus", "blur", "pointerup"] as const;
+    for (const name of events) {
+      field.addEventListener(name, follow);
+    }
+    document.addEventListener("selectionchange", follow);
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const name of events) {
+        field.removeEventListener(name, follow);
+      }
+      document.removeEventListener("selectionchange", follow);
+    };
+  }, [input, copy, text]);
 }
 
 /** Event phrases are filled with the calendar's colour; reminders keep the dashed outline. */

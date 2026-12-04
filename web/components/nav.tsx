@@ -2,7 +2,7 @@
 // (web/modules/nav.ts has the rules). Under 1200 px the sidebar is an icon rail; each name stays
 // as the link's accessible name and tooltip.
 
-import { href } from "../lib/router";
+import { href, parseAddress } from "../lib/router";
 import { pagePath, phoneTabs, sidebarGroups } from "../modules/nav";
 import type { Module } from "../modules/types";
 import { Icon } from "./icons";
@@ -46,7 +46,10 @@ function NavLink({ module, current }: { module: Module; current: boolean }) {
   );
 }
 
-/** The phone's tabs, with More last while some pages don't fit. */
+/**
+ * The phone's tabs, with More last while some pages don't fit. As in iOS, tapping the tab you are
+ * on goes back to its first screen, and on that screen scrolls to the top.
+ */
 export function TabBar({ modules, current, more }: Props & { more: Module }) {
   const { tabs, more: under } = phoneTabs(modules);
   const shown = under.length > 0 ? [...tabs, more] : tabs;
@@ -58,6 +61,13 @@ export function TabBar({ modules, current, more }: Props & { more: Module }) {
           key={m.id}
           href={href(pagePath(m))}
           aria-current={m.id === current || (m === more && inMore) ? "page" : undefined}
+          onClick={(event) => {
+            if (parseAddress(window.location.hash).path === pagePath(m)) {
+              // The link would only drop the page's state (Day or Week) and stay where it is.
+              event.preventDefault();
+              scrollToTop();
+            }
+          }}
         >
           <Icon name={m.icon} size={22} />
           <span>{m.title}</span>
@@ -65,4 +75,9 @@ export function TabBar({ modules, current, more }: Props & { more: Module }) {
       ))}
     </nav>
   );
+}
+
+function scrollToTop(): void {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
 }

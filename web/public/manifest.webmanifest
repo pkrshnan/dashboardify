@@ -1,7 +1,9 @@
 {
   "name": "Command center",
   "short_name": "Command center",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0C0C0E",
   "theme_color": "#0C0C0E",

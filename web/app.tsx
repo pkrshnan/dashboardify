@@ -160,4 +160,6 @@ function useMedia(query: string): boolean {
 const root = document.getElementById("app");
 if (root) {
   render(<App />, root);
+  // Without a touch listener Safari never applies :active, so a pressed button wouldn't dim.
+  document.addEventListener("touchstart", () => undefined, { passive: true });
 }
