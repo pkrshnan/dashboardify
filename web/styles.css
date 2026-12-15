@@ -64,6 +64,9 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
+  /* As in an app: no grey flash on a tap, and no double-tap zoom (pinch still zooms). */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button,
@@ -285,6 +288,7 @@ h2 {
   flex: 1;
   min-width: 0;
   height: 24px;
+  overflow: hidden;
   font-size: var(--type-body);
   line-height: 24px;
 }
@@ -299,6 +303,13 @@ h2 {
 
 .capture-mirror {
   pointer-events: none;
+}
+
+/* Moved by the input's scroll (useScrollWith in capture.tsx). */
+.capture-mirror-text {
+  width: max-content;
+  min-width: 100%;
+  will-change: transform;
 }
 
 .capture-field input {
@@ -583,6 +594,7 @@ button.link {
 /* Earlier hours sit above the top, scrolled out of view. Padding matches SCROLL_PAD_PX. */
 .timeline-scroll {
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 10px 0;
   scrollbar-width: thin;
   scrollbar-color: var(--line-3) transparent;
@@ -1357,6 +1369,7 @@ button.link {
   justify-content: center;
   padding: 12vh 16px 16px;
   background: rgba(0, 0, 0, 0.6);
+  overscroll-behavior: contain;
 }
 
 .dialog {
@@ -2503,7 +2516,7 @@ button.link {
 
 .frame {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .frame-page {
@@ -2515,7 +2528,7 @@ button.link {
   position: sticky;
   top: 0;
   width: 220px;
-  height: 100vh;
+  height: 100dvh;
   flex: none;
   padding: 20px 12px;
   display: flex;
@@ -2585,8 +2598,8 @@ button.link {
 
 .tab-bar {
   position: fixed;
-  left: 16px;
-  right: 16px;
+  left: calc(16px + env(safe-area-inset-left));
+  right: calc(16px + env(safe-area-inset-right));
   bottom: calc(14px + env(safe-area-inset-bottom));
   z-index: 20;
   height: 64px;
@@ -2598,6 +2611,10 @@ button.link {
   border: 1px solid var(--line-2);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+  /* A long press on a tab is a tap held, not a link preview or a text selection. */
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .tab-bar a {
@@ -2654,7 +2671,7 @@ button.link {
 .lists {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .list-index {
@@ -2805,6 +2822,7 @@ button.link {
   max-width: 280px;
   max-height: 320px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line-3) transparent;
   padding: 5px;
@@ -3512,7 +3530,7 @@ button.link {
 .habits {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .habit-list {
@@ -4189,7 +4207,7 @@ button.habit-cell {
   --good: #30d158;
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .lift-index {
@@ -4756,7 +4774,7 @@ button.lift-row {
 .lift-toast {
   position: fixed;
   left: 50%;
-  bottom: 32px;
+  bottom: calc(32px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -4910,4 +4928,35 @@ button.lift-row {
 /* In the side column, line the way back up with the title under it. */
 .lift-back.side {
   margin: 0 10px 4px;
+}
+
+/* ---- iPhone: what makes the page act like an app (docs/design/README.md, iPhone) ---- */
+
+@media (max-width: 899px) {
+  /* The notch side in landscape. */
+  .frame-page {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* The keyboard covers the tab bar in an app; here it would ride above the keyboard. */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea):focus)
+    .tab-bar {
+    visibility: hidden;
+  }
+}
+
+/* Touch screens: a pressed control dims, as iOS buttons do. Safari only applies :active on touch
+   when the page listens for touchstart (app.tsx). */
+@media (hover: none) {
+  .tab-bar a,
+  button {
+    transition: opacity 0.15s;
+  }
+
+  .tab-bar a:active,
+  button:not(:disabled):active {
+    opacity: 0.55;
+    transition: none;
+  }
 }
