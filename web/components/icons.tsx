@@ -8,6 +8,7 @@ export type IconName =
   | "health"
   | "activity"
   | "lifting"
+  | "guitar"
   | "settings"
   | "more";
 
@@ -39,6 +40,13 @@ const PATHS: Record<IconName, preact.JSX.Element> = {
   ),
   activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
   lifting: <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />,
+  guitar: (
+    <>
+      <path d="M12.5 8.5c-2-1-4 0-4.6 1.8-.4 1.2-1.2 1.5-2.4 1.9-2.6.9-3.2 4-1.2 6.1l1.4 1.4c2.1 2 5.2 1.4 6.1-1.2.4-1.2.7-2 1.9-2.4 1.8-.6 2.8-2.6 1.8-4.6z" />
+      <circle cx="10.5" cy="13.5" r="1.5" />
+      <path d="M14 10l6-6M18.5 3.5l2 2" />
+    </>
+  ),
   settings: (
     <>
       <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
