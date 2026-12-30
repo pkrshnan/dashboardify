@@ -72,7 +72,7 @@ Apple Reminders.
 | 16 | Day trace: heart rate, steps and skin temperature over a day on the Health page | Built: [day-trace.md](day-trace.md) |
 | 17 | Notifications: Web Push reminders 1 hour and 10 minutes before events, and at a task's due time | Built: [notifications.md](notifications.md); turn it on in Settings › Notifications |
 | 18 | Scenery: painted scenes by time of day, a road for the day's events, a new font | Built: [scenery.md](scenery.md) |
-| 19 | Readwise: minutes read in Books and highlights as day facts, so a Read habit ticks itself | Planned: [readwise.md](readwise.md) |
+| 19 | Readwise: minutes read in Books and highlights as day facts, so a Read habit ticks itself | Built: [readwise.md](readwise.md); connect with `bun run settings readwise connect` |
 
 ## Open questions
 

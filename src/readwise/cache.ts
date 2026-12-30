@@ -151,3 +151,11 @@ export class ReadingCache {
     return Math.max(this.now(), (current?.version ?? 0) + 1);
   }
 }
+
+/** The cache as the habit facts read it: nothing at all until Readwise is connected. */
+export function readingSource(
+  accounts: { get(): unknown },
+  cache: ReadingCache,
+): { connected(): boolean; day(date: string): ReadingDay | undefined } {
+  return { connected: () => accounts.get() !== undefined, day: (date) => cache.day(date) };
+}

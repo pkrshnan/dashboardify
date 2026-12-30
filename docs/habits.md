@@ -85,11 +85,13 @@ registry lists each fact's label, kind, day and default; the page's "Ticks itsel
 | `asleep_min` | minutes, night | `tst_min` | `≥ 420` |
 | `journal` | count | entries under `## Journal` | `≥ 1` |
 | `feel` | 1–5 | the morning check-in | `≥ 1` (checked in at all) |
+| `reading_min` | minutes | Readwise Books' time read that day ([readwise.md](readwise.md)) | `≥ 20` |
+| `highlights` | count | Readwise highlights taken that day | `≥ 1` |
 
 - **Night facts** count for the evening the night started, so Wednesday's square is Wednesday
   night, read from Thursday's note.
 - **Times** compare on a clock that starts at noon, so 00:20 is later than 23:30.
-- **Missing isn't missed.** A fact not in yet (tonight's lights out, today's steps before the
+- **Missing isn't missed.** A fact not in yet (or from Readwise before it is connected) (tonight's lights out, today's steps before the
   day ends) leaves the day pending: no tick, no miss, the streak waits. Today's cumulative facts
   can tick early (8,000 steps by 15:00) but never untick.
 - **A changed rule rewrites the past.** Auto ticks are computed, so raising `steps` to 10,000
