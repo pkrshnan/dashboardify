@@ -39,6 +39,7 @@ export interface ReaderDocument {
   parent_id: string | null;
   word_count: number | null;
   reading_progress: number | null;
+  first_opened_at: string | null;
   last_opened_at: string | null;
 }
 

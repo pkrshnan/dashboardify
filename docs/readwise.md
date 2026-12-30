@@ -30,16 +30,16 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | Area | Decision |
 | --- | --- |
 | Account | One Readwise account. The token from readwise.io/access_token works for all three APIs. |
-| Connect | CLI only, as Strava: `bun run settings readwise connect` takes the token, checks it with `GET /api/v2/auth/` (204), and seals it. `disconnect` deletes the row and the cache; `status` prints the last sync. |
+| Connect | CLI only, as Strava: `bun run settings readwise connect` takes the token, checks it with `GET /api/v2/auth/` (204), and seals it. `disconnect` deletes the row, and the server's next pass clears the cache; `status` prints the last sync. |
 | Secrets | The token sealed in `settings.db` (`readwise_account`, one row), registered for `rotate-key`, `<set>` in `export`. Not in `.env`. |
 | Sync | Every 30 min. Books: the last 3 days each pass, 400 days on the first. Reader and highlights: `updatedAfter` the last pass minus 10 min. Well under 20 requests a minute. A 429 waits its `Retry-After`. |
 | Books minutes | `total_time_seconds / 60` for the day as Books reports it. A 403 (no Books on the account) skips Books quietly. |
-| Reader minutes | Reader has no reading time, so each pass compares a document's progress with the last seen: `(new − old) × word_count / 250` words a minute. It counts for the local day of `last_opened_at`. Progress going back (a reread from the top) counts nothing. Categories `article`, `email`, `rss`, `pdf`, `epub`; not `video`, `tweet`, `highlight`, `note`. The first pass only records progress, so Reader minutes start from connecting. |
+| Reader minutes | Reader has no reading time, so each pass compares a document's progress with the last seen (or 0 for one first opened since the last pass): `(new − old) × word_count / 250` words a minute. It counts for the local day of `last_opened_at`. Progress going back (a reread from the top) counts nothing. Categories `article`, `email`, `rss`, `pdf`, `epub`; not `video`, `tweet`, `highlight`, `note`. The first pass only records progress, for documents touched in the last 30 days (the whole library could take many minutes at 20 requests a minute), so Reader minutes start from connecting. |
 | `reading_min` | Books minutes plus Reader minutes, rounded. A Books session on an article you also read in Reader can count twice; rare enough to accept. Default rule `≥ 20`. |
 | `highlights` | Highlights with `highlighted_at` on the day, any source, deleted ones left out. Default rule `≥ 1`. |
 | Missing | With Readwise not connected, both facts are left out, so the day stays pending and never counts as missed. Once connected, a day with no reading is `0`. |
-| Cache | `$DATA_PATH/readwise-cache.db`: `days (date, books_seconds, reader_words, highlights, update_time)` and `documents (id, progress, word_count)`. Disposable; deleting it means a resync and loses Reader minutes already counted. |
-| Facts | `FactReader` keys its per-day cache on the day row's `update_time` alongside the files' mtimes. A changed day calls `SummaryScheduler.touchDate`, so Today and the Habits page refresh. |
+| Cache | `$DATA_PATH/readwise-cache.db`: `days (date, books_seconds, reader_words, update_ms)`, `documents (id, progress)`, `highlights (id, date)` and the passes' `cursors`. Disposable; deleting it means a resync and loses Reader minutes already counted. |
+| Facts | `FactReader` keys its per-day cache on the day row's `update_time` alongside the files' mtimes. Today and the Habits page read facts on request, so a sync shows on the next load. |
 | Day | Local dates from `vault.timeZone`; Books' dates are already local to the session. |
 | Tests | `test/readwise/fake-readwise.ts` for the three APIs; no network. |
 

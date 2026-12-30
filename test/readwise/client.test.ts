@@ -36,6 +36,7 @@ function doc(id: string, updated: string) {
     parent_id: null,
     word_count: 1000,
     reading_progress: 0.5,
+    first_opened_at: updated,
     last_opened_at: updated,
     updated_at: updated,
   };
