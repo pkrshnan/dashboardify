@@ -79,15 +79,15 @@ function showHabits(params: Record<string, string> = {}, isPhone = false) {
 const writes = () => calls.filter((c) => c.method !== "GET");
 
 describe("Habits page", () => {
-  test("shows each habit's cadence, streak and grid; a weekly one has this week's dots", async () => {
+  test("shows this week with each habit's cadence, then its streak and grid", async () => {
     const page = showHabits();
 
     await page.findAllByText("Read");
     await waitFor(() => expect(page.container.querySelectorAll(".habit-cell.done").length).toBe(1));
 
     expect(page.getByText("26 of 30, last 30 days")).toBeTruthy();
-    expect(page.getByText("3× a week · Lifting")).toBeTruthy();
-    expect(page.getByRole("group", { name: "1 of 3 this week" })).toBeTruthy();
+    expect(page.getByText("1 of 3 · Lifting")).toBeTruthy();
+    expect(page.getByRole("group", { name: "Read this week" }).children).toHaveLength(7);
     expect(page.getByText("Thursday 12 Nov · 0 of 2 done today")).toBeTruthy();
   });
 
@@ -103,16 +103,17 @@ describe("Habits page", () => {
     expect(squares[35]?.className).toBe("habit-cell pending today");
   });
 
-  test("the next dot ticks today, then the day before; the last filled one unticks", async () => {
+  test("a dot ticks or unticks its day, and days to come can't be ticked", async () => {
     const page = showHabits();
     await page.findAllByText("Lift");
 
-    fireEvent.click(await page.findByRole("button", { name: "Untick Tue 10 Nov" }));
+    fireEvent.click(await page.findByRole("button", { name: "Lift, Tue 10 Nov · done" }));
     await waitFor(() => expect(writes()).toHaveLength(1));
-    fireEvent.click(await page.findByRole("button", { name: "Tick Thu 12 Nov" }));
+    fireEvent.click(page.getByRole("button", { name: "Lift, Thu 12 Nov · not done" }));
 
-    // Shown at once: today is done, so the next dot is for yesterday.
-    expect(page.getByRole("button", { name: "Tick Wed 11 Nov" })).toBeTruthy();
+    // Shown at once, before the server answers.
+    expect(page.getByRole("button", { name: "Lift, Thu 12 Nov · done" })).toBeTruthy();
+    expect(page.getByRole("button", { name: "Lift, Fri 13 Nov" })).toHaveProperty("disabled", true);
     await waitFor(() => expect(writes()).toHaveLength(2));
     expect(writes().map((c) => [c.url, c.body])).toEqual([
       ["/v1/habits/lift:mark", { day: { year: 2026, month: 11, day: 10 }, done: false }],
@@ -120,17 +121,15 @@ describe("Habits page", () => {
     ]);
   });
 
-  test("the small tick marks today, and a square fixes its day", async () => {
+  test("a square fixes its day", async () => {
     const page = showHabits();
     await page.findAllByText("Read");
 
-    fireEvent.click(page.getByRole("button", { name: "Tick Read for today" }));
     const square = await page.findAllByRole("button", { name: "Wed 11 Nov · not done" });
     fireEvent.click(square[0] as HTMLElement);
 
-    await waitFor(() => expect(writes()).toHaveLength(2));
+    await waitFor(() => expect(writes()).toHaveLength(1));
     expect(writes().map((c) => [c.url, c.body])).toEqual([
-      ["/v1/habits/read:mark", { day: TODAY, done: true }],
       ["/v1/habits/read:mark", { day: { year: 2026, month: 11, day: 11 }, done: true }],
     ]);
   });
@@ -146,9 +145,9 @@ describe("Habits page", () => {
         answer = () => resolve(slow(url, init));
       })) as typeof fetch;
 
-    fireEvent.click(page.getByRole("button", { name: "Tick Read for today" }));
+    fireEvent.click(page.getByRole("button", { name: "Read, Thu 12 Nov · not done" }));
 
-    expect(page.getByRole("button", { name: "Untick Read for today" })).toBeTruthy();
+    expect(page.getByRole("button", { name: "Read, Thu 12 Nov · done" })).toBeTruthy();
     answer();
   });
 
@@ -217,10 +216,11 @@ describe("Habits page", () => {
     });
   });
 
-  test("on the phone the grid only shows; a habit's own screen fixes this week", async () => {
+  test("on the phone the grids only show; the dots and a habit's own screen fix this week", async () => {
     const list = showHabits({}, true);
     await list.findAllByText("Read");
-    expect(list.queryAllByRole("button", { name: /Nov · / })).toEqual([]);
+    expect(list.queryAllByRole("button", { name: /^\w+ \d+ Nov · / })).toEqual([]);
+    expect(await list.findByRole("button", { name: "Read, Wed 11 Nov · not done" })).toBeTruthy();
     list.unmount();
 
     const one = showHabits({ habit: "read" }, true);
@@ -232,9 +232,6 @@ describe("Habits page", () => {
     fireEvent.click(wednesday);
 
     await waitFor(() => expect(writes()).toHaveLength(1));
-    expect(one.getByRole("button", { name: "Sun 15 Nov · before it started" })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    expect(one.getByRole("button", { name: "Sun 15 Nov" })).toHaveProperty("disabled", true);
   });
 });

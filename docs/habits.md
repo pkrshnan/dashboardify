@@ -112,25 +112,25 @@ day before for "yesterday" or "last night"), and speaks the streak ("Ticked Medi
 A `habits` module at `#/habits/<habit>` (`new` for a new one), sidebar group 2, More on the phone,
 keys `g b`. Look: [design/README.md](design/README.md#habits-page).
 
-- Habits page: a row per habit with its name, cadence and source, the streak with the 30-day
-  count (orange "Missed yesterday" when today decides it), a 20 px tick for today beside the
-  name, and a GitHub-style grid of the last 36 weeks (Monday to Sunday, top to bottom) to the
-  right edge. Cells: the habit's colour
-  when done, grey when missed, outlined when not scheduled, a ring on today. Tapping a cell fixes
-  that day. A `N a week` habit's grid is one square per week instead, its colour once the week
-  is met, grey when it wasn't, dashed while this week is open; it only shows, so twelve weeks of
-  running read as twelve filled squares. Under its streak, this week as N dots, one filled per day
-  done: the next empty dot ticks today, or once today is done the latest open day this week (a run
-  logged late), and the last filled one unticks the latest day ticked by hand.
-- Clicking a habit opens its settings beside the list; clicking it again, ×, or Escape closes
-  them, and `#/habits` alone has no panel so the grids get the width. The settings: name, "How often" (Every day, Weekly
-  with − and +, Set days with seven day buttons), "Ticks itself from", colour, Pause, Archive.
-  "+ New habit" opens the same form empty; adding one says "Added Stretch." and clears it for the
-  next.
-- Phone: the list with 23 weeks per grid (read-only) and a 22 px tick beside the name (44 px to
-  tap); "+" opens a New habit screen with the same fields. A habit's own screen has this week's
-  seven days to tap, to fix one.
-- Today: a row of chips under the focus row, one per habit due today or done; tap ticks or
+- **This week:** a panel with a row per habit: its name, then its cadence and source ("Sun–Thu ·
+  by 23:30", or "2 of 3 · Lifting" for `N a week`), then a dot per day, Monday first. Filled in the
+  habit's colour when done, a coloured ring when not, a grey ring when not scheduled or still to
+  come, dashed while its fact is pending, and an outer ring on today. Tapping a day up to today
+  ticks or unticks it, on the phone too.
+- **History:** a panel per habit with its streak, the 30-day count (orange "Missed yesterday" when
+  today decides it) and a GitHub-style grid of the last 36 weeks (23 on the phone), Monday at the
+  top; a narrow panel drops the oldest. Squares: the habit's colour when done, grey when missed,
+  outlined when not scheduled, a ring on today. On desktop a square is a button that fixes its day;
+  on the phone it only shows. A `N a week` habit has one bar per week instead, its colour once the
+  week is met, grey when it wasn't, dashed while this week is open; it only shows.
+- Clicking a habit's name opens its settings beside the histories (under 1400 px wide, beside This
+  week with the histories below); clicking it again, ×, or Escape closes them. The settings: name,
+  "How often" (Every day, Weekly with − and +, Set days with seven day buttons), "Ticks itself
+  from", colour, Pause, Archive. "+ New habit" opens the same form empty; adding one says "Added
+  Stretch." and clears it for the next.
+- Phone: the same panels in one column. A habit's name opens its own screen, with this week's seven
+  days as large buttons over the settings; "+" opens a New habit screen with the same fields.
+- Today: a row of chips under the road, one per habit due today or done; tap ticks or
   unticks it for the habit day. Auto ones tick themselves. A weekly habit already met is left off.
 - Command bar: "Mark habit" once the command bar's commands land (navigation.md, N4).
 

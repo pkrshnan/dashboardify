@@ -148,6 +148,8 @@ h2 {
 .list,
 .lift-index,
 .lift-screen,
+.habit-card,
+.habit-panel,
 .settings-sections,
 .settings-pane {
   /* Inputs, selected rows and boxes are cut out of the panel. */
@@ -3802,67 +3804,102 @@ button.link {
 
 .habits {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  min-height: 100dvh;
+  grid-template: "head head" auto "week histories" 1fr / 400px minmax(0, 1fr);
+  gap: 0 20px;
+  align-items: start;
+  padding: 0 32px 32px;
 }
 
-.habit-list {
-  padding: 32px 40px 64px;
-  min-width: 0;
+/* A picked habit's settings go beside the histories, which move below when there's no room. */
+.habits.open {
+  grid-template: "head head head" auto "week histories panel" 1fr / 400px minmax(0, 1fr) 340px;
 }
 
-.habit-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+@media (max-width: 1399px) {
+  .habits.open {
+    grid-template: "head head" auto "week panel" auto "histories histories" auto / 400px minmax(
+        0,
+        1fr
+      );
+    row-gap: 20px;
+  }
+
+  .habits.open > .page-head {
+    margin-bottom: 4px;
+  }
 }
 
-.habit-heading {
-  margin: 0;
-  font-size: var(--type-large);
-  font-weight: 700;
+.habits > .page-head {
+  grid-area: head;
+  margin-inline: 0;
 }
 
-.habit-head p {
+.page-head p {
   margin: 4px 0 0;
-  font-size: var(--type-footnote);
+  font-size: var(--type-body);
 }
 
 .habit-new {
-  padding: 7px 14px;
-  border: 1px solid var(--line-3);
+  padding: 8px 16px;
   border-radius: 8px;
-  background: var(--fill);
-  color: var(--text);
-  font-size: var(--type-footnote);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: var(--type-body);
+  font-weight: 600;
   text-decoration: none;
 }
 
-/* The grid and the months over it are right-aligned and clip on the left, so a narrow window
-   drops the oldest weeks instead of scrolling. */
-.habit-months {
-  display: flex;
-  justify-content: flex-end;
-  gap: 3px;
-  margin-left: 248px;
-  padding-right: 14px;
-  height: 16px;
-  overflow: hidden;
+.habit-card {
+  margin: 0;
+  padding: 20px 24px 24px;
+  min-width: 0;
 }
 
-.habit-months span {
-  flex: 0 0 12px;
-  font-size: var(--type-caption);
-  color: var(--text-3);
-  white-space: nowrap;
+.habit-card h2 {
+  margin: 0;
+  font-size: var(--type-headline);
+  font-weight: 600;
+}
+
+.habit-week-card {
+  grid-area: week;
+  padding-inline: 16px;
+}
+
+.habit-histories {
+  grid-area: histories;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+.habit-week-head,
+.habit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.habit-week-head h2,
+.habit-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.habit-week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 28px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+  text-align: center;
 }
 
 .habit-row {
-  display: flex;
-  gap: 24px;
-  padding: 14px 12px;
+  min-height: 60px;
   border-radius: 12px;
 }
 
@@ -3870,57 +3907,59 @@ button.link {
   background: var(--fill);
 }
 
-/* The tick, then the name; a weekly habit's dots go under the name, outside its link. */
-.habit-label {
-  flex: 0 0 212px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 10px;
-  align-items: start;
-}
-
-.habit-tick {
-  flex: none;
+/* An 18 px dot in a slot tall enough to tap. */
+.habit-dot {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: -4px -4px 0;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
 
-.habit-tick-ring {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid var(--control);
+.habit-dot:disabled {
+  cursor: default;
+}
+
+.habit-dot span {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--habit-color);
   border-radius: 50%;
 }
 
-.habit-tick[aria-pressed="true"] .habit-tick-ring {
-  border-color: var(--habit-color);
+.habit-dot.done span {
   background: var(--habit-color);
 }
 
-.habit-tick svg {
-  width: 12px;
-  height: 12px;
-  fill: none;
-  stroke: var(--bg);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.habit-dot.pending span {
+  border-style: dashed;
+}
+
+.habit-dot.off span,
+.habit-dot.empty span {
+  border-color: var(--line-3);
+}
+
+.habit-dot.today span {
+  outline: 1.5px solid var(--text);
+  outline-offset: 2px;
+}
+
+.habit-row.paused .habit-dot span {
+  border-color: var(--line-3);
+}
+
+.habit-row.paused .habit-dot.done span {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--habit-color) 40%, transparent);
 }
 
 .habit-name {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
   color: var(--text);
   text-decoration: none;
 }
@@ -3936,12 +3975,41 @@ button.link {
   color: var(--text-2);
 }
 
-.habit-note {
+.habit-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  margin-bottom: 14px;
+}
+
+.habit-history-head h2 {
+  flex: 1;
+}
+
+.habit-history-head .habit-note {
+  flex-basis: 100%;
+}
+
+/* The grid and the months over it are right-aligned and clip on the left, so a narrow panel
+   drops the oldest weeks instead of scrolling. */
+.habit-months {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  padding-right: 2px;
+  height: 18px;
+  overflow: hidden;
+}
+
+.habit-months span {
+  flex: 0 0 12px;
+  font-size: var(--type-caption);
   color: var(--text-3);
+  white-space: nowrap;
 }
 
 .habit-streak {
-  margin-top: 8px;
   font-size: var(--type-footnote);
   color: var(--text-2);
 }
@@ -3955,48 +4023,6 @@ button.link {
 .habit-streak.at-risk .habit-streak-n,
 .habit-note.at-risk {
   color: var(--warn);
-}
-
-.habit-dots {
-  grid-column: 2;
-  display: flex;
-  height: 17px;
-  align-items: center;
-  margin: 0 0 0 -3px;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-/* A 14 px slot around each 8 px dot, so a dot that's a button has room to click. */
-.habit-dot {
-  display: grid;
-  place-items: center;
-  width: 14px;
-  height: 17px;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-button.habit-dot {
-  cursor: pointer;
-}
-
-.habit-dot span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--line-3);
-}
-
-button.habit-dot:not(.on) span {
-  box-shadow: inset 0 0 0 1.5px var(--habit-color);
-  background: none;
-}
-
-.habit-dot.on span {
-  background: var(--habit-color);
 }
 
 .habit-row.paused .habit-title {
@@ -4016,9 +4042,10 @@ button.habit-dot:not(.on) span {
   overflow: hidden;
 }
 
-/* A weekly habit's row: one square per week, in line with the months over the grid. */
-.habit-grid.weeks {
-  align-items: center;
+/* A weekly habit: one bar per week, as tall as a column of days. */
+.habit-grid.weeks .habit-cell {
+  flex: none;
+  height: 102px;
 }
 
 .habit-week {
@@ -4046,7 +4073,7 @@ button.habit-cell {
   background: var(--habit-color);
 }
 
-.habit-row.paused .habit-cell.done {
+.habit-history.paused .habit-cell.done {
   background: color-mix(in srgb, var(--habit-color) 40%, transparent);
 }
 
@@ -4070,16 +4097,11 @@ button.habit-cell {
 
 .habit-panel {
   position: relative;
-  padding: 32px 28px 64px;
-  border-left: 1px solid var(--line-2);
+  padding: 28px;
+  grid-area: panel;
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-
-/* Closed until a habit is picked, so the grids get the whole width. */
-.habits.closed {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .habit-close {
@@ -4285,6 +4307,8 @@ button.habit-cell {
 
 .habit-week-day {
   flex: 1;
+  padding: 0;
+  border: 0;
   width: auto;
   height: 44px;
   border-radius: 10px;
@@ -4300,18 +4324,26 @@ button.habit-cell {
   color: var(--bg);
 }
 
+.habit-week-day.today {
+  box-shadow: 0 0 0 1.5px var(--text);
+}
+
 .habit-week-day:disabled {
   background: transparent;
   cursor: default;
 }
 
 .habits.phone {
-  display: block;
-  padding-top: env(safe-area-inset-top);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: calc(20px + env(safe-area-inset-top)) 12px 24px;
 }
 
-.habits.phone .habit-list {
-  padding: 56px var(--gutter) 120px;
+.habits.phone > .page-head {
+  margin: 0 8px 4px;
+  padding: 0;
 }
 
 .habits.phone .habit-new {
@@ -4320,82 +4352,26 @@ button.habit-cell {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 0;
   border-radius: 50%;
   font-size: var(--type-title);
 }
 
-.habits.phone .habit-months {
-  display: none;
+.habits.phone .habit-card {
+  padding: 16px;
 }
 
+.habits.phone .habit-week-head,
 .habits.phone .habit-row {
-  flex-direction: column;
+  padding: 0;
+}
+
+.habits.phone .habit-histories {
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line-2);
-  border-radius: 0;
-}
-
-.habits.phone .habit-label {
-  flex: none;
-  width: 100%;
-}
-
-/* The streak sits on the right of the name, as on the design canvas. */
-.habits.phone .habit-name {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
-}
-
-.habits.phone .habit-title,
-.habits.phone .habit-sub {
-  grid-column: 1;
-}
-
-.habits.phone .habit-streak {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  margin-top: 0;
-}
-
-.habits.phone .habit-note {
-  grid-column: 1 / span 2;
-  margin-top: 4px;
-}
-
-.habits.phone .habit-dots {
-  height: 32px;
-  margin-left: -10px;
-}
-
-.habits.phone .habit-dot {
-  width: 32px;
-  height: 32px;
-}
-
-.habits.phone .habit-dot span {
-  width: 12px;
-  height: 12px;
-}
-
-.habits.phone .habit-tick {
-  width: 44px;
-  height: 44px;
-  margin: -12px -8px -12px -12px;
-}
-
-.habits.phone .habit-tick-ring {
-  width: 22px;
-  height: 22px;
 }
 
 .habits.phone .habit-panel {
-  padding: 56px var(--gutter) 120px;
-  border-left: 0;
+  padding: 20px 16px 24px;
 }
 
 .habits.phone .habit-input,
