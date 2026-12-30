@@ -1,26 +1,26 @@
-// Apple dark-mode system colours, as listed in docs/design/README.md. The same values are CSS
-// variables in styles.css; these copies are for colours computed in code (alpha fills, charts).
+// Status, category and health colours, as listed in docs/design/README.md, for colours computed in
+// code (alpha fills, charts). Text follows the scene (web/lib/scene.ts), so it is a CSS variable.
 // Status colours carry meaning and are never used for categories.
 
 import type { Category, HealthGroup, Tone } from "../../src/home/types";
 
-export const TEXT = "#F5F5F7";
-export const TEXT_2 = "#A1A1A6";
-export const TEXT_3 = "#8E8E93";
+export const TEXT = "var(--text)";
+export const TEXT_2 = "var(--text-2)";
+export const TEXT_3 = "var(--text-3)";
 
 export const STATUS = {
   good: "#30D158",
   caution: "#FFD60A",
-  bad: "#FF453A",
+  bad: "#FF8881",
   warn: "#FF9F0A",
 };
 
 export const CATEGORY: Record<Category, string> = {
-  work: "#0A84FF",
+  work: "#3395FF",
   fitness: "#40C8E0",
   personal: "#BF5AF2",
   relationships: "#FF375F",
-  family: "#5E5CE6",
+  family: "#7F7DF5",
   focus: "#8E8E93",
 };
 
@@ -46,7 +46,7 @@ export function recoveryColor(pct: number): string {
   return pct >= 34 ? STATUS.caution : STATUS.bad;
 }
 
-/** A hex colour with an alpha byte, e.g. alpha("#0A84FF", 0.15). */
+/** A hex colour with an alpha byte, e.g. alpha("#3395FF", 0.15). */
 export function alpha(hex: string, amount: number): string {
   const byte = Math.round(Math.min(1, Math.max(0, amount)) * 255);
   return `${hex}${byte.toString(16).padStart(2, "0").toUpperCase()}`;

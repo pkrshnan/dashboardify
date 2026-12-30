@@ -90,14 +90,14 @@ describe("DayTimeline", () => {
       ],
     });
     // 0.08, 0.25 and 0.15 of the work colour.
-    expect(blocks.map((b) => b.style.background)).toEqual(["#0A84FF14", "#0A84FF40", "#0A84FF26"]);
+    expect(blocks.map((b) => b.style.background)).toEqual(["#3395FF14", "#3395FF40", "#3395FF26"]);
   });
 
   test("an event still being saved has a stronger fill and a ring", () => {
     const { blocks } = timeline({ events: [event("New", 10 * 60, 11 * 60, { pending: true })] });
     expect(blocks[0]?.classList.contains("pending")).toBe(true);
-    expect(blocks[0]?.style.background).toBe("#0A84FF66");
-    expect(blocks[0]?.style.boxShadow).toContain("#0A84FF80");
+    expect(blocks[0]?.style.background).toBe("#3395FF66");
+    expect(blocks[0]?.style.boxShadow).toContain("#3395FF80");
   });
 
   test("a short event fits on one line", () => {
@@ -154,7 +154,7 @@ describe("DayTimeline", () => {
       "Mum's birthday",
     ]);
     expect(row?.querySelector<HTMLElement>(".all-day-event")?.style.borderLeft).toBe(
-      "3px solid #0A84FF",
+      "3px solid #3395FF",
     );
     expect(container.querySelector(".timeline .all-day-event")).toBeNull();
   });
