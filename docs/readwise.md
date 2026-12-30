@@ -31,7 +31,7 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | --- | --- |
 | Account | One Readwise account. The token from readwise.io/access_token works for all three APIs. |
 | Connect | CLI only, as Strava: `bun run settings readwise connect` takes the token, checks it with `GET /api/v2/auth/` (204), and seals it. `disconnect` deletes the row and the cache; `status` prints the last sync. |
-| Secrets | The token sealed in `settings.db` (`readwise_account`, one row), registered for `rotate-key`, left out of `export`. Not in `.env`. |
+| Secrets | The token sealed in `settings.db` (`readwise_account`, one row), registered for `rotate-key`, `<set>` in `export`. Not in `.env`. |
 | Sync | Every 30 min. Books: the last 3 days each pass, 400 days on the first. Reader and highlights: `updatedAfter` the last pass minus 10 min. Well under 20 requests a minute. A 429 waits its `Retry-After`. |
 | Books minutes | `total_time_seconds / 60` for the day as Books reports it. A 403 (no Books on the account) skips Books quietly. |
 | Reader minutes | Reader has no reading time, so each pass compares a document's progress with the last seen: `(new − old) × word_count / 250` words a minute. It counts for the local day of `last_opened_at`. Progress going back (a reread from the top) counts nothing. Categories `article`, `email`, `rss`, `pdf`, `epub`; not `video`, `tweet`, `highlight`, `note`. The first pass only records progress, so Reader minutes start from connecting. |
