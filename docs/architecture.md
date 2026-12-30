@@ -95,4 +95,5 @@ data/ (DATA_PATH)               settings.db, secret.key, calendar-cache.db, stra
 
 Each page is a module in `web/modules/` with its own address (`#/activity?range=month`), read
 by `web/lib/router.ts`. `web/app.tsx` is the shell: sign-in, the home view, and the page for the
-address. `web/public/sw.js`, served at `/sw.js`, shows reminders and caches nothing. [navigation.md](navigation.md) plans the sidebar, command bar and search.
+address. `web/public/sw.js`, served at `/sw.js`, shows reminders and caches nothing. The layouts for
+phone, narrow and desktop windows switch at the widths in `web/lib/use-media.ts`. [navigation.md](navigation.md) plans the command bar and search.

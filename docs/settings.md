@@ -81,8 +81,8 @@ registered column and `key_check` in one transaction, then swaps the key file. I
 
 ## Settings page
 
-`#/settings/<section>`, from the sidebar or tab bar. Desktop: a section list beside the
-section. Phone: the list, which pushes to each section. Sections are listed in
+`#/settings/<section>`, from the sidebar or tab bar. `#/settings` shows what
+each section is set to, a panel each, with Change to open it. Sections are listed in
 `web/settings/sections.ts` and mapped to components in `settings.tsx`.
 
 - **General:** time zone, tasks inbox, tailnet proxy and logins, and Places (the town place

@@ -45,7 +45,7 @@ trace, not `404`. Fields: `proto/dashboardify/v1/activity.proto`.
 
 ## Web
 
-Each signal is its own card, full width and stacked: heart rate, then steps, then skin
+"Through the day", the last group on the Health page. Each signal is full width and stacked: heart rate, then steps, then skin
 temperature. A card has its title, a large value (the latest, or the day's total for steps),
 its own 00:00–24:00 axis and the shading, with y labels inside the plot so a phone keeps the
 full width. Heart rate's grid is the zone lines, labelled with bpm on the left and Z1–Z5 on

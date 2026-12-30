@@ -67,7 +67,7 @@ as part of the line above and not shown.
 
 ## Web
 
-A `lists` module at `#/lists/:list?`, sidebar group 2, a phone tab, icon `lists`.
+A `lists` module at `#/lists/:list?`, sidebar group 2, a phone tab.
 
 - Desktop: the lists in a column beside the open list, and "+ New list". The add box at the top,
   with a section menu beside it ("No section", the headings, "New section…"); sections with their
