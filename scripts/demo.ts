@@ -73,9 +73,11 @@ await Bun.write(join(config.vaultPath, "Lists/Packing, Lisbon.md"), demoPacking(
 const derived = new DerivedStore(config.healthDerivedPath);
 await writeHealth(derived);
 
-// DEMO_TIME=09:12 pins the server's clock to that time today, for screenshots.
+// DEMO_TIME=09:12 starts the demo at that time today: the server's clock, and the page's, which
+// picks the scene.
 const pinned = process.env.DEMO_TIME?.split(":").map(Number);
-const now = pinned ? () => new Date(at(0, (pinned[0] ?? 0) + (pinned[1] ?? 0) / 60)) : undefined;
+const ahead = pinned ? at(0, (pinned[0] ?? 0) + (pinned[1] ?? 0) / 60) - Date.now() : 0;
+const now = () => new Date(Date.now() + ahead);
 // Before sync.json, since storing the workouts' heart rate records a sync of its own.
 const activity = new DemoActivity({
   derived,
@@ -83,7 +85,7 @@ const activity = new DemoActivity({
   vault: new Vault(config.vaultPath, TIME_ZONE),
   timeZone: TIME_ZONE,
   today,
-  now: (now?.() ?? new Date()).getTime(),
+  now: now().getTime(),
 });
 await activity.write();
 await writeDemoDays({
@@ -91,12 +93,12 @@ await writeDemoDays({
   raw: new RawStore(config.healthRawPath),
   timeZone: TIME_ZONE,
   today,
-  now: (now?.() ?? new Date()).getTime(),
+  now: now().getTime(),
 });
 await writeHabits(new Vault(config.vaultPath, TIME_ZONE));
 await writeLifting(new Vault(config.vaultPath, TIME_ZONE));
 // DEMO_SYNC_MIN=300 makes the strap data that many minutes old (default 12), to see it lag.
-const syncAt = (now?.() ?? new Date()).getTime() - Number(process.env.DEMO_SYNC_MIN ?? 12) * 60_000;
+const syncAt = now().getTime() - Number(process.env.DEMO_SYNC_MIN ?? 12) * 60_000;
 await Bun.write(
   join(config.healthRawPath, "sync.json"),
   JSON.stringify({ latestSampleTs: syncAt, uploadTs: syncAt + 60_000 }),
@@ -132,13 +134,28 @@ const app = createApp(config, {
 });
 // DEMO_DEV=0 serves the app without hot reload. Bun's dev server refuses hosts other than
 // localhost, so the demo behind a tunnel on CI needs it.
-Bun.serve({
+const server = Bun.serve({
   port: config.port,
-  routes: { "/": homepage },
+  routes: { "/": pinned ? () => pinnedPage(now()) : homepage, "/demo-page": homepage },
   fetch: app.fetch,
   development: process.env.DEMO_DEV !== "0",
 });
 console.log(`demo on http://localhost:${config.port}, token ${TOKEN}`);
+
+/** The app's page with its clock moved to `start`, from where it runs on, as the server's does. */
+async function pinnedPage(start: Date): Promise<Response> {
+  const page = await fetch(new URL("/demo-page", server.url));
+  const clock = `<script>{
+    const Real = Date;
+    const ahead = ${start.getTime()} - Real.now();
+    globalThis.Date = class extends Real {
+      constructor(...args) { args.length ? super(...args) : super(Real.now() + ahead); }
+      static now() { return Real.now() + ahead; }
+    };
+  }</script>`;
+  const html = (await page.text()).replace("<head>", () => `<head>${clock}`);
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+}
 
 /**
  * Reminders that go nowhere: the push service is faked, so the demo never posts to Apple's. One
@@ -253,26 +270,26 @@ async function writeHabits(vault: Vault): Promise<void> {
 
 - Meditate <!-- id:meditate -->
 	- schedule: daily
-	- colour: BF5AF2
+	- colour: 8FE3C8
 	- since: ${day(-251)}
 - Lift <!-- id:lift -->
 	- schedule: 3 a week
 	- auto: lifting
-	- colour: 40C8E0
+	- colour: FFB77A
 	- since: ${day(-251)}
 - Steps <!-- id:steps -->
 	- schedule: daily
 	- auto: steps ≥ 8000
-	- colour: 64D2FF
+	- colour: C9A6FF
 	- since: ${day(-251)}
 - Lights out <!-- id:lights-out -->
 	- schedule: Sun Mon Tue Wed Thu
 	- auto: lights_out ≤ 23:30
-	- colour: 7D7AFF
+	- colour: FF9FB8
 	- since: ${day(-251)}
 - Read <!-- id:read -->
 	- schedule: daily
-	- colour: FF7EB6
+	- colour: 9CC8FF
 	- since: ${day(-62)}
 `,
   );
@@ -356,14 +373,21 @@ type Spec = [number, number, number, string, Category, string?, string?];
  */
 async function demoCalendars() {
   const server = seedServer();
-  const accounts = new CalendarAccounts(settings);
+  const accounts = new CalendarAccounts(settings, now);
   const connect: ConnectCalDav = (account) =>
     new CalDavClient({ ...account, allowedDomains: ["icloud.com"] }, server.fetch);
   await new CalendarAccountService(accounts, connect).createCalendarAccount({
     calendarAccount: { username: server.username, password: server.password },
   });
   const cache = await EventCache.open(config.dataPath);
-  const sync = new CalendarSync({ accounts, cache, connect, feedFetch, timeZone: TIME_ZONE });
+  const sync = new CalendarSync({
+    accounts,
+    cache,
+    connect,
+    feedFetch,
+    timeZone: TIME_ZONE,
+    now,
+  });
   await sync.tick();
   sync.start(30_000);
   return { accounts, connect, cache, sync, feedFetch };
