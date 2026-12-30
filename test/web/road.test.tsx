@@ -2,7 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { fireEvent, render } from "@testing-library/preact";
 import type { AgendaEvent } from "../../src/home/types";
 import { Road } from "../../web/components/road";
-import { DESKTOP_STOPS, desktopStops, phoneStops, type Stop } from "../../web/lib/road";
+import {
+  DESKTOP_STOPS,
+  desktopStops,
+  NARROW_STOPS,
+  phoneStops,
+  type Stop,
+} from "../../web/lib/road";
 import { event, useDom } from "./dom";
 
 useDom();
@@ -48,6 +54,15 @@ describe("stops", () => {
 
     expect(labels.flat()).not.toContain("more 1");
     expect(labels.at(-1)).toEqual(["done 11", "E11 next"]);
+  });
+
+  test("a narrow window folds sooner", () => {
+    expect(desktopStops(PACKED, 11 * 60, NARROW_STOPS).map(brief)).toEqual([
+      "done 3",
+      "E3 next",
+      "E4 later",
+      "more 7",
+    ]);
   });
 
   test("the phone shows every event still to come", () => {
