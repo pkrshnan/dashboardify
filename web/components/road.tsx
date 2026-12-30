@@ -8,6 +8,7 @@ import { startsIn } from "../lib/format";
 import {
   desktopStops,
   doneLabel,
+  NARROW_STOPS,
   phoneStops,
   ROAD_HEIGHT,
   roadPath,
@@ -15,6 +16,7 @@ import {
   type Stop,
   stopAt,
 } from "../lib/road";
+import { NARROW_QUERY, useMedia } from "../lib/use-media";
 
 interface Props {
   /** Today's timed events. */
@@ -29,7 +31,8 @@ interface Props {
 
 export function Road(props: Props) {
   const { events, nowMin, isPhone } = props;
-  const stops = isPhone ? phoneStops(events, nowMin) : desktopStops(events, nowMin);
+  const most = useMedia(NARROW_QUERY) ? NARROW_STOPS : undefined;
+  const stops = isPhone ? phoneStops(events, nowMin) : desktopStops(events, nowMin, most);
   return (
     <div class={`road${isPhone ? " phone" : ""}`}>
       {!isPhone && <RoadLine />}

@@ -12,14 +12,16 @@ export type Stop =
 
 /** How many stops fit across a desktop, counting "3 done" and "5 more". */
 export const DESKTOP_STOPS = 8;
+/** As many as have room for their names in a narrow window. */
+export const NARROW_STOPS = 4;
 
 /** Every event across the road, or on a packed day what's next with the ends folded up. */
-export function desktopStops(events: AgendaEvent[], nowMin: number): Stop[] {
-  if (events.length <= DESKTOP_STOPS) {
+export function desktopStops(events: AgendaEvent[], nowMin: number, most = DESKTOP_STOPS): Stop[] {
+  if (events.length <= most) {
     return events.map((event) => eventStop(event, events, nowMin));
   }
   const { done, ahead } = split(events, nowMin);
-  const room = DESKTOP_STOPS - (done.length > 0 ? 1 : 0);
+  const room = most - (done.length > 0 ? 1 : 0);
   // "1 more" would take the place of the event itself.
   const shown = ahead.length <= room ? ahead : ahead.slice(0, room - 1);
   const hidden = ahead.length - shown.length;
