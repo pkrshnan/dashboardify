@@ -1,8 +1,8 @@
 # Lists plan
 
 Checklists you keep and tick off: shopping first, then packing, gift ideas, films. One note per
-list in the vault, a Lists page on desktop and phone, and Siri to add from anywhere. Design: the
-Lists boards on https://claude.ai/artifact/XuhyWehLi6CPS3yFr4paUU. Status: built (LS1–LS5). Siri: [shortcuts/add-to-list.md](../shortcuts/add-to-list.md).
+list in the vault, a Lists page on desktop and phone, and Siri to add from anywhere. Look:
+[design/README.md](design/README.md). Status: built (LS1–LS5). Siri: [shortcuts/add-to-list.md](../shortcuts/add-to-list.md).
 
 ## Goals
 

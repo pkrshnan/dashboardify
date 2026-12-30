@@ -1,7 +1,7 @@
 # Habits plan
 
 Things you mean to do regularly (meditate, read, floss, lift three times a week, 8,000 steps) and
-a record of whether you did. Design: https://claude.ai/artifact/PQe6S6nfjyGt242ui4udNK.
+a record of whether you did. Look: [design/README.md](design/README.md#habits-page).
 Status: built (HB1–HB7): Habits.md, ticks, streaks, day facts, HabitService, Siri
 ([shortcuts/did-habit.md](../shortcuts/did-habit.md)), the Habits page and Today's chips.
 
