@@ -92,7 +92,7 @@ describe("Health page", () => {
 
     expect(page.getByRole("heading", { level: 1 }).textContent).toBe("About your usual.");
     expect(groups).toEqual([
-      ["Recovery and strain", ["Recovery", "Strain"]],
+      ["Recovery and strain", ["Recovery", "Strain", "Training load", "Calories"]],
       [
         "Sleep",
         ["Last night", "Night, 11–12 Nov", "Sleep score", "Time asleep", "Deep sleep", "REM sleep"],
