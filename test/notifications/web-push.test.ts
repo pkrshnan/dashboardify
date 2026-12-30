@@ -3,6 +3,7 @@ import { createDecipheriv, createECDH, createHmac, createPublicKey, verify } fro
 import {
   encrypt,
   generateKeys,
+  MAX_PAYLOAD_BYTES,
   type Subscription,
   send,
   vapidAuthorization,
@@ -170,5 +171,39 @@ describe("send", () => {
 
     expect(rejected).toEqual({ status: "failed", code: 403, detail: "BadJwtToken" });
     expect(offline).toMatchObject({ status: "failed", code: 0 });
+  });
+
+  test("a browser's bad key or endpoint fails without throwing or posting", async () => {
+    let posted = false;
+    const fetch = () => {
+      posted = true;
+      return Promise.resolve(new Response(null, { status: 201 }));
+    };
+
+    const badKey = await send({ ...browser(), p256dh: "A".repeat(87) }, "x", { ...options, fetch });
+    const badEndpoint = await send({ ...browser(), endpoint: "not a url" }, "x", {
+      ...options,
+      fetch,
+    });
+
+    expect(badKey).toMatchObject({ status: "failed", code: 0 });
+    expect(badEndpoint).toMatchObject({ status: "failed", code: 0 });
+    expect(posted).toBe(false);
+  });
+
+  test("a payload that fits one record is sent; one byte more is refused", async () => {
+    const b = browser();
+    let body: Uint8Array | undefined;
+    const fetch = async (request: Request) => {
+      body = new Uint8Array(await request.arrayBuffer());
+      return new Response(null, { status: 201 });
+    };
+
+    const fits = await send(b, "x".repeat(MAX_PAYLOAD_BYTES), { ...options, fetch });
+    const tooBig = await send(b, "x".repeat(MAX_PAYLOAD_BYTES + 1), { ...options, fetch });
+
+    expect(fits).toEqual({ status: "sent" });
+    expect(body?.length).toBe(4096);
+    expect(tooBig).toMatchObject({ status: "failed", code: 0 });
   });
 });

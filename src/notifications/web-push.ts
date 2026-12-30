@@ -47,6 +47,11 @@ export type SendResult =
 
 /** One record, so payloads stay well under the 4 KB that push services accept. */
 const RECORD_SIZE = 4096;
+/**
+ * The most a payload can be: push services take a 4096-byte body, which holds the 86-byte header
+ * (salt, record size, our 65-byte key), then the payload, its delimiter and a 16-byte tag.
+ */
+export const MAX_PAYLOAD_BYTES = 4096 - 86 - 1 - 16;
 /** VAPID tokens may live up to a day; half that leaves room for clock drift. */
 const TOKEN_LIFETIME_S = 12 * 3600;
 
@@ -59,25 +64,32 @@ export function generateKeys(): VapidKeys {
   };
 }
 
-/** Posts one push. Errors from the network are a failure, never a throw. */
+/**
+ * Posts one push. Anything that goes wrong is a failure, never a throw: bad keys from a browser,
+ * a payload too big for one record, or the network. One broken subscription must not stop
+ * reminders reaching the others.
+ */
 export async function send(
   subscription: Subscription,
   payload: string,
   options: SendOptions,
 ): Promise<SendResult> {
-  const body = encrypt(new TextEncoder().encode(payload), subscription);
-  const request = new Request(subscription.endpoint, {
-    method: "POST",
-    headers: {
-      authorization: vapidAuthorization(subscription.endpoint, options),
-      "content-encoding": "aes128gcm",
-      "content-type": "application/octet-stream",
-      ttl: String(Math.max(0, Math.round(options.ttl))),
-      urgency: options.urgency ?? "normal",
-    },
-    body,
-  });
+  const plaintext = new TextEncoder().encode(payload);
+  if (plaintext.length > MAX_PAYLOAD_BYTES) {
+    return { status: "failed", code: 0, detail: `payload is ${plaintext.length} bytes` };
+  }
   try {
+    const request = new Request(subscription.endpoint, {
+      method: "POST",
+      headers: {
+        authorization: vapidAuthorization(subscription.endpoint, options),
+        "content-encoding": "aes128gcm",
+        "content-type": "application/octet-stream",
+        ttl: String(Math.max(0, Math.round(options.ttl))),
+        urgency: options.urgency ?? "normal",
+      },
+      body: encrypt(plaintext, subscription),
+    });
     const response = await (options.fetch ?? fetch)(request);
     return await readResult(response);
   } catch (error) {
