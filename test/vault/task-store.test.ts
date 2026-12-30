@@ -35,6 +35,25 @@ describe("TaskStore", () => {
     ]);
   });
 
+  test("listPolled finds what list does, and sees a note change, appear or go", async () => {
+    await write("- [ ] Call bank\n");
+    await Bun.write(join(dir, "Trips/Napa.md"), "- [ ] Pack boots\n- [ ] Book <!-- id:b1 -->\n");
+    const names = (found: { path: string; task: { description: string; done: boolean } }[]) =>
+      found.map((t) => `${t.path}: ${t.task.description}${t.task.done ? " (done)" : ""}`).sort();
+
+    const first = names(await tasks.listPolled());
+    const listed = names(await tasks.list());
+    // Same size, so only the modified time tells the poll it changed.
+    await write("- [x] Call bank\n");
+    await Bun.write(join(dir, "Later.md"), "- [ ] Renew passport <!-- id:p1 -->\n");
+    await rm(join(dir, "Trips/Napa.md"));
+    const second = names(await tasks.listPolled());
+
+    expect(first).toEqual(listed);
+    expect(first).toEqual(["Inbox.md: Call bank", "Trips/Napa.md: Book"]);
+    expect(second).toEqual(["Inbox.md: Call bank (done)", "Later.md: Renew passport"]);
+  });
+
   test("adds a task with its fields", async () => {
     const { task } = await tasks.add({ key: "k", description: "Call bank", due: "2026-11-03" });
 

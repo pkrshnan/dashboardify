@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { createECDH, randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -7,6 +7,7 @@ import type { CalendarEvent } from "../../src/home/calendar";
 import { Notifier } from "../../src/notifications/notifier";
 import { PushStore } from "../../src/notifications/push-store";
 import { ReminderScheduler } from "../../src/notifications/scheduler";
+import { GeneralSettings } from "../../src/settings/core";
 import { DeviceStore } from "../../src/settings/devices";
 import { SecretBox } from "../../src/settings/secret-box";
 import { SettingsStore } from "../../src/settings/store";
@@ -120,7 +121,23 @@ describe("ReminderScheduler", () => {
     expect(await scheduler().check()).toBe(1);
   });
 
+  test("a check with nothing due unseals no subscription", async () => {
+    events = [];
+    const open = spyOn(SecretBox.prototype, "open");
+
+    try {
+      expect(await scheduler().check()).toBe(0);
+      expect(open).not.toHaveBeenCalled();
+    } finally {
+      open.mockRestore();
+    }
+  });
+
   test("goes to every browser", async () => {
+    new GeneralSettings(settings).update({
+      tailnetProxy: "172.18.0.1",
+      tailnetLogins: ["me@github"],
+    });
     new PushStore(settings).subscribe(
       "tailnet:me@github",
       browser("https://fcm.googleapis.com/fcm/send/x"),

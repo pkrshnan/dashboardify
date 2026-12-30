@@ -112,12 +112,14 @@ if (import.meta.main) {
     setsOn: (date) => derived.readAll("sets", date),
     today: () => localDate(new Date(), config.timeZone),
   }).start();
-  // Reminders read the same calendar cache and vault the home screen does.
+  // Reminders read the same calendar cache and vault the home screen does. The tasks come from
+  // their own store, so its cache of what each note held is never used for an edit.
+  const reminderTasks = new TaskStore(vault, () => general.get().tasksInbox);
   const notifier = new Notifier(new PushStore(opened.store));
   new ReminderScheduler({
     notifier,
     calendar,
-    tasks: new TaskStore(vault, () => general.get().tasksInbox),
+    tasks: { list: () => reminderTasks.listPolled() },
     timeZone: config.timeZone,
   }).start();
   const app = createApp(config, {

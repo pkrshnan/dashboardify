@@ -25,7 +25,7 @@ mail and messages, a relay like ntfy.
 | Events | Timed events only, at each offset before the start: 60 and 10 minutes by default. All-day events get none. |
 | Tasks | Open tasks with a due date and time, at that time. Tasks with only a date get none. |
 | Settings | One set for every device: event offsets (minutes, up to three) and tasks on or off. |
-| Checking | Every 30 seconds, events from the calendar cache and tasks from the vault. A reminder's moment passing fires it once; a sent log in `settings.db`, pruned after two days, stops repeats across restarts. |
+| Checking | Every 30 seconds, events from the calendar cache and tasks from the vault, re-reading only the notes whose size or modified time changed. Subscriptions are unsealed only when something is due. A reminder's moment passing fires it once; a sent log in `settings.db`, pruned after two days, stops repeats across restarts. |
 | Late | Up to 15 minutes late still sends (a restart, a sync that brought the event late), but never after an event has started. If two offsets passed together, only the nearer one goes. |
 | Changes | A moved event or task gets new reminders, keyed by id and time. One already sent isn't taken back. |
 | Text | Event: the title, then "In 10 min · 10:00–10:30 · Room 4". Task: the text, then "Due 09:00". 24-hour times in the server's time zone; the minutes are counted, so a late one says "In 6 min". Titles are clipped at 120 characters and bodies at 240, so a long note can't push the payload past Web Push's 4 KB. |

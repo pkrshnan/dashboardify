@@ -2,6 +2,8 @@
 // due date or an id, so a trip's packing list stays a note. Tasks stay where you put them; the
 // server only appends new ones to the inbox file and edits a task's line and fields in place.
 import { createHash } from "node:crypto";
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
 import { defined } from "../defined";
 import { LISTS_FOLDER } from "../lists/list-store";
 import { fieldLines, replaceItem } from "./fields";
@@ -41,6 +43,9 @@ export type CompleteResult =
       status: "not_found";
     };
 export class TaskStore {
+  /** listPolled()'s notes as last read: their size and modified time, and every task in them. */
+  private readonly polled = new Map<string, { stamp: string; tasks: FoundTask[] }>();
+
   /** `inbox` may be a function, so a change in Settings applies to the next new task. */
   constructor(
     private readonly vault: Vault,
@@ -59,14 +64,47 @@ export class TaskStore {
   async list(): Promise<FoundTask[]> {
     const found: FoundTask[] = [];
     const inbox = this.inboxPath;
-    for await (const path of new Bun.Glob("**/*.md").scan({ cwd: this.vault.root })) {
-      if (path.startsWith(`${LISTS_FOLDER}/`)) {
-        continue;
-      }
-      const tasks = tasksIn(path, (await this.vault.read(path)) ?? "");
-      found.push(...(path === inbox ? tasks : tasks.filter(({ task }) => task.due || task.id)));
+    for await (const path of this.notes()) {
+      found.push(...kept(path, inbox, tasksIn(path, (await this.vault.read(path)) ?? "")));
     }
     return found;
+  }
+
+  /**
+   * The same tasks as list(), but a note is read again only when its size or modified time has
+   * changed since the last call, so a reader that polls every minute (reminders) costs a stat
+   * per note, not a read. Edits use list(), which always reads.
+   */
+  async listPolled(): Promise<FoundTask[]> {
+    const found: FoundTask[] = [];
+    const inbox = this.inboxPath;
+    const seen = new Set<string>();
+    for await (const path of this.notes()) {
+      seen.add(path);
+      const info = await stat(join(this.vault.root, path)).catch(() => null);
+      const stamp = info ? `${info.mtimeMs}:${info.size}` : "";
+      let entry = this.polled.get(path);
+      if (entry?.stamp !== stamp) {
+        entry = { stamp, tasks: tasksIn(path, (await this.vault.read(path)) ?? "") };
+        this.polled.set(path, entry);
+      }
+      found.push(...kept(path, inbox, entry.tasks));
+    }
+    for (const path of this.polled.keys()) {
+      if (!seen.has(path)) {
+        this.polled.delete(path);
+      }
+    }
+    return found;
+  }
+
+  /** Every note that can hold tasks; Lists/ holds list items instead. */
+  private async *notes(): AsyncGenerator<string> {
+    for await (const path of new Bun.Glob("**/*.md").scan({ cwd: this.vault.root })) {
+      if (!path.startsWith(`${LISTS_FOLDER}/`)) {
+        yield path;
+      }
+    }
   }
   /** Append a task to the inbox, unless a task with the same id already exists anywhere. */
   async add(input: NewTask): Promise<AddResult> {
@@ -244,4 +282,9 @@ function appendLines(text: string | null, lines: string[]): string {
     return block;
   }
   return `${text.endsWith("\n") ? text : `${text}\n`}${block}`;
+}
+
+/** All of the inbox's tasks; elsewhere only those with a due date or an id. */
+function kept(path: string, inbox: string, tasks: FoundTask[]): FoundTask[] {
+  return path === inbox ? tasks : tasks.filter(({ task }) => task.due || task.id);
 }

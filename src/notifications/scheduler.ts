@@ -52,8 +52,7 @@ export class ReminderScheduler {
 
   private async sendDue(): Promise<number> {
     const { notifier, timeZone } = this.deps;
-    const targets = notifier.store.targets();
-    if (targets.length === 0) {
+    if (notifier.store.count() === 0) {
       return 0;
     }
     const now = this.now();
@@ -65,7 +64,12 @@ export class ReminderScheduler {
       { from: now - LATE_LIMIT_MS, to: now },
       { events, tasks, prefs, timeZone },
     ).filter((reminder) => !notifier.store.wasSent(reminder.key));
+    if (due.length === 0) {
+      return 0;
+    }
 
+    // Unsealed only now, since most checks have nothing to send.
+    const targets = notifier.store.targets();
     let sent = 0;
     for (const reminder of due) {
       const result = await notifier.push(targets, reminder.message, {
