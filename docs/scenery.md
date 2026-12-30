@@ -27,8 +27,8 @@ https://claude.ai/artifact/DH3HSoPH5FvQd7ZjZc2SGZ
 
 ## Data and API
 
-The home view gains `headline`, a few words and a line of detail, written beside `sentence` in
-`src/home/sentence.ts`. The road reads today's events from the home view, and the scene the live
+The home view gains `headline`, a few words and a line of detail, written in
+`src/home/headline.ts`. `sentence` stays in the API but the page no longer shows it. The road reads today's events from the home view, and the scene the live
 clock.
 
 ## Code
@@ -49,3 +49,4 @@ clock.
 | SC4 | Today | Heading, number row and road, with habits under them | Which stops show, "more", finished events, Join and Map |
 | SC5 | Panels | Lists, Health, Activity, Lifting and Settings sections as panels | Existing page tests |
 | SC6 | Habits | This week and history panels | Ticking a day, weekly habits, paused habits |
+| SC7 | Docs | New screenshots, old mockups and links to them removed, the primer's font, the install colours | |

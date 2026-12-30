@@ -2,8 +2,8 @@
 
 Two-way sync with one iCloud account, read-only ICS links, and the capture box that turns a line
 into an event or a reminder. Messages and fields are in `proto/dashboardify/v1/`
-(`calendar_account`, `event`, `capture`); endpoints in [api.md](api.md). Design canvas:
-https://claude.ai/artifact/YNnwtKHE7AAzjLswS4JnSc. The original PR plan (C1–C13):
+(`calendar_account`, `event`, `capture`); endpoints in [api.md](api.md). Look:
+[design/README.md](design/README.md). The original PR plan (C1–C13):
 `git show 7d6e452:docs/calendar-plan.md`.
 
 ## Decisions

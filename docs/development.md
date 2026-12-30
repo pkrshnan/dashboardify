@@ -21,6 +21,13 @@ to 60 minutes, and its `time` pins the clock as `DEMO_TIME` does. It only holds 
 `APPLE_ID=you@icloud.com bun scripts/caldav-check.ts` lists a real iCloud account's calendars and
 saves nothing.
 
+### Design pictures
+
+The pictures in [design/README.md](design/README.md) are the demo at 1440 by 900 and 390 by 844,
+at twice the size: the full page for Day and Week, the first screen for the rest. The browser's
+clock picks the scene, so set it to the same time as `DEMO_TIME` (09:12, 13:42, 18:10, 22:00).
+Take them again when a page changes its look.
+
 ## Health primer
 
 [`health-primer.html`](health-primer.html) explains every health number to someone new to it:

@@ -1,10 +1,9 @@
 # Design
 
-The home screen, Health and Activity pages and the rules every screen follows. Canvases: home
-https://claude.ai/artifact/UfZhR2WaR4YVkhaPHHsVv3, capture and Settings
-https://claude.ai/artifact/YNnwtKHE7AAzjLswS4JnSc, Activity
-https://claude.ai/artifact/Dm3mFqJPttBWpS9VxeYPUD. `home-desktop.dc.html` (1440 wide) and
-`home-phone.dc.html` (390 wide) here are references with made-up data, not shipped code.
+The pages and the rules every screen follows. Mockups, page "All screens (current)":
+https://claude.ai/artifact/DH3HSoPH5FvQd7ZjZc2SGZ. The pictures are the demo with made-up data at
+09:12; the scene and its colours change with the time of day ([scenery.md](../scenery.md)).
+[development.md](../development.md#design-pictures) says how to take them again.
 
 | Desktop, Day | Desktop, Week |
 |---|---|
@@ -13,6 +12,14 @@ https://claude.ai/artifact/Dm3mFqJPttBWpS9VxeYPUD. `home-desktop.dc.html` (1440 
 | Phone, Day | Phone, Week |
 |---|---|
 | ![Phone, Day view](images/phone-day.png) | ![Phone, Week view](images/phone-week.png) |
+
+| Afternoon | Evening | Night |
+|---|---|---|
+| ![Today in the afternoon](images/afternoon.png) | ![Today in the evening](images/evening.png) | ![Today at night](images/night.png) |
+
+| Habits | Health |
+|---|---|
+| ![Habits](images/desktop-habits.png) | ![Health](images/desktop-health.png) |
 
 ## Home screen, top to bottom
 
@@ -49,7 +56,7 @@ https://claude.ai/artifact/Dm3mFqJPttBWpS9VxeYPUD. `home-desktop.dc.html` (1440 
 ## One home per item
 
 - A time today → the timeline only. No time → the task list only. All-day events are not tasks.
-- Overdue items: the task list, plus at most one mention in the sentence.
+- Overdue items: the task list, plus at most one mention at the top of Today.
 - Week shows dated tasks as hollow markers you can't tick; ticking is in the task list. Done ones
   stay, struck through, after the open ones. The Week view has no task list; the calendar takes
   the width.
@@ -99,7 +106,7 @@ ticks in the server's time zone), the stage totals and "Estimated", plus "· unu
 the stages look unlike yours. Every row and the range label are as of that day.
 
 Under the night, in the same section and with no heading of its own, comes the day since
-(canvas https://claude.ai/artifact/PshadTmZFoNAm9Uaxjg31Q): heart rate, steps and skin temperature, each its own
+([day-trace.md](../day-trace.md)): heart rate, steps and skin temperature, each its own
 chart on a 00:00–24:00 axis (every 3 hours, 6 on the phone) under a hairline, with its latest
 value (the total for steps) in large type at the right. Sleep, workouts and walks are shaded in
 their colours and time not worn is hatched; workouts and sleep are named over heart rate on
@@ -123,7 +130,7 @@ of their own, with × to close. What each part does: [habits.md](../habits.md#we
 
 ## Lifting page
 
-`#/lifting/<exercise>`; canvas https://claude.ai/artifact/XoFbk5bcjsHBkEcdTG4uTw. Exercises sit
+`#/lifting/<exercise>`. Exercises sit
 under the day they were last done, each with its working sets ("80 lb, 3x10") and a green ↑ when
 it beat the session before; a search box filters by name and alias. An exercise shows Next time
 in a `fill` box (the rep range is a quiet link that opens three number boxes), the last session

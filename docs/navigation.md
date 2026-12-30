@@ -3,7 +3,8 @@
 How you reach any part of the app and control anything in it, and how a new feature (Lists,
 Tasks, Journal) joins: one module file, which the sidebar, tab bar, command bar, shortcuts,
 search and Settings all read. Design canvas, with every page and state on desktop and phone:
-https://claude.ai/artifact/XuhyWehLi6CPS3yFr4paUU.
+https://claude.ai/artifact/XuhyWehLi6CPS3yFr4paUU. It is still the reference for the layout of what isn't
+built (command bar, search, panels); colours and type now come from [scenery.md](scenery.md).
 
 Status: N1, N2 and N8 built: the sidebar, icon rail and tab bar list Today, Lists, Habits,
 Health, Activity and Settings. Past five pages, the phone keeps Today, Lists, Habits and Health as
@@ -114,10 +115,10 @@ year either way, workouts from `health-derived`, days by journal text). The web 
 Home screen tokens ([design/README.md](design/README.md#look)).
 
 - **Sidebar:** 220 px on the page background; 36 px rows, 17 px icon and name in text-2; the
-  current page on `fill` with 8 px corners. Badges in text-3, warn when overdue. Beside it
-  every page fills the rest of the window, so a page's own index column sits against it.
+  current page on `accent`, its text in the background colour, with 8 px corners. Badges in text-3, warn when overdue. Beside it
+  every page fills the rest of the window: the title on the scene, then its panels.
 - **Tab bar:** a capsule 16 px from the edges above the home indicator, blurred `fill`; 11 px
-  names; Search a round centre button. Pages pad their bottom to clear it; "‹ Home" links go.
+  names, the current one in `accent`; Search a round centre button. Pages pad their bottom to clear it; "‹ Home" links go.
   Tapping the current tab goes back to its first screen, and there scrolls to the top, as in iOS.
   It hides while a text field has the keyboard.
 - **Command bar:** 640 px, 15% from the top, `fill` with a `line-3` hairline and 12 px corners
