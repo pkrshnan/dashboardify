@@ -35,9 +35,11 @@ export function Settings({ section, isPhone, ...props }: Props) {
   const View = shown ? VIEWS[shown] : undefined;
   return (
     <main class="settings">
+      <header class="page-head">
+        <h1>Settings</h1>
+      </header>
       <div class="settings-grid">
         <nav aria-label="Settings sections">
-          <h1>Settings</h1>
           <SectionList current={shown} />
         </nav>
         {View && <View {...props} />}

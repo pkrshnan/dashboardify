@@ -57,8 +57,8 @@ function HealthPage({ route, home }: PageProps) {
   const top = TOP.flatMap((key) => metrics.filter((m) => m.key === key));
   return (
     <main class="health-page">
+      <PageHead date={night} range={range} view={view} />
       <section class="section">
-        <PageHead date={night} range={range} view={view} />
         <Night
           token={token}
           date={night}
@@ -95,7 +95,7 @@ function HealthPage({ route, home }: PageProps) {
 function PageHead(props: { date: string; range: Range; view: HomeView }) {
   const { view } = props;
   return (
-    <div class="section-head">
+    <header class="section-head page-head">
       <div class="activity-title">
         <h1>Health</h1>
         <DayStep date={props.date} today={view.date} />
@@ -114,7 +114,7 @@ function PageHead(props: { date: string; range: Range; view: HomeView }) {
           onChange={(r) => setQuery({ range: r === "1m" ? "" : r })}
         />
       </div>
-    </div>
+    </header>
   );
 }
 

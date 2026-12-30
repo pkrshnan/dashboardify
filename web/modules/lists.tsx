@@ -119,19 +119,23 @@ function ListIndex(props: {
     </a>
   );
   return (
-    <nav class="list-index" aria-label="Lists">
-      <h1>Lists</h1>
-      {pinned && (
-        <>
-          {link(pinned)}
-          <hr class="list-rule" />
-        </>
-      )}
-      {all?.length === 0 && <p class="muted">No lists yet.</p>}
-      {/* A note that would take Tasks' address is shadowed by it. */}
-      {all?.filter((list) => list.slug !== TASKS_SLUG).map(link)}
-      <NewList onCreated={props.onCreated} />
-    </nav>
+    <>
+      <header class="page-head">
+        <h1>Lists</h1>
+      </header>
+      <nav class="list-index" aria-label="Lists">
+        {pinned && (
+          <>
+            {link(pinned)}
+            <hr class="list-rule" />
+          </>
+        )}
+        {all?.length === 0 && <p class="muted">No lists yet.</p>}
+        {/* A note that would take Tasks' address is shadowed by it. */}
+        {all?.filter((list) => list.slug !== TASKS_SLUG).map(link)}
+        <NewList onCreated={props.onCreated} />
+      </nav>
+    </>
   );
 }
 

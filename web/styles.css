@@ -30,6 +30,7 @@
   --text: #fdf6ea;
   --text-2: #a4afdf;
   --text-3: #929ccc;
+  --panel: #1a2247;
   --fill: #1a2247;
   --line-2: #2a3259;
   --line-3: #394169;
@@ -114,6 +115,52 @@ h2 {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 20px;
+}
+
+/* ---- Panels (docs/scenery.md): the title sits on the scene, the rest on solid panels ---- */
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 32px 24px;
+  padding: calc(32px + env(safe-area-inset-top)) 8px 0;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: var(--type-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Small labels beside a title cross the painting, so they take the full text colour. */
+.page-head .muted,
+.page-head .range-label {
+  color: var(--text);
+  text-shadow: 0 0 6px var(--bg);
+}
+
+.health-page > .section,
+.activity > .section,
+.list-index,
+.list,
+.lift-index,
+.lift-screen,
+.settings-sections,
+.settings-pane {
+  /* Inputs, selected rows and boxes are cut out of the panel. */
+  --fill: var(--bg);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.health-page > .section,
+.activity > .section {
+  margin: 0 32px 20px;
+  padding: 28px 32px 32px;
+  border-bottom: 0;
 }
 
 /* ---- Focus ---- */
@@ -1224,8 +1271,9 @@ button.link {
 .settings-grid {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  gap: 64px;
-  padding: 40px 48px;
+  gap: 20px;
+  align-items: start;
+  padding: 0 32px 32px;
 }
 
 .settings h1 {
@@ -1236,6 +1284,7 @@ button.link {
 }
 
 .settings-sections {
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1258,7 +1307,8 @@ button.link {
 }
 
 .settings-pane {
-  max-width: 720px;
+  max-width: 784px;
+  padding: 28px 32px 32px;
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -1828,8 +1878,31 @@ button.link {
     display: none;
   }
 
+  .page-head {
+    margin: 0 20px 16px;
+    padding: calc(20px + env(safe-area-inset-top)) 0 0;
+  }
+
+  .health-page > .section,
+  .activity > .section {
+    margin: 0 12px 12px;
+    padding: 18px 16px 20px;
+  }
+
+  .settings-pane {
+    padding: 18px 16px;
+  }
+
   .settings.phone {
-    padding: calc(56px + env(safe-area-inset-top)) var(--gutter) 32px;
+    padding: calc(20px + env(safe-area-inset-top)) 12px 24px;
+  }
+
+  .settings.phone h1 {
+    margin: 0 8px 16px;
+  }
+
+  .settings.phone .settings-sections {
+    padding: 0 16px;
   }
 
   .settings.phone .settings-sections a {
@@ -2130,21 +2203,11 @@ button.link {
   --walk-fill: #1e3b3a;
 }
 
-.activity > .section:first-child {
-  padding-top: calc(32px + env(safe-area-inset-top));
-}
-
 .activity-title {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 6px;
-}
-
-.activity-title h1 {
-  margin: 0;
-  font-size: var(--type-large);
-  font-weight: 700;
 }
 
 .link-button {
@@ -2878,22 +2941,23 @@ button.link {
 
 .lists {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  min-height: 100dvh;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 0 20px;
+  align-items: start;
+  padding: 0 32px 32px;
+}
+
+.lists > .page-head,
+.lifting > .page-head {
+  grid-column: 1 / -1;
+  margin-inline: 0;
 }
 
 .list-index {
-  padding: 32px 12px;
-  border-right: 1px solid var(--line-2);
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.list-index h1 {
-  margin: 0 10px 14px;
-  font-size: var(--type-large);
-  font-weight: 700;
 }
 
 .list-index a {
@@ -2944,7 +3008,7 @@ button.link {
 }
 
 .list {
-  padding: 32px 40px 64px;
+  padding: 28px 40px 40px;
 }
 
 .list-head {
@@ -3273,17 +3337,22 @@ button.link {
   text-decoration: none;
 }
 
-.lists.phone {
+.lists.phone,
+.lifting.phone {
   display: block;
-  padding-top: env(safe-area-inset-top);
+  padding: calc(20px + env(safe-area-inset-top)) 12px 24px;
+}
+
+.lists.phone > .page-head,
+.lifting.phone > .page-head {
+  margin: 0 8px 16px;
+  padding: 0;
 }
 
 .lists.phone .list-index {
-  padding: 56px var(--gutter) 24px;
-  border-right: 0;
+  padding: 8px 16px;
 }
 
-.lists.phone .list-index h1,
 .lists.phone .list-head h2 {
   margin-left: 0;
 }
@@ -3297,7 +3366,7 @@ button.link {
 }
 
 .lists.phone .list {
-  padding: 12px var(--gutter) 32px;
+  padding: 12px 16px 24px;
 }
 
 /* Phone rows already have lines between them; space sets Tasks apart. */
@@ -3357,10 +3426,6 @@ button.link {
   --sleep: #7d7aff;
 }
 
-.health-page > .section:first-child {
-  padding-top: calc(32px + env(safe-area-inset-top));
-}
-
 .health-rows {
   display: flex;
   flex-direction: column;
@@ -3380,7 +3445,7 @@ button.link {
 }
 
 @media (max-width: 899px) {
-  .health-page > .section:first-child .section-head {
+  .health-page .page-head {
     flex-direction: column;
     align-items: stretch;
   }
@@ -3679,7 +3744,7 @@ button.link {
   transform: translateY(-50%);
   padding: 0 4px;
   border-radius: 4px;
-  background: rgb(12 12 14 / 85%);
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
   font-size: var(--type-caption);
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
@@ -4415,12 +4480,18 @@ button.habit-cell {
   --good: #30d158;
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
-  min-height: 100dvh;
+  gap: 0 20px;
+  align-items: start;
+  padding: 0 32px 32px;
+}
+
+/* The log screen has its title inside the first panel. */
+.lifting:not(:has(> .page-head)) {
+  padding-top: 32px;
 }
 
 .lift-index {
-  padding: 32px 12px;
-  border-right: 1px solid var(--line-2);
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -4483,7 +4554,7 @@ button.habit-cell {
 }
 
 .lift-screen {
-  padding: 32px 40px;
+  padding: 28px 32px 32px;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -4757,14 +4828,8 @@ button.habit-cell {
   text-decoration: none;
 }
 
-.lifting.phone {
-  display: block;
-  padding-top: env(safe-area-inset-top);
-}
-
 .lifting.phone .lift-index {
-  padding: 56px var(--gutter) 24px;
-  border-right: 0;
+  padding: 16px;
 }
 
 .lifting.phone .lift-row {
@@ -4774,7 +4839,7 @@ button.habit-cell {
 }
 
 .lifting.phone .lift-screen {
-  padding: 56px var(--gutter) 120px;
+  padding: 20px 16px 24px;
   gap: 22px;
 }
 

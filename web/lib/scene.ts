@@ -12,7 +12,9 @@ export interface SceneColors {
   text2: string;
   /** The dimmest text allowed: still 4.5:1 on a panel. */
   text3: string;
-  /** Panels, inputs and quiet buttons. */
+  /** The solid panels over the scene. */
+  panel: string;
+  /** Inputs and quiet buttons on the page; on a panel these are `bg` instead. */
   fill: string;
   line2: string;
   line3: string;
@@ -52,6 +54,7 @@ export function sceneColors(scene: SceneName): SceneColors {
     text: TEXT,
     text2: mix(light, ground, 0.16),
     text3: mix(light, ground, 0.26),
+    panel: mix(ground, light, 0.07),
     fill: mix(ground, light, 0.07),
     line2: mix(ground, light, 0.16),
     line3: mix(ground, light, 0.24),
