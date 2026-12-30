@@ -1,7 +1,7 @@
 # Readwise plan
 
 Minutes read in Readwise Books, so a Read habit ticks itself. Two new day facts for
-[auto habits](habits.md#auto-ticks): `reading_min` and `highlights`. Status: RW1–RW4 built; the Books page (RW5–RW6) in review. Connect with `bun run settings readwise connect`, then set a habit's "Ticks itself from" to Minutes read.
+[auto habits](habits.md#auto-ticks): `reading_min` and `highlights`. Status: built (RW1–RW6). Connect with `bun run settings readwise connect`, then set a habit's "Ticks itself from" to Minutes read.
 
 ## Goals
 
@@ -61,14 +61,16 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 ## Books page
 
 `#/books/<year>`, this year without one; sidebar group 2 after Habits, More on the phone, keys
-`g k`. The words at the top: "9 of 24 books in 2026." with a goal, "9 books in 2026." without, and
+`g r`. The words at the top: "9 of 24 books in 2026." with a goal, "9 books in 2026." without, and
 "No books yet in 2027." before the first. ‹ and › step a year.
 
 - **Finished** (two columns): the count in large type with "of 24", a bar filled to the share of
   the goal, then a row per book, latest first: cover, title, author, and the day finished ("3 Nov").
+- Beside it, stacked (first on the phone):
 - **Reading now** (this year only): a row per book with its cover, title, author and a progress bar
   with the percentage.
-- **Time read:** the year's total ("42h 10m") with the days read, and a bar per month.
+- **Time read:** the year's total ("42h 10m") with the days read, and a bar per month; months
+  still to come are `line-2`.
 
 Not connected: one line, "Readwise isn't connected."
 

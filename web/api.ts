@@ -1486,3 +1486,75 @@ export async function testNotification(token: Token): Promise<{ sent: number; fa
   );
   return { sent: result.sent ?? 0, failed: result.failed ?? 0 };
 }
+
+/** A book from Readwise Books. Dates are YYYY-MM-DD. */
+export interface BookView {
+  title: string;
+  author: string;
+  progress: number;
+  started: string | null;
+  finished: string | null;
+  cover: string | null;
+}
+
+/** A year of reading (docs/readwise.md#books-page). */
+export interface ReadingYearView {
+  year: number;
+  goal: number;
+  finished: BookView[];
+  reading: BookView[];
+  /** Minutes read in each month, January first. */
+  monthMinutes: number[];
+  readingDays: number;
+}
+
+interface BookJson {
+  title?: string;
+  author?: string;
+  progress?: number;
+  startDate?: DateJson;
+  finishDate?: DateJson;
+  coverUri?: string;
+}
+
+/** The year, or null while Readwise isn't connected. */
+export async function fetchReadingYear(
+  token: Token,
+  year: number,
+): Promise<ReadingYearView | null> {
+  let body: {
+    goal?: number;
+    finished?: BookJson[];
+    reading?: BookJson[];
+    monthMinutes?: number[];
+    readingDays?: number;
+  };
+  try {
+    body = await call(token, `/v1/readingYears/${year}`);
+  } catch (error) {
+    if (error instanceof ServiceError && /readwise connect/i.test(error.message)) {
+      return null;
+    }
+    throw error;
+  }
+  const months = body.monthMinutes ?? [];
+  return {
+    year,
+    goal: body.goal ?? 0,
+    finished: (body.finished ?? []).map(bookView),
+    reading: (body.reading ?? []).map(bookView),
+    monthMinutes: Array.from({ length: 12 }, (_, i) => months[i] ?? 0),
+    readingDays: body.readingDays ?? 0,
+  };
+}
+
+function bookView(b: BookJson): BookView {
+  return {
+    title: b.title ?? "",
+    author: b.author ?? "",
+    progress: b.progress ?? 0,
+    started: b.startDate ? isoDate(b.startDate) : null,
+    finished: b.finishDate ? isoDate(b.finishDate) : null,
+    cover: b.coverUri || null,
+  };
+}

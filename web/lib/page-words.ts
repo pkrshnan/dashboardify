@@ -154,3 +154,12 @@ export function liftingWords(exercise: Lift | null): string {
   const more = Math.max(...weights) > (exercise.sessions[0]?.topWeight ?? 0);
   return more ? `Next time, add a little to the ${name}.` : `Next time, more reps on the ${name}.`;
 }
+
+/** "9 of 24 books in 2026.", "9 books in 2026.", "No books yet in 2027." */
+export function booksWords(finished: number, goal: number, year: number): string {
+  if (finished === 0) {
+    return `No books yet in ${year}.`;
+  }
+  const books = finished === 1 && goal === 0 ? "book" : "books";
+  return goal > 0 ? `${finished} of ${goal} books in ${year}.` : `${finished} ${books} in ${year}.`;
+}

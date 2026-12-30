@@ -134,6 +134,14 @@ while its fact is pending, with a ring on today. A weekly habit has a bar per we
 risk is `warn` orange; a paused habit's done days are its colour at 40%. Settings open in a panel
 of their own, with × to close. What each part does: [habits.md](../habits.md#web).
 
+## Books page
+
+`#/books/<year>`. Finished spans two columns: the count in display type with "of 24", an `accent`
+bar on `fill` for the share of the goal, then a row per book with a 36 by 54 px cover, title, author
+and the day finished. Beside it, Reading now (a progress bar under each book) above Time read (a bar
+per month, `accent` up to this month, `line-2` after). On the phone Reading now and Time read come
+first. What each part does: [readwise.md](../readwise.md#books-page).
+
 ## Lifting page
 
 `#/lifting/<exercise>`. A panel lists the exercises under the day they were last done, each with its
