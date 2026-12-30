@@ -2,15 +2,22 @@
 // passes the window, the events and tasks, and the settings, and keeps the log of what went.
 // A reminder's key holds the thing's id and time, so a moved event or task gets new ones.
 
-import { hhmm, instantAt, wallClock } from "../capture/zone";
+import { instantAt } from "../capture/zone";
 import type { CalendarEvent } from "../home/calendar";
 import type { FoundTask } from "../vault/task-store";
+import { localTime } from "../vault/time";
 import type { PushMessage } from "./notifier";
 import type { NotificationPrefs } from "./push-store";
 
 const MINUTE_MS = 60_000;
 /** A task reminder is kept this long for a phone that is offline. */
 const TASK_TTL_S = 3600;
+/**
+ * A lock screen shows a line or two of the title and about four of the body. Clipping there
+ * also keeps the payload far under Web Push's 4 KB, whatever notes an event carries.
+ */
+const TITLE_CHARS = 120;
+const BODY_CHARS = 240;
 
 export interface Reminder {
   /** Stable across checks and restarts, for the sent log. */
@@ -74,8 +81,8 @@ function eventReminder(
   return {
     key: `event:${id}:${event.start}:${offset}`,
     message: {
-      title: event.title || "Event",
-      body: [inMinutes(left), span, event.detail].filter(Boolean).join(" · "),
+      title: clip(event.title || "Event", TITLE_CHARS),
+      body: clip([inMinutes(left), span, event.detail].filter(Boolean).join(" · "), BODY_CHARS),
       // The same tag for every offset, so the 10-minute reminder replaces the hour one.
       tag: `event:${id}:${event.start}`,
       url: event.event ? `/#/?event=${encodeURIComponent(event.event)}` : "/#/",
@@ -96,7 +103,7 @@ function taskReminder(found: FoundTask, window: Window, timeZone: string): Remin
   return {
     key: `task:${ref}:${task.due} ${task.time}`,
     message: {
-      title: task.description,
+      title: clip(task.description, TITLE_CHARS),
       body: `Due ${task.time}`,
       tag: `task:${ref}`,
       url: "/#/lists/tasks",
@@ -116,8 +123,18 @@ function dueInstant(date: string, time: string, timeZone: string): number {
 }
 
 function clock(at: number, timeZone: string): string {
-  const wall = wallClock(new Date(at), timeZone);
-  return hhmm(wall.hour, wall.minute);
+  return localTime(new Date(at), timeZone);
+}
+
+/** At most `max` characters, ending in an ellipsis when cut. Counts code points, not halves. */
+function clip(text: string, max: number): string {
+  const chars = [...text];
+  return chars.length <= max
+    ? text
+    : `${chars
+        .slice(0, max - 1)
+        .join("")
+        .trimEnd()}…`;
 }
 
 /** "In 10 min", "In 1 hour", "In 1 h 30 min". */

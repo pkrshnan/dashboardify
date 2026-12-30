@@ -28,7 +28,7 @@ mail and messages, a relay like ntfy.
 | Checking | Every 30 seconds, events from the calendar cache and tasks from the vault. A reminder's moment passing fires it once; a sent log in `settings.db`, pruned after two days, stops repeats across restarts. |
 | Late | Up to 15 minutes late still sends (a restart, a sync that brought the event late), but never after an event has started. If two offsets passed together, only the nearer one goes. |
 | Changes | A moved event or task gets new reminders, keyed by id and time. One already sent isn't taken back. |
-| Text | Event: the title, then "In 10 min · 10:00–10:30 · Room 4". Task: the text, then "Due 09:00". 24-hour times in the server's time zone; the minutes are counted, so a late one says "In 6 min". |
+| Text | Event: the title, then "In 10 min · 10:00–10:30 · Room 4". Task: the text, then "Due 09:00". 24-hour times in the server's time zone; the minutes are counted, so a late one says "In 6 min". Titles are clipped at 120 characters and bodies at 240, so a long note can't push the payload past Web Push's 4 KB. |
 | Grouping | Tag `event:<id>:<start>`, so the 10-minute reminder replaces the 1-hour one; `task:<ref>` for tasks. |
 | Tap | Opens `#/?event=events/<id>` or `#/lists/tasks`, focusing the open app if there is one. |
 | Delivery limits | Urgency `high`. TTL: until the event starts; an hour for tasks. |

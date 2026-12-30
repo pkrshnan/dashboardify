@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { CalendarEvent } from "../../src/home/calendar";
 import { dueReminders, inMinutes } from "../../src/notifications/reminders";
+import { MAX_PAYLOAD_BYTES } from "../../src/notifications/web-push";
 import type { FoundTask } from "../../src/vault/task-store";
 
 const ZONE = "Europe/London";
@@ -109,6 +110,21 @@ describe("event reminders", () => {
     const [reminder] = due("2026-07-01T08:49:30Z", "2026-07-01T08:50:00Z", { events: [summer] });
 
     expect(reminder?.message.body).toBe("In 10 min · 10:00–10:45 · Room 4");
+  });
+
+  test("long titles and notes are clipped, so the push stays under 4 KB", () => {
+    const [reminder] = due("2026-11-23T09:49:00Z", "2026-11-23T09:50:00Z", {
+      events: [event({ title: "Planning ".repeat(40), detail: "😀 notes ".repeat(800) })],
+    });
+
+    const message = reminder?.message;
+    expect([...(message?.title ?? "")].length).toBe(120);
+    expect(message?.title).toEndWith("…");
+    expect([...(message?.body ?? "")].length).toBeLessThanOrEqual(240);
+    expect(message?.body).toStartWith("In 10 min · 10:00–10:30 · 😀 notes");
+    expect(new TextEncoder().encode(JSON.stringify(message)).length).toBeLessThan(
+      MAX_PAYLOAD_BYTES,
+    );
   });
 
   test("no offsets, no event reminders", () => {
