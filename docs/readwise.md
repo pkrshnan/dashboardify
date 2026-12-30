@@ -8,7 +8,7 @@ Minutes read in Readwise Books, so a Read habit ticks itself. Two new day facts 
 - `auto: reading_min ≥ 20` on a Read habit ticks it on days you read 20 minutes in Books.
 - Nothing to do each day: the server polls.
 - A Books page: books finished this year against the year's goal, what you are reading now, and
-  time read by month.
+  books finished by month.
 
 Not goals: syncing highlights into the vault (Readwise's own Obsidian export does that),
 writing to Readwise, marking books finished here (do it in the Books app), Reader (not used; it has no reading time, only progress).
@@ -69,8 +69,9 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 - Beside it, stacked (first on the phone):
 - **Reading now** (this year only): a row per book with its cover, title, author and a progress bar
   with the percentage.
-- **Time read:** the year's total ("42h 10m") with the days read, and a bar per month; months
-  still to come are `line-2`.
+- **Books by month:** a bar per month for the books finished in it, with the count above; months
+  still to come are `line-2`. Under it, "42h 10m timed in the Books app, over 60 days": only
+  reading Books timed, so a book read elsewhere adds nothing.
 
 Not connected: one line, "Readwise isn't connected."
 

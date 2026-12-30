@@ -4181,7 +4181,7 @@ button.habit-cell {
 
 /* ---- Books (docs/readwise.md#books-page) ---- */
 
-/* Reading now and Time read, stacked beside the finished list. */
+/* Reading now and Books by month, stacked beside the finished list. */
 .book-side {
   display: flex;
   flex-direction: column;
@@ -4267,9 +4267,16 @@ button.habit-cell {
 
 .book-month {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: 1lh minmax(0, 1fr) auto;
+  font-size: var(--type-caption);
   gap: 6px;
   min-height: 0;
+}
+
+.book-month-count {
+  color: var(--text-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .book-month-track {
@@ -4291,8 +4298,13 @@ button.habit-cell {
 
 .book-month-name {
   color: var(--text-3);
-  font-size: var(--type-caption);
   text-align: center;
+}
+
+.book-timed {
+  margin: 14px 0 0;
+  color: var(--text-2);
+  font-size: var(--type-footnote);
 }
 
 /* On the phone, what you are reading now comes before the long list. */

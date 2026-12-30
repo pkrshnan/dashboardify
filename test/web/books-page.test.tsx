@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { render } from "@testing-library/preact";
 import { booksWords } from "../../web/lib/page-words";
-import { books, monthsSoFar, shownYear } from "../../web/modules/books";
+import { books, finishedByMonth, monthsSoFar, shownYear } from "../../web/modules/books";
 import { AppContext } from "../../web/modules/context";
 import type { LoadedHome } from "../../web/modules/types";
 import { useDom } from "./dom";
@@ -62,7 +62,7 @@ function showBooks(params: Record<string, string> = {}) {
 }
 
 describe("Books page", () => {
-  test("the year's finished books against the goal, reading now, and time read", async () => {
+  test("the year's finished books against the goal, reading now, and books by month", async () => {
     const page = showBooks();
 
     await page.findByText("2 of 24 books in 2026.");
@@ -70,8 +70,9 @@ describe("Books page", () => {
     expect(urls).toEqual(["/v1/readingYears/2026"]);
     expect(page.getByText("18 Dec")).toBeTruthy();
     expect(page.getByText("18%")).toBeTruthy();
-    expect(page.getByText("3h 00m")).toBeTruthy();
-    expect(page.getByText("7 days")).toBeTruthy();
+    const counts = [...page.container.querySelectorAll(".book-month-count")];
+    expect(counts.map((c) => c.textContent).join(",")).toBe(",,,,,,,,,,1,1");
+    expect(page.getByText("3h 00m timed in the Books app, over 7 days")).toBeTruthy();
     expect(page.container.querySelectorAll(".book-month-bar.later")).toHaveLength(0);
   });
 
@@ -104,6 +105,13 @@ describe("books helpers", () => {
     expect(shownYear("2027", 2026)).toBe(2027);
     expect(shownYear("2030", 2026)).toBe(2026);
     expect(shownYear("next", 2026)).toBe(2026);
+  });
+
+  test("books finished in each month, leaving out any without a date", () => {
+    const books = ["2026-01-06", "2026-01-30", "2026-12-18", null].map((finished) => ({
+      finished,
+    }));
+    expect(finishedByMonth(books)).toEqual([2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
   });
 
   test("months so far: all of a past year, none of next year's", () => {
