@@ -136,7 +136,7 @@ of their own, with × to close. What each part does: [habits.md](../habits.md#we
 
 ## Books page
 
-`#/books/<year>`. Finished spans two columns: the count in display type with "of 24", an `accent`
+`#/books/<year>`, with the Health page's stepper for the year ("‹ 2026 ›"). Finished spans two columns: the count in display type with "of 24", an `accent`
 bar on `fill` for the share of the goal, then a row per book with a 36 by 54 px cover, title, author
 and the day finished. Beside it, Reading now (a progress bar under each book) above Books by
 month (a bar per month with its count, `accent` up to this month, `line-2` after, and the time Books

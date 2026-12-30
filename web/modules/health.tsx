@@ -12,6 +12,7 @@ import { Night, NightSummary, useNight } from "../components/night";
 import { PageHead } from "../components/page-head";
 import { Group } from "../components/panel";
 import { Segmented } from "../components/segmented";
+import { Stepper } from "../components/stepper";
 import { type Range, rangeLabel } from "../lib/chart";
 import { addDays, shortDate } from "../lib/format";
 import { nightDate } from "../lib/night";
@@ -107,35 +108,15 @@ function HealthPanels({ home, query }: { home: LoadedHome; query: Record<string,
  */
 function DayStep(props: { date: string; today: string }) {
   const { date, today } = props;
+  const step = (night: string) => setQuery({ night: night === today ? "" : night });
   return (
-    <div class="day-step">
-      <button
-        type="button"
-        class="link-button"
-        aria-label="Day before"
-        onClick={() => setQuery({ night: addDays(date, -1) })}
-      >
-        <Chevron d="M12.5 5l-5 5 5 5" />
-      </button>
-      <span>{date === today ? "Today" : shortDate(date)}</span>
-      <button
-        type="button"
-        class="link-button"
-        aria-label="Day after"
-        disabled={date >= today}
-        onClick={() => setQuery({ night: addDays(date, 1) === today ? "" : addDays(date, 1) })}
-      >
-        <Chevron d="M7.5 5l5 5-5 5" />
-      </button>
-    </div>
-  );
-}
-
-function Chevron(props: { d: string }) {
-  return (
-    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-      <path d={props.d} />
-    </svg>
+    <Stepper
+      label={date === today ? "Today" : shortDate(date)}
+      before="Day before"
+      after="Day after"
+      onBefore={() => step(addDays(date, -1))}
+      onAfter={date < today ? () => step(addDays(date, 1)) : undefined}
+    />
   );
 }
 
