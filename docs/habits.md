@@ -3,7 +3,7 @@
 Things you mean to do regularly (meditate, read, floss, lift three times a week, 8,000 steps) and
 a record of whether you did. Look: [design/README.md](design/README.md#habits-page).
 Status: built (HB1–HB7): Habits.md, ticks, streaks, day facts, HabitService, Siri
-([shortcuts/did-habit.md](../shortcuts/did-habit.md)), the Habits page and Today's chips.
+([shortcuts/did-habit.md](../shortcuts/did-habit.md)), the Habits page and Today's list.
 
 ## Goals
 
@@ -109,7 +109,7 @@ day before for "yesterday" or "last night"), and speaks the streak ("Ticked Medi
 
 ## Web
 
-A `habits` module at `#/habits/<habit>` (`new` for a new one), sidebar group 2, More on the phone,
+A `habits` module at `#/habits/<habit>` (`new` for a new one), sidebar group 2, a phone tab,
 keys `g b`. Look: [design/README.md](design/README.md#habits-page).
 
 - **This week:** a panel with a row per habit: its name, then its cadence and source ("Sun–Thu ·
@@ -124,13 +124,13 @@ keys `g b`. Look: [design/README.md](design/README.md#habits-page).
   on the phone it only shows. A `N a week` habit has one bar per week instead, its colour once the
   week is met, grey when it wasn't, dashed while this week is open; it only shows.
 - Clicking a habit's name opens its settings beside the histories (under 1400 px wide, beside This
-  week with the histories below); clicking it again, ×, or Escape closes them. The settings: name,
+  week with the histories below; under 960, below This week); clicking it again, ×, or Escape closes them. The settings: name,
   "How often" (Every day, Weekly with − and +, Set days with seven day buttons), "Ticks itself
   from", colour, Pause, Archive. "+ New habit" opens the same form empty; adding one says "Added
   Stretch." and clears it for the next.
 - Phone: the same panels in one column. A habit's name opens its own screen, with this week's seven
   days as large buttons over the settings; "+" opens a New habit screen with the same fields.
-- Today: a row of chips under the road, one per habit due today or done; tap ticks or
+- Today: a list, a row per habit due today or done; tap ticks or
   unticks it for the habit day. Auto ones tick themselves. A weekly habit already met is left off.
 - Command bar: "Mark habit" once the command bar's commands land (navigation.md, N4).
 
@@ -144,7 +144,7 @@ keys `g b`. Look: [design/README.md](design/README.md#habits-page).
 | HB4 | HabitService | `habit.proto`, `src/server/api/habits.ts`, REST bindings, api.md | Each method; facts list; stale `Habits.md` etag `409`; unknown habit `404`; `requestId` retry |
 | HB5 | Siri | `VoiceService.TickHabit`, `shortcuts/did-habit.md` | Fuzzy name, unknown habit, spoken streak |
 | HB6 | Habits page | `web/modules/habits.tsx`, `web/api.ts`, styles, demo habits | Grid cells per cadence, the week's dots, fix a past day, cadence form; the module in the nav; Return in the new-habit form in real Firefox |
-| HB7 | Today row | Home's due habits (`HabitProgress` shared with the service), Today's chips | Tick, auto chip, done state |
+| HB7 | Today row | Home's due habits (`HabitProgress` shared with the service), Today's list | Tick, auto habit, done state |
 
 ## Open questions
 

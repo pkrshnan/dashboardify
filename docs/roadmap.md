@@ -29,7 +29,7 @@ Apple Reminders.
 | Tasks | Every `- [ ]` line in the inbox note, and elsewhere those with a due date or id, so checklists in other notes stay notes. Details as sub-bullets ([fields.md](fields.md)); new tasks go to the inbox. |
 | Health | Raw data off the Whoop strap through healthstrap, metrics computed here ([health-metrics.md](health-metrics.md)) |
 | Runs | From the Strava API, polled; you record only the running part ([strava.md](strava.md)) |
-| Design | Apple-native, dark mode only for now ([design/README.md](design/README.md)) |
+| Design | Painted scenes by time of day under solid panels, dark mode only for now ([design/README.md](design/README.md)) |
 | Delivery | Small stacked PRs, each passing `bun run check` with tests and doc updates. A feature first gets a plan doc with a numbered PR list; UI waits for approved artboards. |
 
 ## Built
@@ -39,15 +39,15 @@ Apple Reminders.
 | Foundation | Strict TypeScript, Biome, CI, Dockerfile, a `demo` label that runs a PR on a temporary URL |
 | Vault | Frontmatter, sections, `<!-- cc:name -->` blocks, atomic writes, one writer per file, time-zone-correct days |
 | API | 14 v1 services; etags, update masks, `requestId` retries, pagination |
-| Tasks | Full API (create, edit, delete, complete with recurrence, reopen, search) and Siri. On screen: a grouped list you can tick on Today, Day timeline reminders, and Tasks pinned at the top of Lists, where you can tick, untick and add. |
+| Tasks | Full API (create, edit, delete, complete with recurrence, reopen, search) and Siri. On screen: what is late or due and today's reminders to tick on Today, and Tasks pinned at the top of Lists, where you can tick, untick and add. |
 | Capture | One box: a line becomes an event or a reminder, with the calendar guessed and the place looked up; Undo; Siri "Add to command center" |
-| Calendar | iCloud sync every 2 min, ICS links every 15; Day and Week, all-day row, overlap layout; event panel edits and deletes from Day or Week; Week shows locations; agenda block in the daily note |
+| Calendar | iCloud sync every 2 min, ICS links every 15; today's events on a road, the week as blocks of hours, one day at a time on the phone; event panel edits and deletes; agenda block in the daily note |
 | Settings | `settings.db`, hashed devices, sealed secrets, setup code, `bun run settings`, Settings page (General, Devices, Calendars, Notifications) |
 | Notifications | Web Push reminders before timed events and at a task's due time, to the home screen app with it closed; on and off per device in Settings |
 | Health | Sleep, sleep score, sleep stages, resting HR, HRV, breathing, skin temperature, strain, zones, training load, steps, calories, VO2max, recovery, workouts, walks, lifting sets, battery; daily summary in the note; recovery tuning |
 | Activity page | Workouts and walks by week, month and 3 months; detail with HR and sets; reviews |
-| Health page | A day stepper, then the night's stages and the day since, then recovery and strain, heart, sleep and vitals; home's sleep rows link to the night |
-| Home screen | The day in words with four health numbers, today's events on a road, calendar, tasks, health trends with sync labels |
+| Health page | A day stepper; recovery and strain, sleep with the night's stages, heart, vitals, then the day by the minute |
+| Home screen | The day in words with four health numbers, today's events on a road, tasks, reminders and habits, then the week (tomorrow on the phone) |
 | Journal, check-ins, messages | API and Siri only, no page yet |
 
 ## Next

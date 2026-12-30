@@ -6,8 +6,8 @@ search and Settings all read. Design canvas, with every page and state on deskto
 https://claude.ai/artifact/XuhyWehLi6CPS3yFr4paUU. It is still the reference for the layout of what isn't
 built (command bar, search, panels); colours and type now come from [scenery.md](scenery.md).
 
-Status: N1, N2 and N8 built: the sidebar, icon rail and tab bar list Today, Lists, Habits,
-Health, Activity and Settings. Past five pages, the phone keeps Today, Lists, Habits and Health as
+Status: N1, N2 and N8 built: the sidebar and tab bar list Today, Lists, Habits,
+Health, Activity, Lifting, Guitar and Settings, by name with no icons. Past five pages, the phone keeps Today, Lists, Habits and Health as
 tabs and More (`#/more`) takes the rest. Next, N3–N7.
 
 ## Where it started
@@ -36,8 +36,8 @@ for that later), typed sentences through a model (that's Ask, which will appear 
 | Addresses | `#/<page>/<rest>?<state>&<panel>=<name>`: page state (`view=week`) and the open thing (`event=events/abc`) are query parameters, so any page can carry a panel and Back closes it. Old hashes are rewritten with `replaceState`. |
 | Modules | `web/modules/<id>.tsx`, listed in order in `web/modules/index.ts`. The shell never names a module. |
 | Context | `AppContext` holds the token, time zone, phone flag, `navigate`, `openPanel`, `toast`, `reloadHome` |
-| Desktop | A quiet sidebar, groups separated by space, Settings at the bottom; an icon rail under 1200 px |
-| Phone | A floating tab bar: Today, Lists, Habits, Health, More. Tasks is pinned in Lists. |
+| Desktop | A quiet sidebar, groups separated by space, Settings at the bottom; slimmer in a narrower window |
+| Phone | A tab bar: Today, Lists, Habits, Health, More. Tasks is pinned in Lists. |
 | Command bar | `⌘K` / `Ctrl K` or `/`; the Search tab on the phone. Go, find, do and add in one box. |
 | Search | Pages, sections and commands searched in the browser with `fuse.js`; things from a new `SearchService`. Ask's index later becomes one more provider. |
 | Fall-through | Text matching nothing becomes an Add row through the capture parser |
@@ -50,7 +50,8 @@ The nav lists only pages that exist.
 
 | Page | Address | Keys | Group | Phone | State |
 | --- | --- | --- | --- | --- | --- |
-| Today | `#/` (`?view=week`) | `g t` | 1 | Tab | Built |
+| Today | `#/` | `g t` | 1 | Tab | Built |
+| Week | `#/week` (`?day=` on the phone) | | under Today | | Built |
 | Calendar | `#/calendar/<date>` | `g c` | 2 | More | Planned |
 | Tasks | `#/lists/tasks`, pinned in Lists | | 2 | In Lists | Built ([lists.md](lists.md#web)) |
 | Lists | `#/lists/<list>` | `g l` | 2 | Tab | Built ([lists.md](lists.md)) |
@@ -89,7 +90,8 @@ device / Connect iCloud / Add calendar link (opens the Settings dialog), Keyboar
 export interface Module {
   id: string;                  // stable: addresses, recency
   title: string;
-  icon: IconName;
+  about?: string;              // its line on More
+  under?: string;              // no nav entry; this page's stays lit
   nav?: { group: 1 | 2 | 3 | 4 | "bottom"; phone: "tab" | "more"; badge?: (home: HomeView) => Badge };
   key?: string;                // "l" → g l
   routes: Route[];             // { path: "/lists/:list?", view, title }
@@ -114,13 +116,14 @@ year either way, workouts from `health-derived`, days by journal text). The web 
 
 Home screen tokens ([design/README.md](design/README.md#look)).
 
-- **Sidebar:** 220 px on the page background; 36 px rows, 17 px icon and name in text-2; the
-  current page on `accent`, its text in the background colour, with 8 px corners. Badges in text-3, warn when overdue. Beside it
+- **Sidebar:** 220 px, 180 under 1200 and 150 under 960, darker than the page; 44 px rows, names
+  only; the current page on `accent`, its text in the background colour, with 10 px corners. Beside it
   every page fills the rest of the window: the title on the scene, then its panels.
-- **Tab bar:** a capsule 16 px from the edges above the home indicator, blurred `fill`; 11 px
-  names, the current one in `accent`; Search a round centre button. Pages pad their bottom to clear it; "‹ Home" links go.
+- **Tab bar:** across the bottom above the home indicator, on the page background under a hairline;
+  footnote-size names, the current one in `accent`. Pages pad their bottom to clear it.
   Tapping the current tab goes back to its first screen, and there scrolls to the top, as in iOS.
   It hides while a text field has the keyboard.
+- **More:** a panel per page, with its name and what it is for.
 - **Command bar:** 640 px, 15% from the top, `fill` with a `line-3` hairline and 12 px corners
   over a dimmed page; 17 px input, 40 px rows (44 on the phone, a full-height sheet), selected
   row `line-2`, section names and the key footer in text-3.
