@@ -52,6 +52,9 @@ export interface HabitDayView {
   ticked: boolean;
 }
 
+/** Each habit's days by its id; missing until they load. */
+export type HabitDays = Record<string, HabitDayView[]>;
+
 export interface FactView {
   name: string;
   label: string;
@@ -228,14 +231,6 @@ export function progressNote(habit: HabitView, facts: FactView[]): string {
   return `${progress.recentDone} of ${progress.recentOf}, last ${progress.unit === "week" ? 4 : 30} ${unit}`;
 }
 
-/** The dots under a weekly habit's streak: one per time, filled for each day done this week. */
-export function weekDots(habit: HabitView, done = habit.progress.thisWeek): boolean[] {
-  if (habit.schedule.kind !== "weekly") {
-    return [];
-  }
-  return Array.from({ length: habit.schedule.times }, (_, i) => i < done);
-}
-
 /** A weekly habit's square for one Monday–Sunday week. */
 export interface WeekBox {
   monday: string;
@@ -285,50 +280,22 @@ export function doneThisWeek(days: HabitDayView[], today: string): number {
   return days.filter((d) => week.has(d.date) && d.mark === "done").length;
 }
 
-/**
- * The day a dot ticks or unticks. Filling one ticks today, or once today is done the latest
- * open day before it this week, for a run logged late. Emptying one unticks the latest day
- * ticked by hand; an auto tick can't be taken back. Null when there's no such day.
- */
-export function dotDay(days: HabitDayView[], today: string, fill: boolean): string | null {
-  const byDate = new Map(days.map((d) => [d.date, d]));
-  const latestFirst = weekDates(gridStart(today, 1), today).reverse();
-  const found = latestFirst.find((date) => {
-    const day = byDate.get(date);
-    return fill ? day?.mark !== "done" : day?.mark === "done" && day.ticked;
-  });
-  return found ?? null;
-}
-
-export interface Dot {
-  on: boolean;
-  /** The day tapping it ticks or unticks; null for a dot that only shows. */
-  date: string | null;
-}
-
-/**
- * A weekly habit's dots from the days shown: the next empty dot ticks a day and the last filled
- * one unticks one. Before the days load, the count from its progress, none to tap.
- */
-export function thisWeekDots(habit: HabitView, days: HabitDayView[]): Dot[] {
-  const today = habit.progress.day;
-  if (days.length === 0) {
-    return weekDots(habit).map((on) => ({ on, date: null }));
-  }
-  const dots = weekDots(habit, doneThisWeek(days, today));
-  const next = dots.indexOf(false);
-  const last = (next === -1 ? dots.length : next) - 1;
-  return dots.map((on, i) => {
-    if (i === next) {
-      return { on, date: dotDay(days, today, true) };
-    }
-    return { on, date: i === last ? dotDay(days, today, false) : null };
-  });
-}
-
 /** "Wed 4 Nov". */
 export function dayLabel(date: string): string {
   return shortDate(date);
+}
+
+const STATE_WORDS: Record<CellState, string> = {
+  done: "done",
+  missed: "not done",
+  off: "not scheduled",
+  pending: "not known yet",
+  empty: "before it started",
+};
+
+/** "Wed 4 Nov · done"; a day still to come is only its date. */
+export function cellLabel(cell: GridCell): string {
+  return cell.canTick ? `${dayLabel(cell.date)} · ${STATE_WORDS[cell.state]}` : dayLabel(cell.date);
 }
 
 /** The days shown with a tick flipped, so the square changes before the server answers. */

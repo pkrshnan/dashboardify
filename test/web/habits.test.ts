@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   cadenceNote,
+  cellLabel,
+  doneThisWeek,
   type FactView,
   gridStart,
   gridWeeks,
@@ -12,9 +14,7 @@ import {
   ruleParts,
   ruleText,
   scheduleLabel,
-  thisWeekDots,
   weekBoxes,
-  weekDots,
   withTick,
 } from "../../web/lib/habits";
 
@@ -167,41 +167,21 @@ describe("labels", () => {
     );
   });
 
-  test("a weekly habit shows this week as dots", () => {
-    const lift = habit({ schedule: { kind: "weekly", times: 3, days: [] } });
+  test("this week's count takes in only this week's days", () => {
+    const days = [day("2026-11-08", "done"), day("2026-11-10", "done"), day(TODAY, "done")];
 
-    expect(weekDots(lift)).toEqual([true, true, false]);
-    expect(weekDots(habit())).toEqual([]);
+    expect(doneThisWeek(days, TODAY)).toBe(2);
+    expect(doneThisWeek([], TODAY)).toBe(0);
   });
 
-  test("this week's next dot ticks today, then the latest open day; the last unticks a hand tick", () => {
-    const lift = habit({ schedule: { kind: "weekly", times: 3, days: [] } });
-    const ticked = (date: string): HabitDayView => ({ ...day(date, "done"), ticked: true });
+  test("a day says how it went, and one still to come only its date", () => {
+    const [week] = gridWeeks([day("2026-11-11", "done")], TODAY, 1);
 
-    expect(thisWeekDots(lift, [])).toEqual([
-      { on: true, date: null },
-      { on: true, date: null },
-      { on: false, date: null },
-    ]);
-    expect(thisWeekDots(lift, [ticked("2026-11-09"), day("2026-11-10", "open")])).toEqual([
-      { on: true, date: "2026-11-09" },
-      { on: false, date: TODAY },
-      { on: false, date: null },
-    ]);
-    // Today done, so the next dot is Wednesday; Tuesday's auto tick can't be taken back.
-    expect(
-      thisWeekDots(lift, [day("2026-11-10", "done"), ticked(TODAY), day("2026-11-11", "open")]),
-    ).toEqual([
-      { on: true, date: null },
-      { on: true, date: TODAY },
-      { on: false, date: "2026-11-11" },
-    ]);
-    // Met with a day to spare: no dot left to fill, and last week's ticks aren't this week's.
-    const met = ["2026-11-09", "2026-11-10", "2026-11-11", TODAY].map(ticked);
-    expect(thisWeekDots(lift, [ticked("2026-11-08"), ...met]).map((d) => d.date)).toEqual([
-      null,
-      null,
-      TODAY,
+    expect(week?.map(cellLabel).slice(1, 5)).toEqual([
+      "Tue 10 Nov · before it started",
+      "Wed 11 Nov · done",
+      "Thu 12 Nov · before it started",
+      "Fri 13 Nov",
     ]);
   });
 

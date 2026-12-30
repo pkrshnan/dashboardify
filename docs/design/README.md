@@ -113,17 +113,13 @@ minute stays. The charts take only sideways drags, so the page still scrolls.
 
 ## Habits page
 
-`#/habits`; canvas https://claude.ai/artifact/PQe6S6nfjyGt242ui4udNK. A row per habit: a 20 px
-tick for today beside the name (22 px, 44 px to tap, on the phone), the schedule and what ticks
-it, the streak in large type with the 30-day count under it, or this week as dots for a weekly
-habit. To the right, a GitHub-style grid of 36 weeks (23 on the phone), Monday at the top: the
-habit's colour when done, `#2A2A2E` when missed, an outline when not scheduled, a dashed outline
-while its fact is pending, a ring on today. A weekly habit has one square per week, dashed
-while this week is open; its next dot to fill is a ring in its colour. Narrow windows drop the
-oldest weeks. On desktop a
-square is a button that fixes its day; on the phone a habit's screen has this week's seven days
-to tap. The selected habit's settings open beside the list when you click one, with × to close. A streak at risk is `warn` orange; a
-paused habit's done squares are its colour at 40%.
+`#/habits`. "This week" is a panel with a row per habit and seven 18 px dots, Monday first, each in
+a 28 by 44 px slot to tap. Beside it (below it on the phone), a panel per habit: the streak in
+large type, the 30-day count, and a GitHub-style grid with Monday at the top. A square is the
+habit's colour when done, `line-2` when missed, an outline when not scheduled, a dashed outline
+while its fact is pending, with a ring on today. A weekly habit has a bar per week. A streak at
+risk is `warn` orange; a paused habit's done days are its colour at 40%. Settings open in a panel
+of their own, with × to close. What each part does: [habits.md](../habits.md#web).
 
 ## Lifting page
 
