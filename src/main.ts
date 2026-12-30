@@ -16,7 +16,7 @@ import { PushStore } from "./notifications/push-store";
 import { ReminderScheduler } from "./notifications/scheduler";
 import { PHOTON_URL, Photon } from "./places/photon";
 import { ReadwiseAccounts } from "./readwise/account";
-import { ReadingCache } from "./readwise/cache";
+import { ReadingCache, readingSource } from "./readwise/cache";
 import { ReadwiseClient } from "./readwise/client";
 import { ReadwiseSync } from "./readwise/sync";
 import { connectICloud } from "./server/api/calendar-accounts";
@@ -66,7 +66,7 @@ function startStrava(
 }
 
 /** Readwise is polled into readwise-cache.db; the habit facts read it on request. */
-function startReadwise(store: SettingsStore, config: Config, cache: ReadingCache): void {
+function startReadwise(store: SettingsStore, config: Config, cache: ReadingCache) {
   const accounts = new ReadwiseAccounts(store);
   new ReadwiseSync({
     accounts,
@@ -74,6 +74,7 @@ function startReadwise(store: SettingsStore, config: Config, cache: ReadingCache
     client: new ReadwiseClient(accounts),
     timeZone: config.timeZone,
   }).start();
+  return readingSource(accounts, cache);
 }
 
 /** server.lock holds our pid while we run, so `bun run settings rotate-key` refuses. */
@@ -121,7 +122,7 @@ if (import.meta.main) {
   const scheduler = startHealthSummaries(config, summary);
   startStrava(opened.store, config, runs, scheduler);
   const reading = await ReadingCache.open(config.dataPath);
-  startReadwise(opened.store, config, reading);
+  const readwise = startReadwise(opened.store, config, reading);
   // Lifting/<Title>.md follows the daily notes' Workouts.
   new ExerciseNotes({
     vault,
@@ -144,6 +145,7 @@ if (import.meta.main) {
     tailnet,
     setupCode: opened.setupCode,
     calendar,
+    reading: readwise,
     settings: {
       general,
       devices,

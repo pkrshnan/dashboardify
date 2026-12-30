@@ -2,6 +2,7 @@
 // lives in its own file under api/; this file only wires them up.
 
 import { Hono } from "hono";
+import type { ReadingSource } from "../habits/facts";
 import { DailySummary } from "../health/daily-summary";
 import { DerivedStore } from "../health/derived-store";
 import { RawStore } from "../health/raw-store";
@@ -32,6 +33,8 @@ export interface AppDeps {
   /** Told about every stored strap upload, e.g. to recompute health summaries. */
   onSamples?: (stream: string, day: string) => void;
   calendar?: CalendarSource;
+  /** Readwise's cached reading, for the reading habit facts. */
+  reading?: ReadingSource;
   /** Recomputes a day's health summary after a workout review; defaults to running it now. */
   recompute?: (date: string) => Promise<unknown>;
   /** The clock for the home screen; tests pin it. */
@@ -51,6 +54,7 @@ export function createApp(config: Config, deps: AppDeps): Hono<AuthEnv> {
     derived,
     calendar: deps.calendar ?? noCalendar,
     timeZone: config.timeZone,
+    reading: deps.reading,
   });
 
   const tailnet = deps.tailnet ?? (() => config.tailnet ?? null);

@@ -15,6 +15,7 @@ import { CalDavClient } from "../src/calendar/caldav";
 import { writeEvent } from "../src/calendar/ical";
 import { cacheSource } from "../src/calendar/source";
 import { CalendarSync } from "../src/calendar/sync";
+import type { ReadingSource } from "../src/habits/facts";
 import { DerivedStore } from "../src/health/derived-store";
 import { RawStore } from "../src/health/raw-store";
 import type { Category } from "../src/home/types";
@@ -124,6 +125,7 @@ const app = createApp(config, {
   now,
   recompute: activity.recompute,
   calendar: cacheSource(calendars.cache, calendars.accounts),
+  reading: demoReading(),
   settings: {
     general: new GeneralSettings(settings),
     devices,
@@ -289,6 +291,7 @@ async function writeHabits(vault: Vault): Promise<void> {
 	- since: ${day(-251)}
 - Read <!-- id:read -->
 	- schedule: daily
+	- auto: reading_min ≥ 20
 	- colour: 9CC8FF
 	- since: ${day(-62)}
 `,
@@ -310,9 +313,26 @@ function demoTicks(back: number, weekday: number): string[] {
     ["lift", [1, 3, 5].includes(weekday) ? roll(2) < 0.8 : weekday === 6 && roll(2) < 0.3],
     ["steps", roll(3) < 0.72],
     ["lights-out", back > 1 && roll(4) < ([5, 6].includes(weekday) ? 0.3 : 0.8)],
-    ["read", back <= 62 && back !== 12 && (back <= 11 || roll(5) < 0.6)],
   ];
   return ticks.filter(([, done]) => done).map(([id]) => id);
+}
+
+/**
+ * Made-up Readwise minutes for the Read habit, which ticks itself from them: most days of the
+ * last two months, and 12 minutes so far today, so today waits.
+ */
+function demoReading(): ReadingSource {
+  return {
+    connected: () => true,
+    day: (date) => {
+      const back = Temporal.PlainDate.from(date).until(today).days;
+      const roll = ((back * 2654435761 + 5 * 40503) % 1000) / 1000;
+      const read = back <= 62 && back !== 12 && (back <= 11 || roll < 0.6);
+      const minutes = read ? 20 + Math.round(roll * 25) : Math.round(roll * 8);
+      const seconds = (back === 0 ? 12 : minutes) * 60;
+      return { booksSeconds: seconds, readerWords: 0, highlights: 0, version: 1 };
+    },
+  };
 }
 
 /** Made-up lists for the Lists page (docs/lists.md). */

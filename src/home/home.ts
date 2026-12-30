@@ -1,6 +1,6 @@
 // Gathers everything the home screen shows into one HomeView.
 
-import { FactReader } from "../habits/facts";
+import { FactReader, type ReadingSource } from "../habits/facts";
 import { HabitProgress } from "../habits/habit-progress";
 import { HabitStore } from "../habits/habit-store";
 import { BATTERY_LOOKBACK_MS, latestBattery, type StrapBattery } from "../health/battery";
@@ -37,8 +37,10 @@ export function storeHomeDeps(stores: {
   derived: DerivedStore;
   calendar: CalendarSource;
   timeZone: string;
+  /** Readwise, for the reading facts; left out, they stay pending. */
+  reading?: ReadingSource;
 }): HomeDeps {
-  const { vault, tasks, raw, derived, calendar, timeZone } = stores;
+  const { vault, tasks, raw, derived, calendar, timeZone, reading } = stores;
   return {
     tasks,
     health: new HealthHistory(derived),
@@ -46,7 +48,11 @@ export function storeHomeDeps(stores: {
     sync: () => raw.readSync(),
     battery: async (now) =>
       latestBattery(await raw.readRange("battery", now - BATTERY_LOOKBACK_MS, now + 1)),
-    habits: new HabitProgress(new HabitStore(vault), new FactReader(vault, derived), timeZone),
+    habits: new HabitProgress(
+      new HabitStore(vault),
+      new FactReader(vault, derived, reading),
+      timeZone,
+    ),
     timeZone,
   };
 }

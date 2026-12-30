@@ -1,7 +1,7 @@
 # Readwise plan
 
 Minutes read from Readwise, so a Read habit ticks itself. Two new day facts for
-[auto habits](habits.md#auto-ticks): `reading_min` and `highlights`. Status: planned (RW1–RW4).
+[auto habits](habits.md#auto-ticks): `reading_min` and `highlights`. Status: built (RW1–RW4). Connect with `bun run settings readwise connect`, then set a habit's "Ticks itself from" to Minutes read.
 
 ## Goals
 
@@ -51,7 +51,7 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | `src/readwise/client.ts` | Auth check, sessions by day, Reader list, highlight export, paging and 429s, over an injected `fetch` |
 | `src/readwise/cache.ts` | `readwise-cache.db` |
 | `src/readwise/sync.ts` | The 30-min loop, Reader progress deltas, touching changed dates |
-| `src/habits/facts.ts` | `reading_min` and `highlights` in the registry and `factsFrom` |
+| `src/habits/facts.ts` | `reading_min` and `highlights` in the registry and `factsFrom`; `FactReader` takes a `ReadingSource` |
 | `scripts/settings.ts` | `readwise connect`, `disconnect`, `status` |
 
 ## PRs

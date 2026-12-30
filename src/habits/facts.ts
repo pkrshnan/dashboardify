@@ -6,6 +6,7 @@
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { DerivedRow, DerivedStore } from "../health/derived-store";
+import type { ReadingDay } from "../readwise/cache";
 import { loggedSets, parseLiftingLog } from "../vault/lifting";
 import { type Note, sectionLines } from "../vault/markdown";
 import type { Vault } from "../vault/vault";
@@ -55,6 +56,13 @@ export const FACTS = {
   },
   journal: { label: "Journal entries", kind: "count", night: false, rule: { op: ">=", value: 1 } },
   feel: { label: "Morning check-in", kind: "rating", night: false, rule: { op: ">=", value: 1 } },
+  reading_min: {
+    label: "Minutes read",
+    kind: "minutes",
+    night: false,
+    rule: { op: ">=", value: 20 },
+  },
+  highlights: { label: "Highlights", kind: "count", night: false, rule: { op: ">=", value: 1 } },
 } satisfies Record<string, FactDef>;
 
 export type FactName = keyof typeof FACTS;
@@ -73,6 +81,14 @@ export interface FactInputs {
   day: DerivedRow | null;
   nextNight: DerivedRow | null;
   workouts: DerivedRow[];
+  /** Readwise's day: null for a day with nothing, undefined when Readwise isn't connected. */
+  reading?: ReadingDay | null;
+}
+
+/** What the Readwise sync has cached (src/readwise/cache.ts), and whether it is connected. */
+export interface ReadingSource {
+  connected(): boolean;
+  day(date: string): ReadingDay | undefined;
 }
 
 const RULE = /^([a-z0-9_]+)(?:\s*(≥|≤|>=|<=)\s*(\S+))?$/;
@@ -81,6 +97,8 @@ const WORKOUT_KINDS = ["lifting", "running", "volleyball", "walking"] as const;
 /** Unsure workouts (`Lifting?`) wait for a review; dismissed ones never count. */
 const COUNTED_STATUSES = new Set(["confirmed", "detected"]);
 const MINUTES_PER_DAY = 1440;
+/** Reader has no reading time, only words moved through; a steady adult pace turns them into minutes. */
+const WORDS_PER_MINUTE = 250;
 const NOON = 720;
 
 export function isFactName(name: string): name is FactName {
@@ -163,6 +181,7 @@ export function factsFrom(inputs: FactInputs, timeZone: string): DayFacts {
     lights_out: lightsOut(inputs.nextNight, timeZone),
     journal: journalEntries(inputs.note),
     ...workoutCounts(inputs.workouts, hasLiftingLog(inputs.note)),
+    ...readingFacts(inputs.reading),
   };
   return Object.fromEntries(Object.entries(facts).filter(([, v]) => v !== undefined));
 }
@@ -191,6 +210,16 @@ function lightsOut(night: DerivedRow | null, timeZone: string): number | undefin
 function journalEntries(note: Note | null): number | undefined {
   const lines = note ? sectionLines(note.body, "Journal") : null;
   return lines ? lines.filter((l) => /^- \d{2}:\d{2} /.test(l)).length : undefined;
+}
+
+/** Once Readwise is connected, a day with no reading is 0, not pending. */
+function readingFacts(day: ReadingDay | null | undefined): DayFacts {
+  if (day === undefined) {
+    return {};
+  }
+  const books = (day?.booksSeconds ?? 0) / 60;
+  const reader = (day?.readerWords ?? 0) / WORDS_PER_MINUTE;
+  return { reading_min: Math.round(books + reader), highlights: day?.highlights ?? 0 };
 }
 
 /** Sets logged under `## Workouts`. */
@@ -225,11 +254,14 @@ export class FactReader {
   constructor(
     private readonly vault: Vault,
     private readonly derived: DerivedStore,
+    private readonly reading?: ReadingSource,
   ) {}
 
   async facts(date: string): Promise<DayFacts> {
     const next = Temporal.PlainDate.from(date).add({ days: 1 }).toString();
-    const key = (await Promise.all(this.sourcesOf(date, next).map(mtimeOf))).join(",");
+    const reading = this.reading?.connected() ? (this.reading.day(date) ?? null) : undefined;
+    const mtimes = await Promise.all(this.sourcesOf(date, next).map(mtimeOf));
+    const key = [...mtimes, reading === undefined ? "-" : (reading?.version ?? 0)].join(",");
     const cached = this.cache.get(date);
     if (cached?.key === key) {
       return cached.facts;
@@ -241,7 +273,10 @@ export class FactReader {
       this.derived.read("nights", next),
       this.derived.readAll("workouts", date),
     ]);
-    const facts = factsFrom({ note, nextNote, day, nextNight, workouts }, this.vault.timeZone);
+    const facts = factsFrom(
+      { note, nextNote, day, nextNight, workouts, reading },
+      this.vault.timeZone,
+    );
     this.cache.set(date, { key, facts });
     return facts;
   }
