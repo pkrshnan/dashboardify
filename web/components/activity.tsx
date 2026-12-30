@@ -103,18 +103,18 @@ export function Activity({ token, timeZone, today, day, range, onRange, onUnauth
 
   return (
     <main class="activity">
-      <section class="section">
-        <div class="section-head">
-          <div class="activity-title">
-            <h1>Activity</h1>
-          </div>
-          <div class="activity-range">
-            <span class="range-label">
-              {dayMonth(start)} – {dayMonth(end)}
-            </span>
-            <Segmented label="Range" segments={RANGES} value={range} onChange={changeRange} />
-          </div>
+      <header class="section-head page-head">
+        <div class="activity-title">
+          <h1>Activity</h1>
         </div>
+        <div class="activity-range">
+          <span class="range-label">
+            {dayMonth(start)} – {dayMonth(end)}
+          </span>
+          <Segmented label="Range" segments={RANGES} value={range} onChange={changeRange} />
+        </div>
+      </header>
+      <section class="section">
         <TotalsRow days={ctx.days} range={range} />
       </section>
       <section class="section activity-body">

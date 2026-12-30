@@ -100,31 +100,33 @@ function ExerciseIndex({ all, current }: { all: ExerciseView[] | null; current?:
   const [query, setQueryText] = useState("");
   const groups = byLastDay(matching(all ?? [], query));
   return (
-    <nav class="lift-index" aria-label="Exercises">
-      <div class="lift-index-head">
-        <h1 class="lift-title">Lifting</h1>
+    <>
+      <header class="page-head">
+        <h1>Lifting</h1>
         <a class="lift-log-link" href={href("/lifting/log")}>
           Log a workout
         </a>
-      </div>
-      <input
-        class="lift-search"
-        type="search"
-        aria-label="Find an exercise"
-        placeholder="Find an exercise"
-        value={query}
-        onInput={(e) => setQueryText((e.currentTarget as HTMLInputElement).value)}
-      />
-      {all?.length === 0 && <p class="muted">Nothing logged yet.</p>}
-      {groups.map((group) => (
-        <section key={group.date} class="lift-day">
-          <h2 class="lift-day-label">{group.label}</h2>
-          {group.exercises.map((e) => (
-            <ExerciseRow key={e.slug} exercise={e} current={e.slug === current} />
-          ))}
-        </section>
-      ))}
-    </nav>
+      </header>
+      <nav class="lift-index" aria-label="Exercises">
+        <input
+          class="lift-search"
+          type="search"
+          aria-label="Find an exercise"
+          placeholder="Find an exercise"
+          value={query}
+          onInput={(e) => setQueryText((e.currentTarget as HTMLInputElement).value)}
+        />
+        {all?.length === 0 && <p class="muted">Nothing logged yet.</p>}
+        {groups.map((group) => (
+          <section key={group.date} class="lift-day">
+            <h2 class="lift-day-label">{group.label}</h2>
+            {group.exercises.map((e) => (
+              <ExerciseRow key={e.slug} exercise={e} current={e.slug === current} />
+            ))}
+          </section>
+        ))}
+      </nav>
+    </>
   );
 }
 

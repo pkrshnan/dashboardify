@@ -146,7 +146,9 @@ swipes a set left to delete it, and has no ×. Every change is saved at once; re
 
 Dark mode only (`color-scheme: dark`). The neutrals and the accent come from the time of day's
 scene ([scenery.md](../scenery.md)); `web/lib/scene.ts` holds them. Night is shown here. Past items dim by colour and
-fill alpha, never opacity. No cards on the main sections: hairlines and space do the grouping.
+fill alpha, never opacity. Today groups with hairlines and space; on every other page the
+title sits on the scene and each section is a solid panel. On a panel, inputs, selected rows and
+boxes are the page colour, so they read as cut out of it.
 No explanatory labels.
 
 | Neutral | Hex | Use |
@@ -155,7 +157,8 @@ No explanatory labels.
 | text | `#FDF6EA` | primary text |
 | text-2 | `#A4AFDF` | labels, past titles |
 | text-3 | `#929CCC` | dimmest text allowed |
-| fill | `#1A2247` | segmented track, capture box, buttons |
+| panel | `#1A2247` | the panels on every page but Today |
+| fill | `#1A2247` | segmented track, capture box, buttons; the background colour on a panel |
 | line-2 | `#2A3259` | dividers, hour lines |
 | line-3 | `#394169` | button outlines, reminder guides |
 | control | `#434C74` | selected segment, checkbox rings; never text |

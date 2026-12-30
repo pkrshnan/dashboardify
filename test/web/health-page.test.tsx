@@ -91,8 +91,9 @@ describe("Health page", () => {
 
     const sections = [...page.container.querySelectorAll("main > section")];
 
-    expect(sections.map((s) => s.querySelector("h1, h2")?.textContent)).toEqual([
-      "Health",
+    expect(page.getByRole("heading", { level: 1 }).textContent).toBe("Health");
+    expect(sections.map((s) => s.querySelector("h2")?.textContent)).toEqual([
+      undefined,
       "Recovery and strain",
       "Heart",
       "Sleep",
