@@ -35,7 +35,11 @@ function readMessage(data) {
   }
 }
 
-/** Focuses the open app and tells it where to go (web/app.tsx), or opens a new one there. */
+/**
+ * Focuses the open app and then takes it to the address, or opens a new one there. Navigating
+ * after focus, rather than only posting a message, works when iOS had the app suspended and a
+ * message sent before it woke would be lost.
+ */
 async function openApp(url) {
   const target = new URL(url, self.location.origin);
   if (target.origin !== self.location.origin) {
@@ -47,6 +51,11 @@ async function openApp(url) {
     await self.clients.openWindow(target.href);
     return;
   }
-  open.postMessage({ type: "open", hash: target.hash });
-  await open.focus();
+  const focused = (await open.focus()) ?? open;
+  try {
+    await focused.navigate(target.href);
+  } catch {
+    // A window the worker doesn't control yet can't be navigated; web/app.tsx follows this.
+    focused.postMessage({ type: "open", hash: target.hash });
+  }
 }

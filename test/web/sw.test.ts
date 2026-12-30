@@ -8,7 +8,13 @@ const ORIGIN = "https://dash.example.ts.net";
 type Handler = (event: Record<string, unknown>) => void;
 
 /** Runs sw.js against a fake worker scope and records what it does. */
-function worker(windows: { postMessage: (m: unknown) => void; focus: () => Promise<void> }[] = []) {
+interface FakeWindow {
+  postMessage: (m: unknown) => void;
+  focus: () => Promise<FakeWindow | undefined>;
+  navigate?: (url: string) => Promise<unknown>;
+}
+
+function worker(windows: FakeWindow[] = []) {
   const handlers = new Map<string, Handler>();
   const shown: { title: string; options: Record<string, unknown> }[] = [];
   const opened: string[] = [];
@@ -103,24 +109,44 @@ describe("service worker", () => {
     expect(sw.opened).toEqual([`${ORIGIN}/#/?event=events%2Fabc`]);
   });
 
-  test("a tap with the app open focuses it and sends it the address", async () => {
-    const messages: unknown[] = [];
-    let focused = false;
-    const sw = worker([
-      {
-        postMessage: (m) => messages.push(m),
-        focus: () => {
-          focused = true;
-          return Promise.resolve();
-        },
+  /** An open app window that records what the worker asks of it, in order. */
+  function openWindow(navigable: boolean) {
+    const calls: string[] = [];
+    const win: FakeWindow = {
+      postMessage: (m) => calls.push(`message ${JSON.stringify(m)}`),
+      focus: () => {
+        calls.push("focus");
+        return Promise.resolve(win);
       },
-    ]);
+      navigate: (url) => {
+        calls.push(`navigate ${url}`);
+        return navigable ? Promise.resolve(win) : Promise.reject(new TypeError("not controlled"));
+      },
+    };
+    return { win, calls };
+  }
+
+  test("a tap with the app open focuses it, then takes it to the address", async () => {
+    const { win, calls } = openWindow(true);
+    const sw = worker([win]);
 
     await sw.fire("notificationclick", click("/#/lists/tasks").event);
 
-    expect(messages).toEqual([{ type: "open", hash: "#/lists/tasks" }]);
-    expect(focused).toBe(true);
+    expect(calls).toEqual(["focus", `navigate ${ORIGIN}/#/lists/tasks`]);
     expect(sw.opened).toEqual([]);
+  });
+
+  test("a window it can't navigate is sent the address after it has focus", async () => {
+    const { win, calls } = openWindow(false);
+    const sw = worker([win]);
+
+    await sw.fire("notificationclick", click("/#/lists/tasks").event);
+
+    expect(calls).toEqual([
+      "focus",
+      `navigate ${ORIGIN}/#/lists/tasks`,
+      `message ${JSON.stringify({ type: "open", hash: "#/lists/tasks" })}`,
+    ]);
   });
 
   test("never opens another site", async () => {

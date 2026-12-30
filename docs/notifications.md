@@ -2,7 +2,8 @@
 
 Reminders on the phone from the home screen app: a calendar event 1 hour and 10 minutes before
 it starts, and a task at its due time. The server sends them with Web Push, so they arrive while
-the app is closed. Status: planned (NT1–NT7).
+the app is closed. Status: NT1–NT6 built. Until NT7 adds the Settings section, a browser
+subscribes only through the API.
 
 ## Goals
 
@@ -30,7 +31,7 @@ mail and messages, a relay like ntfy.
 | Changes | A moved event or task gets new reminders, keyed by id and time. One already sent isn't taken back. |
 | Text | Event: the title, then "In 10 min · 10:00–10:30 · Room 4". Task: the text, then "Due 09:00". 24-hour times in the server's time zone; the minutes are counted, so a late one says "In 6 min". Titles are clipped at 120 characters and bodies at 240, so a long note can't push the payload past Web Push's 4 KB. |
 | Grouping | Tag `event:<id>:<start>`, so the 10-minute reminder replaces the 1-hour one; `task:<ref>` for tasks. |
-| Tap | Opens `#/?event=events/<id>` or `#/lists/tasks`, focusing the open app if there is one. |
+| Tap | Opens `#/?event=events/<id>` or `#/lists/tasks`. An open app is focused and then navigated there, so a suspended one on an iPhone still lands on the reminder; a window the worker doesn't control is sent the address instead. |
 | Delivery limits | Urgency `high`. TTL: until the event starts; an hour for tasks. |
 | Service worker | `web/public/sw.js`, plain JavaScript served at `/sw.js` without a token. It shows pushes and handles taps; nothing is cached offline. |
 | Privacy | The payload is encrypted for the device; the push service sees only its size and time. |
