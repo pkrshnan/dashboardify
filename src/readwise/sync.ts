@@ -131,7 +131,7 @@ export class ReadwiseSync {
     cache.setCursor("highlights", new Date(started).toISOString());
   }
 
-  /** The books on your shelf and this year's goal (next year's too, from December). */
+  /** The books on your shelf and this year's goal. */
   private async shelf(started: number): Promise<void> {
     const { cache, client } = this.deps;
     const after = cache.cursor("shelf");
@@ -142,12 +142,10 @@ export class ReadwiseSync {
     for (const book of books) {
       cache.putBook(this.cachedBook(book));
     }
-    const today = Temporal.PlainDate.from(this.today());
-    const years = today.month === 12 ? [today.year, today.year + 1] : [today.year];
-    for (const year of years) {
-      const summary = await client.yearSummary(year);
-      cache.setGoal(year, summary?.target_books_read ?? null);
-    }
+    // Only this year's: Readwise answers 400 for a year still to come.
+    const { year } = Temporal.PlainDate.from(this.today());
+    const summary = await client.yearSummary(year);
+    cache.setGoal(year, summary?.target_books_read ?? null);
     cache.setCursor("shelf", new Date(started).toISOString());
   }
 

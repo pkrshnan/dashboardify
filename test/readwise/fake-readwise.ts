@@ -25,6 +25,8 @@ export class FakeReadwise {
   books: (ShelfBook & { updated: string })[] = [];
   /** The year's goal, by year. */
   targets: Record<number, number | null> = {};
+  /** The latest year the summary answers for; as Readwise does, a later one gets a 400. */
+  currentYear = 2026;
   pageSize = 100;
 
   fetch = async (request: Request): Promise<Response> => {
@@ -53,6 +55,9 @@ export class FakeReadwise {
         return Response.json(this.booksPage(url));
       case "/books/api/v1/stats/summary": {
         const year = Number(url.searchParams.get("year"));
+        if (year > this.currentYear) {
+          return Response.json({ error: { code: "invalid_value" } }, { status: 400 });
+        }
         return Response.json({ year, target_books_read: this.targets[year] ?? null });
       }
       case "/api/v2/export/":

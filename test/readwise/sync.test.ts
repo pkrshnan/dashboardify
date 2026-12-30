@@ -168,7 +168,7 @@ describe("ReadwiseSync", () => {
         product: { cover_thumbnail_url: "https://covers.test/3.jpg" },
       }),
     ];
-    readwise.targets = { 2026: 20, 2027: 25 };
+    readwise.targets = { 2026: 20 };
     const s = sync();
     await s.tick();
     expect(cache.finishedIn(2026).map((b) => b.title)).toEqual(["Book 2"]);
@@ -176,7 +176,7 @@ describe("ReadwiseSync", () => {
     expect(cache.reading()).toMatchObject([
       { progress: 0.3, coverUrl: "https://covers.test/3.jpg" },
     ]);
-    expect([cache.goal(2026), cache.goal(2027)]).toEqual([20, 25]);
+    expect(cache.goal(2026)).toBe(20);
 
     later(30);
     readwise.books = [book(3, "deleted", { updated: "2026-12-30T15:20:00Z" })];
@@ -186,5 +186,22 @@ describe("ReadwiseSync", () => {
     expect(readwise.requests.filter((r) => r.includes("/books/api/v1/books")).at(-1)).toContain(
       "updated_after=2026-12-30T14%3A50%3A00.000Z",
     );
+  });
+
+  test("in December only this year's goal is asked for; next year's comes on 1 January", async () => {
+    readwise.targets = { 2026: 20, 2027: 25 };
+    const s = sync();
+    await s.tick();
+
+    expect(logs).toEqual([]);
+    expect(accounts.get()?.lastSyncTime).toBe(new Date(now).toISOString());
+    expect([cache.goal(2026), cache.goal(2027)]).toEqual([20, undefined]);
+
+    now = Date.parse("2027-01-01T05:30:00Z"); // 00:30 in Toronto.
+    readwise.currentYear = 2027;
+    await s.tick();
+
+    expect(logs).toEqual([]);
+    expect([cache.goal(2026), cache.goal(2027)]).toEqual([20, 25]);
   });
 });
