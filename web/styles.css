@@ -1,10 +1,10 @@
 /* Home screen styles. Values come from docs/design/README.md; the phone layout is below 900 px. */
 
-/* Bricolage Grotesque (SIL OFL, web/fonts/OFL.txt), weights 200–800 with optical size, bundled
-   so every device draws the same font. Split as Google Fonts does: Latin, then accented Latin. */
+/* Atkinson Hyperlegible Next (SIL OFL, web/fonts/OFL.txt), weights 200–800, bundled so every
+   device draws the same font. Split as Google Fonts does: Latin, then accented Latin. */
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("./fonts/bricolage-latin.woff2") format("woff2");
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./fonts/atkinson-next-latin.woff2") format("woff2");
   font-weight: 200 800;
   font-display: swap;
   unicode-range:
@@ -13,8 +13,8 @@
 }
 
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("./fonts/bricolage-latin-ext.woff2") format("woff2");
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("./fonts/atkinson-next-latin-ext.woff2") format("woff2");
   font-weight: 200 800;
   font-display: swap;
   unicode-range:
@@ -25,17 +25,19 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0c0c0e;
-  --text: #f5f5f7;
-  --text-2: #a1a1a6;
-  --text-3: #8e8e93;
-  --fill: #1c1c1e;
-  --line-2: #2c2c2e;
-  --line-3: #3a3a3c;
-  --control: #636366;
+  /* The night scene's colours, until the shell sets the hour's (web/lib/scene.ts). */
+  --bg: #0e1539;
+  --text: #fdf6ea;
+  --text-2: #a4afdf;
+  --text-3: #929ccc;
+  --fill: #1a2247;
+  --line-2: #2a3259;
+  --line-3: #394169;
+  --control: #434c74;
+  --accent: #ffd98f;
   --warn: #ff9f0a;
   --now: #ff453a;
-  --bad: #ff453a;
+  --bad: #ff8881;
   --link: #8ab4ff;
   --gutter: 64px;
   /* The type scale (docs/design/README.md). Every font-size is one of these; the phone redefines
@@ -59,7 +61,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   font-size: var(--type-body);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
@@ -141,7 +143,7 @@ h2 {
   margin: 0;
   font-size: var(--type-display);
   line-height: 1.25;
-  font-weight: 300;
+  font-weight: 700;
   letter-spacing: -0.02em;
   max-width: 820px;
 }
@@ -153,7 +155,7 @@ h2 {
 
 .number-value {
   font-size: var(--type-hero);
-  font-weight: 200;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1;
 }
@@ -1061,7 +1063,7 @@ button.link {
 
 .metric-value {
   font-size: var(--type-display);
-  font-weight: 300;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
   margin-top: 2px;
@@ -1122,7 +1124,7 @@ button.link {
 .settings h1 {
   margin: 0 0 20px;
   font-size: var(--type-large);
-  font-weight: 300;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 
@@ -1988,7 +1990,7 @@ button.link {
 .activity-title h1 {
   margin: 0;
   font-size: var(--type-large);
-  font-weight: 300;
+  font-weight: 700;
 }
 
 .link-button {
@@ -2045,7 +2047,7 @@ button.link {
 
 .stat-value {
   font-size: var(--type-display);
-  font-weight: 300;
+  font-weight: 700;
 }
 
 .detail-stats .stat-value {
@@ -2229,7 +2231,7 @@ button.link {
 }
 
 .month-day.no-data {
-  background: repeating-linear-gradient(135deg, #141416 0 6px, #18181b 6px 12px);
+  background: repeating-linear-gradient(135deg, var(--bg) 0 6px, var(--fill) 6px 12px);
   color: var(--text-3);
 }
 
@@ -2312,7 +2314,7 @@ button.link {
 }
 
 .quarter-week.no-data {
-  background: repeating-linear-gradient(135deg, #141416 0 5px, #18181b 5px 10px);
+  background: repeating-linear-gradient(135deg, var(--bg) 0 5px, var(--fill) 5px 10px);
 }
 
 .quarter-week[aria-pressed="true"] {
@@ -2563,8 +2565,8 @@ button.link {
 }
 
 .sidebar a[aria-current="page"] {
-  background: var(--fill);
-  color: var(--text);
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .sidebar .icon {
@@ -2607,7 +2609,7 @@ button.link {
   align-items: center;
   padding: 0 6px;
   border-radius: 32px;
-  background: rgba(28, 28, 30, 0.86);
+  background: color-mix(in srgb, var(--fill) 86%, transparent);
   border: 1px solid var(--line-2);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -2631,7 +2633,7 @@ button.link {
 }
 
 .tab-bar a[aria-current="page"] {
-  color: var(--text);
+  color: var(--accent);
 }
 
 @media (max-width: 899px) {
@@ -2648,7 +2650,7 @@ button.link {
 .more h1 {
   margin: 0 0 12px;
   font-size: var(--type-large);
-  font-weight: 300;
+  font-weight: 700;
 }
 
 .more a {
@@ -2685,7 +2687,7 @@ button.link {
 .list-index h1 {
   margin: 0 10px 14px;
   font-size: var(--type-large);
-  font-weight: 300;
+  font-weight: 700;
 }
 
 .list-index a {
@@ -2747,7 +2749,7 @@ button.link {
 
 .list-head h2 {
   font-size: var(--type-large);
-  font-weight: 300;
+  font-weight: 700;
 }
 
 .list-path {
@@ -3549,7 +3551,7 @@ button.link {
 .habit-heading {
   margin: 0;
   font-size: var(--type-large);
-  font-weight: 300;
+  font-weight: 700;
 }
 
 .habit-head p {
@@ -3594,7 +3596,7 @@ button.link {
 }
 
 .habit-row.selected {
-  background: #161618;
+  background: var(--fill);
 }
 
 /* The tick, then the name; a weekly habit's dots go under the name, outside its link. */
@@ -3675,7 +3677,7 @@ button.link {
 
 .habit-streak-n {
   font-size: var(--type-large);
-  font-weight: 300;
+  font-weight: 700;
   color: var(--text);
 }
 
@@ -3778,7 +3780,7 @@ button.habit-cell {
 }
 
 .habit-cell.missed {
-  background: #2a2a2e;
+  background: var(--line-2);
 }
 
 .habit-cell.off {
@@ -4015,7 +4017,7 @@ button.habit-cell {
   width: auto;
   height: 44px;
   border-radius: 10px;
-  background: #2a2a2e;
+  background: var(--line-2);
   color: var(--text-2);
   font-size: var(--type-footnote);
   font-weight: 600;
@@ -4221,7 +4223,7 @@ button.habit-cell {
 .lift-title {
   margin: 0;
   font-size: var(--type-large);
-  font-weight: 300;
+  font-weight: 700;
 }
 
 .lift-search {
@@ -4313,7 +4315,7 @@ button.habit-cell {
 
 .lift-next-sets {
   font-size: var(--type-display);
-  font-weight: 300;
+  font-weight: 700;
 }
 
 .lift-next-why {

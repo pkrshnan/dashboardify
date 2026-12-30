@@ -3,12 +3,13 @@
 // minutes, when the tab comes back, and at midnight.
 
 import { render } from "preact";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { HomeView } from "../src/home/types";
 import { fetchHome, savedToken, saveToken, type Token, Unauthorized } from "./api";
 import { Sidebar, TabBar } from "./components/nav";
 import { SignIn } from "./components/sign-in";
 import { type Now, nowIn } from "./lib/clock";
+import { sceneAt, showScene } from "./lib/scene";
 import { startServiceWorker } from "./lib/service-worker";
 import { useRoute } from "./lib/use-route";
 import { AppContext } from "./modules/context";
@@ -73,6 +74,7 @@ function Shell(props: { token: Token; onUnauthorized: (setup: boolean) => void }
   const isPhone = useMedia(PHONE_QUERY);
   const { view, error, load } = useHome(token, onUnauthorized);
   const now = useNow(view?.timeZone);
+  useScene(now);
   const home: LoadedHome | null = view && now ? { view, now, load } : null;
   const { module, params } = pageFor(route.path);
   const View = module.view;
@@ -145,6 +147,17 @@ function useNow(timeZone: string | undefined): Now | null {
     return () => clearInterval(timer);
   }, []);
   return timeZone ? nowIn(timeZone, at) : null;
+}
+
+/** The hour's colours. The browser's own clock stands in until the server's time zone is known. */
+function useScene(now: Now | null): void {
+  const scene = sceneAt(now?.minutes ?? minutesHere());
+  useLayoutEffect(() => showScene(scene), [scene]);
+}
+
+function minutesHere(): number {
+  const here = new Date();
+  return here.getHours() * 60 + here.getMinutes();
 }
 
 function useMedia(query: string): boolean {

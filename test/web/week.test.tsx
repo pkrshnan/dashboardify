@@ -322,7 +322,7 @@ describe("WeekStrip", () => {
     const markers = [...container.querySelectorAll<HTMLElement>(".agenda-marker")];
     expect(markers.map((m) => [m.classList.contains("all-day"), m.style.background])).toEqual([
       [true, "transparent"],
-      [false, "#0A84FF"],
+      [false, "#3395FF"],
       [false, "transparent"],
     ]);
   });

@@ -141,35 +141,38 @@ swipes a set left to delete it, and has no ×. Every change is saved at once; re
 
 ## Look
 
-Dark mode only (`color-scheme: dark`), Apple's dark system colours. Past items dim by colour and
+Dark mode only (`color-scheme: dark`). The neutrals and the accent come from the time of day's
+scene ([scenery.md](../scenery.md)); `web/lib/scene.ts` holds them. Night is shown here. Past items dim by colour and
 fill alpha, never opacity. No cards on the main sections: hairlines and space do the grouping.
 No explanatory labels.
 
 | Neutral | Hex | Use |
 |---|---|---|
-| background | `#0C0C0E` | page |
-| text | `#F5F5F7` | primary text |
-| text-2 | `#A1A1A6` | labels, past titles |
-| text-3 | `#8E8E93` | dimmest text allowed |
-| fill | `#1C1C1E` | segmented track, capture box, buttons |
-| line-2 | `#2C2C2E` | dividers, hour lines |
-| line-3 | `#3A3A3C` | button outlines, reminder guides |
-| control | `#636366` | selected segment, checkbox rings; never text |
+| background | `#0E1539` | page |
+| text | `#FDF6EA` | primary text |
+| text-2 | `#A4AFDF` | labels, past titles |
+| text-3 | `#929CCC` | dimmest text allowed |
+| fill | `#1A2247` | segmented track, capture box, buttons |
+| line-2 | `#2A3259` | dividers, hour lines |
+| line-3 | `#394169` | button outlines, reminder guides |
+| control | `#434C74` | selected segment, checkbox rings; never text |
+| accent | `#FFD98F` | the next event, the current page |
 
 | Status (never a category) | Hex | Use |
 |---|---|---|
 | good | `#30D158` | recovery 67–100, good change |
 | caution | `#FFD60A` | recovery 34–66 |
-| bad | `#FF453A` | recovery 0–33, bad change, the now line |
+| bad | `#FF8881` | recovery 0–33, bad change |
+| now | `#FF453A` | the now line; never text |
 | warn | `#FF9F0A` | overdue, stale sync |
 
 | Calendar category | Hex | | Health group | Hex |
 |---|---|---|---|---|
-| work | `#0A84FF` | | heart | `#FF7EB6` |
+| work | `#3395FF` | | heart | `#FF7EB6` |
 | fitness | `#40C8E0` | | sleep | `#7D7AFF` |
 | personal | `#BF5AF2` | | activity | `#64D2FF` |
 | relationships | `#FF375F` | | vitals | `#AC8E68` |
-| family | `#5E5CE6` | | | |
+| family | `#7F7DF5` | | | |
 | focus | `#8E8E93` | | | |
 
 Recovery's band colour shows only in the focus row, always beside its number. The sentence has no
@@ -180,7 +183,7 @@ colour.
 1.5 px `control` rings that fill when done; touch targets 44 px on the phone; task rows are the
 hit area.
 
-**Type:** Bricolage Grotesque, bundled in `web/fonts/` so every device matches, with tabular
+**Type:** Atkinson Hyperlegible Next, bundled in `web/fonts/` so every device matches, with tabular
 figures. Every size is a `--type-*` token in `web/styles.css` (a test rejects raw pixels); the
 phone changes the token, not the element. The viewport's `maximum-scale=1` stops iOS Safari
 zooming into text boxes under 16 px; pinch zoom still works.
@@ -196,7 +199,7 @@ zooming into text boxes under 16 px; pinch zoom still works.
 | display | 34 | 22 | the sentence, health and activity numbers |
 | hero | 64 | 44 | the focus numbers |
 
-Weight 200 only for hero, 300 for large and display. Formats: "3 Nov", 24-hour times, "7h 12m",
+Weight 600 for hero, 700 for large and display. Formats: "3 Nov", 24-hour times, "7h 12m",
 "3d late".
 
 **iPhone:** the page should feel like an installed app. Taps don't flash grey or double-tap zoom;
