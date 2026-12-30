@@ -36,6 +36,7 @@ export const today: Module = {
   key: "t",
   nav: { group: 1, phone: "tab" },
   needsHome: true,
+  scenery: "tall",
   view: TodayPage,
 };
 
@@ -65,7 +66,13 @@ function HomeScreen({ home, query }: { home: LoadedHome; query: Record<string, s
   const tasks = <TaskList groups={view.tasks} done={done} onComplete={complete} />;
   return (
     <main class="home">
-      <Focus view={view} now={now} />
+      <Focus
+        view={view}
+        now={now}
+        isPhone={isPhone}
+        onOpenEvent={openEvent}
+        onMore={() => document.getElementById("day")?.scrollIntoView({ block: "start" })}
+      />
       <HabitChips habits={view.habits} token={token} reload={load} />
       <Calendar
         view={withPending(withTicked(view, ticked), pending)}

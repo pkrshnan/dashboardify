@@ -11,6 +11,7 @@ import type { TaskStore } from "../vault/task-store";
 import type { Vault } from "../vault/vault";
 import { buildDays, groupTasks, nextEvent, WEEK_DAYS } from "./agenda";
 import type { CalendarSource, CalendarStatus } from "./calendar";
+import { dayHeadline } from "./headline";
 import { HealthHistory } from "./health-history";
 import { daySentence } from "./sentence";
 import type { CalendarSyncView, HomeHabit, HomeView } from "./types";
@@ -76,7 +77,8 @@ export async function homeView(deps: HomeDeps, now: Date, asOf?: string): Promis
     todaysHabits(deps.habits, now),
   ]);
   const days = buildDays(today.toString(), deps.timeZone, events, allTasks);
-  const next = nextEvent(days[0], zoned.hour * 60 + zoned.minute);
+  const nowMin = zoned.hour * 60 + zoned.minute;
+  const next = nextEvent(days[0], nowMin);
   const tasks = groupTasks(allTasks, today.toString());
 
   return {
@@ -84,6 +86,7 @@ export async function homeView(deps: HomeDeps, now: Date, asOf?: string): Promis
     date: today.toString(),
     generatedAt: now.toISOString(),
     sentence: daySentence({ next, allDay: days[0]?.allDay ?? [], health, tasks }),
+    headline: dayHeadline({ events: days[0]?.events ?? [], nowMin, health, tasks }),
     next,
     days,
     tasks,

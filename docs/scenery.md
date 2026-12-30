@@ -20,7 +20,7 @@ https://claude.ai/artifact/DH3HSoPH5FvQd7ZjZc2SGZ
 | Art | Drawn in code as inline SVG, the same on every load. No image files. Hidden from screen readers. |
 | Font | Atkinson Hyperlegible Next, bundled, instead of Bricolage Grotesque |
 | Today, top | A heading in words, then recovery, sleep, HRV and RHR in one small row: top right on desktop, under the heading on the phone |
-| Road | Replaces the "Next" box. Desktop: stops along the road, at most seven, then "5 more". Phone: down the left side, every event, finished ones as one line ("3 done"). The next event is largest, with Join or Map. |
+| Road | Replaces the "Next" box. Desktop: at most eight stops along the road, the last one "5 more" on a packed day. Phone: down the left side, every event, finished ones as one line ("3 done"). The next event is largest, with Join or Map. |
 | Below the road | The capture box, Day and Week calendar, tasks and health trends stay as they are, in the new colours |
 | Other pages | A strip of the scene behind the page title, then sections as solid panels |
 | Habits | "This week" with a row of day dots per habit, and a panel per habit with its history |

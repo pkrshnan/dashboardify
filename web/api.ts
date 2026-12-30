@@ -20,7 +20,7 @@ import {
   type HealthSync,
   HomeSchema,
 } from "../src/gen/dashboardify/v1/home_pb";
-import type { AgendaEvent, HealthSyncView, HomeView } from "../src/home/types";
+import type { AgendaEvent, Headline, HealthSyncView, HomeView } from "../src/home/types";
 import type { ActivityDayView, WorkoutDetail, WorkoutView } from "./lib/activity";
 import type { DayMark, FactView, HabitDayView, HabitSchedule, HabitView } from "./lib/habits";
 
@@ -86,6 +86,10 @@ function healthSyncView(s: HealthSync): HealthSyncView {
   };
 }
 
+function headline(h: { title: string; detail: string } | undefined): Headline {
+  return { title: h?.title ?? "", detail: h?.detail ?? "" };
+}
+
 /** The home view; with `asOf` (YYYY-MM-DD), its health metrics end on that day instead. */
 // biome-ignore lint/complexity/noExcessiveLinesPerFunction: explicit conversion from protobuf dates, times and enums into the existing presentation model
 export async function fetchHome(token: Token, asOf?: string): Promise<HomeView> {
@@ -100,6 +104,7 @@ export async function fetchHome(token: Token, asOf?: string): Promise<HomeView> 
     date: date(v.date),
     generatedAt: isoTime(v.generateTime),
     sentence: v.sentence,
+    headline: headline(v.headline),
     next: v.nextEvent
       ? {
           title: v.nextEvent.title,

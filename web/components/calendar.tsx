@@ -35,7 +35,7 @@ export function Calendar(props: Props) {
   const last = view.days.at(-1);
   const title = mode === "day" || !last ? shortDate(view.date) : dateSpan(view.date, last.date);
   return (
-    <section class="section">
+    <section class="section" id="day">
       <div class="section-head">
         <div class="health-title">
           <h2>{title}</h2>

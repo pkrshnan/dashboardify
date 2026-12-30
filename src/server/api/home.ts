@@ -30,6 +30,7 @@ export class HomeService {
       date: toDateParts(view.date),
       generateTime: view.generatedAt,
       sentence: view.sentence,
+      headline: view.headline,
       nextEvent: view.next ? nextEventResource(view.next) : undefined,
       days: view.days.map(dayResource),
       taskGroups: view.tasks.map(taskGroupResource),

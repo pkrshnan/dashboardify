@@ -98,7 +98,7 @@ sets again changes nothing, so a retry is safe.
 
 ## Home
 
-`GET /v1/home`: everything the home screen shows: sentence, next event, seven days of agenda,
+`GET /v1/home`: everything the home screen shows: sentence, headline, next event, seven days of agenda,
 task groups, health metrics (`dailyValues` with `missingDays`), sync times, the strap's battery,
 capture hints, and today's `habits` (due or done, for the habit day). A located event has a `mapsUri` for Apple Maps. `?asOfDate.year=…` ends the
 metrics on that day as if it were today (a later day is today); the rest stays as of now.

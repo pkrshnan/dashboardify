@@ -67,6 +67,18 @@ message Home {
 
   // Habits due today or already done, in Habits.md's order (docs/habits.md).
   repeated HomeHabit habits = 22 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The words at the top of Today.
+  Headline headline = 23 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// How to take the day, in a few words.
+message Headline {
+  // "Take it easy today."
+  string title = 1;
+
+  // Why, and anything overdue. May be empty.
+  string detail = 2;
 }
 
 // A habit on Today.

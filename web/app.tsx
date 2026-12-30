@@ -85,7 +85,7 @@ function Shell(props: { token: Token; onUnauthorized: (setup: boolean) => void }
       <div class="frame">
         {!isPhone && <Sidebar modules={MODULES} current={module.id} />}
         <div class="frame-page">
-          <Scenery scene={scene} />
+          <Scenery scene={scene} tall={module.scenery === "tall"} />
           {module.needsHome && !home ? (
             <p class="sign-in muted">{error ? "Can't reach the server." : ""}</p>
           ) : (

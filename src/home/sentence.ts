@@ -53,7 +53,10 @@ function eventPart(next: NextEvent | null): string | null {
 const RECOVERY_LOW = 34;
 const RECOVERY_HIGH = 67;
 
-function healthPart(health: MetricTrend[]): string | null {
+/** What last night means for today: recovery low or high, or sleep that has been short. */
+export type Verdict = "low" | "high" | "tired";
+
+export function healthVerdict(health: MetricTrend[]): Verdict | null {
   const recovery = health.find((m) => m.key === "recovery");
   const sleep = health.find((m) => m.key === "sleepScore");
   const pct = recovery?.raw ?? null;
@@ -61,19 +64,30 @@ function healthPart(health: MetricTrend[]): string | null {
     return null;
   }
   if (pct < RECOVERY_LOW || recovery?.tone === "bad") {
-    return "Recovery is below your usual, so keep today easy.";
+    return "low";
   }
   if (pct >= RECOVERY_HIGH && recovery?.tone === "good") {
-    return "Recovery is up, so it's a good day to push.";
+    return "high";
   }
   if (sleep?.tone === "bad") {
-    return "Sleep has been below your usual, so aim for an early night.";
+    return "tired";
   }
   return null;
 }
 
+const HEALTH_PARTS: Record<Verdict, string> = {
+  low: "Recovery is below your usual, so keep today easy.",
+  high: "Recovery is up, so it's a good day to push.",
+  tired: "Sleep has been below your usual, so aim for an early night.",
+};
+
+function healthPart(health: MetricTrend[]): string | null {
+  const verdict = healthVerdict(health);
+  return verdict ? HEALTH_PARTS[verdict] : null;
+}
+
 /** At most one mention of overdue tasks. */
-function overduePart(tasks: TaskGroup[]): string | null {
+export function overduePart(tasks: TaskGroup[]): string | null {
   const overdue = tasks.find((g) => g.name === "Overdue")?.tasks ?? [];
   const [first] = overdue;
   if (!first) {

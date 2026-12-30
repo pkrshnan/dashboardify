@@ -7,10 +7,10 @@ import type { SceneName } from "../lib/scene";
 import { ART_HEIGHT, ART_WIDTH, type Art, type Shape, sceneArt } from "../lib/scene-art";
 
 /** Drawn again only when the scene changes, not on every tick of the clock. */
-export const Scenery = memo(function Scenery({ scene }: { scene: SceneName }) {
-  const art = sceneArt(scene);
+export const Scenery = memo(function Scenery(props: { scene: SceneName; tall?: boolean }) {
+  const art = sceneArt(props.scene);
   return (
-    <div class="scenery">
+    <div class={`scenery${props.tall ? " tall" : ""}`} style={{ backgroundColor: art.sky[0] }}>
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${ART_WIDTH} ${ART_HEIGHT}`}
