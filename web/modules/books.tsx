@@ -1,5 +1,5 @@
 // Books, at `#/books/<year>` (docs/readwise.md#books-page): the year's finished books against its
-// goal, what you are reading now, and time read by month, from Readwise Books through the server.
+// goal, what you are reading now, and books finished by month, from Readwise Books through the server.
 // Books are marked finished, and the goal set, in the Books app.
 
 import type { ComponentChildren } from "preact";
@@ -58,7 +58,7 @@ function BooksPage({ params, home }: PageProps) {
         <Finished year={shown} />
         <div class="book-side">
           {year === thisYear && <ReadingNow books={shown.reading} />}
-          <TimeRead year={shown} months={month} />
+          <BooksByMonth year={shown} months={month} />
         </div>
       </div>
     </main>
@@ -78,6 +78,18 @@ export function monthsSoFar(year: number, today: string): number {
     return year < thisYear ? 12 : 0;
   }
   return Number(today.slice(5, 7));
+}
+
+/** How many of `books` were finished in each month, January first. */
+export function finishedByMonth(books: Pick<BookView, "finished">[]): number[] {
+  const counts = new Array<number>(12).fill(0);
+  for (const { finished } of books) {
+    if (finished) {
+      const month = Number(finished.slice(5, 7)) - 1;
+      counts[month] = (counts[month] ?? 0) + 1;
+    }
+  }
+  return counts;
 }
 
 /** Undefined while loading, null while Readwise isn't connected. */
@@ -132,28 +144,33 @@ function ReadingNow({ books }: { books: BookView[] }) {
   );
 }
 
-function TimeRead(props: { year: ReadingYearView; months: number }) {
-  const { monthMinutes, readingDays } = props.year;
-  const total = monthMinutes.reduce((sum, m) => sum + m, 0);
-  const most = Math.max(1, ...monthMinutes);
+function BooksByMonth(props: { year: ReadingYearView; months: number }) {
+  const { finished, monthMinutes, readingDays } = props.year;
+  const counts = finishedByMonth(finished);
+  const most = Math.max(1, ...counts);
+  const timed = monthMinutes.reduce((sum, m) => sum + m, 0);
   return (
-    <Panel title="Time read">
-      <Big value={duration(total)}>
-        {readingDays} {readingDays === 1 ? "day" : "days"}
-      </Big>
+    <Panel title="Books by month">
       <div class="book-months">
-        {monthMinutes.map((minutes, i) => (
-          <div key={MONTHS[i] + String(i)} class="book-month" title={duration(minutes)}>
+        {counts.map((count, i) => (
+          <div key={MONTHS[i] + String(i)} class="book-month">
+            <span class="book-month-count">{count > 0 && count}</span>
             <span class="book-month-track">
               <span
                 class={i < props.months ? "book-month-bar" : "book-month-bar later"}
-                style={{ height: `${Math.round((minutes / most) * 100)}%` }}
+                style={{ height: `${Math.round((count / most) * 100)}%` }}
               />
             </span>
             <span class="book-month-name">{MONTHS[i]}</span>
           </div>
         ))}
       </div>
+      {timed > 0 && (
+        <p class="book-timed">
+          {duration(timed)} timed in the Books app, over {readingDays}{" "}
+          {readingDays === 1 ? "day" : "days"}
+        </p>
+      )}
     </Panel>
   );
 }
