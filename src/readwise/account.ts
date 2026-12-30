@@ -1,5 +1,5 @@
 // The one Readwise account, in settings.db. Its access token works for Books and highlights
-// Books alike; it is sealed with the SecretBox (AAD "readwise_account/readwise/token_sealed") and
+// alike; it is sealed with the SecretBox (AAD "readwise_account/readwise/token_sealed") and
 // only opened to talk to Readwise.
 
 import { SettingsStore } from "../settings/store";
