@@ -19,6 +19,13 @@ SettingsStore.register("readwise", [
       )`);
     },
   },
+  {
+    version: 2,
+    up: (db) => {
+      db.run("ALTER TABLE readwise_account ADD COLUMN last_error TEXT");
+      db.run("ALTER TABLE readwise_account ADD COLUMN last_error_time TEXT");
+    },
+  },
 ]);
 
 SettingsStore.registerSealed("readwise_account", "id", ["token_sealed"]);
@@ -33,6 +40,9 @@ export interface ReadwiseAccount {
   lastSyncTime?: string;
   status: ReadwiseStatus;
   statusDetail?: string;
+  /** Why the last pass failed, until one goes through. */
+  lastError?: string;
+  lastErrorTime?: string;
   createTime: string;
 }
 
@@ -40,6 +50,8 @@ interface Row {
   last_sync_time: string | null;
   status: ReadwiseStatus;
   status_detail: string | null;
+  last_error: string | null;
+  last_error_time: string | null;
   create_time: string;
 }
 
@@ -60,6 +72,8 @@ export class ReadwiseAccounts {
           lastSyncTime: row.last_sync_time ?? undefined,
           status: row.status,
           statusDetail: row.status_detail ?? undefined,
+          lastError: row.last_error ?? undefined,
+          lastErrorTime: row.last_error_time ?? undefined,
           createTime: row.create_time,
         }
       : undefined;
@@ -96,9 +110,16 @@ export class ReadwiseAccounts {
   synced(): void {
     this.store.db
       .query(
-        "UPDATE readwise_account SET last_sync_time = ?, status = 'ok', status_detail = NULL WHERE id = ?",
+        "UPDATE readwise_account SET last_sync_time = ?, status = 'ok', status_detail = NULL, last_error = NULL, last_error_time = NULL WHERE id = ?",
       )
       .run(this.now().toISOString(), ID);
+  }
+
+  /** A pass failed; `readwise status` shows why. */
+  failed(detail: string): void {
+    this.store.db
+      .query("UPDATE readwise_account SET last_error = ?, last_error_time = ? WHERE id = ?")
+      .run(detail, this.now().toISOString(), ID);
   }
 
   setStatus(status: ReadwiseStatus, detail?: string): void {

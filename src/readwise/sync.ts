@@ -1,6 +1,7 @@
-// Keeps readwise-cache.db in step with Readwise every 30 minutes (docs/readwise.md): how long
-// Books says you read each day, and highlights kept by id, so edits and deletions move or drop
-// them.
+// Keeps readwise-cache.db in step with Readwise every 30 minutes (docs/readwise.md): your Books
+// shelf and goal, how long Books says you read each day, and highlights kept by id, so edits and
+// deletions move or drop them. It looks for the account every minute, so connecting syncs at once
+// rather than at the next half hour.
 
 import { localDate } from "../vault/time";
 import type { ReadwiseAccounts } from "./account";
@@ -15,6 +16,8 @@ import {
 } from "./client";
 
 const POLL_MS = 30 * 60_000;
+/** How often it checks whether a pass is due: reading settings.db is cheap. */
+const CHECK_MS = 60_000;
 const MAX_BACKOFF_MS = 6 * 60 * 60_000;
 /** Ask from a little before the last pass, so a change made while it ran isn't missed. */
 const OVERLAP_MS = 10 * 60_000;
@@ -38,15 +41,29 @@ export class ReadwiseSync {
   private backoff?: { until: number; wait: number };
   private timer?: ReturnType<typeof setInterval>;
   private running?: Promise<void>;
+  private lastPass?: number;
+  private intervalMs = POLL_MS;
 
   constructor(private readonly deps: SyncDeps) {
     this.now = deps.now ?? Date.now;
     this.log = deps.log ?? console.warn;
   }
 
-  start(intervalMs = POLL_MS): void {
-    this.timer = setInterval(() => this.tick(), intervalMs);
-    this.tick();
+  start(intervalMs = POLL_MS, checkMs = CHECK_MS): void {
+    this.intervalMs = intervalMs;
+    this.timer = setInterval(() => this.check(), checkMs);
+    this.check();
+  }
+
+  /** Runs a pass when one is due: never synced (just connected), or the interval is up. */
+  check(): Promise<void> {
+    const account = this.deps.accounts.get();
+    const due =
+      !account ||
+      account.lastSyncTime === undefined ||
+      this.lastPass === undefined ||
+      this.now() - this.lastPass >= this.intervalMs;
+    return due ? this.tick() : Promise.resolve();
   }
 
   stop(): void {
@@ -64,6 +81,7 @@ export class ReadwiseSync {
   private async pass(): Promise<void> {
     const account = this.deps.accounts.get();
     if (!account) {
+      this.backoff = undefined;
       this.deps.cache.clear();
       return;
     }
@@ -74,20 +92,48 @@ export class ReadwiseSync {
     if (this.backoff && this.now() < this.backoff.until) {
       return;
     }
-    try {
-      const started = this.now();
-      await this.books();
-      await this.highlights(started);
-      await this.shelf(started);
-      this.deps.accounts.synced();
-      this.backoff = undefined;
-    } catch (error) {
-      this.failed(error as Error);
+    const started = this.now();
+    this.lastPass = started;
+    const error = await this.runParts(started);
+    if (error) {
+      this.failed(error);
+      return;
     }
+    if (account.lastSyncTime === undefined) {
+      const { books, daysRead } = this.deps.cache.counts();
+      const shelf = Object.values(books).reduce((sum, n) => sum + n, 0);
+      this.log(`Readwise: first sync, ${shelf} books and ${daysRead} days of reading.`);
+    }
+    this.deps.accounts.synced();
+    this.backoff = undefined;
+  }
+
+  /**
+   * Each part runs even if one before it fails, so one bad endpoint doesn't hide the rest, unless
+   * Readwise refused the token or asked us to wait. Returns the error that matters most.
+   */
+  private async runParts(started: number): Promise<Error | undefined> {
+    let first: Error | undefined;
+    for (const part of [
+      () => this.shelf(started),
+      () => this.books(),
+      () => this.highlights(started),
+    ]) {
+      try {
+        await part();
+      } catch (error) {
+        if (stopsPass(error)) {
+          return error as Error;
+        }
+        first ??= error as Error;
+      }
+    }
+    return first;
   }
 
   /** A refused token waits for a new connect; anything else backs off, at least as long as asked. */
   private failed(error: Error): void {
+    this.deps.accounts.failed(error.message);
     if (error instanceof ReadwiseAuthFailed) {
       this.log(`Readwise: ${error.message}`);
       return;
@@ -159,7 +205,11 @@ export class ReadwiseSync {
       status: book.status,
       progress: book.progress ?? undefined,
       started: local(book.started_reading_at),
-      finished: local(book.finished_reading_at),
+      // A book marked finished without a date counts on the day its status changed.
+      finished: local(
+        book.finished_reading_at ??
+          (book.status === "finished" ? (book.status_changed_at ?? null) : null),
+      ),
       coverUrl: book.product?.cover_thumbnail_url ?? book.product?.cover_url ?? undefined,
     };
   }
@@ -174,6 +224,14 @@ export class ReadwiseSync {
   private today(): string {
     return localDate(new Date(this.now()), this.deps.timeZone);
   }
+}
+
+/** A refused token, or a 429's Retry-After: asking for anything else now would be wrong. */
+function stopsPass(error: unknown): boolean {
+  return (
+    error instanceof ReadwiseAuthFailed ||
+    (error instanceof ReadwiseUnavailable && error.retryAfter !== undefined)
+  );
 }
 
 function since(cursor: string): string {

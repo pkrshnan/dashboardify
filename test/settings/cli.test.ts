@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CalendarAccounts } from "../../src/calendar/accounts";
 import { ReadwiseAccounts } from "../../src/readwise/account";
+import { ReadingCache } from "../../src/readwise/cache";
 import { DeviceStore } from "../../src/settings/devices";
 import { loadKey } from "../../src/settings/key";
 import { SecretBox } from "../../src/settings/secret-box";
@@ -217,11 +218,31 @@ describe("bun run settings readwise", () => {
     const disconnect = await settings("readwise", "disconnect");
     const after = await settings("readwise", "status");
 
-    expect(status.stdout).toBe("Readwise, working, not synced yet\n");
+    expect(status.stdout).toStartWith("Readwise, working, not synced yet\nBooks: none\n");
+    expect(status.stdout).toContain("Days with reading: 0; highlights: 0");
     expect(connect.code).toBe(1);
     expect(connect.stderr).toContain("already connected");
     expect(disconnect.stdout).toBe("Disconnected Readwise.\n");
     expect(after.stdout).toContain("isn't connected");
+  });
+
+  test("status shows the last error and what is cached; sync needs an account", async () => {
+    const sync = await settings("readwise", "sync");
+    const store = await open();
+    const accounts = new ReadwiseAccounts(store);
+    accounts.create("rw-token");
+    accounts.failed("Readwise answered 500 for /books/api/v1/books");
+    store.close();
+    const cache = await ReadingCache.open(dir);
+    cache.putBook({ id: 1, title: "A", author: "", status: "finished", finished: "2020-01-02" });
+    cache.putBook({ id: 2, title: "B", author: "", status: "currently_reading" });
+    cache.close();
+
+    const status = await settings("readwise", "status");
+
+    expect(sync.code).toBe(1);
+    expect(status.stdout).toContain("Readwise answered 500 for /books/api/v1/books");
+    expect(status.stdout).toContain("Books: 1 currently_reading, 1 finished");
   });
 
   test("rotate-key re-seals the Readwise token", async () => {

@@ -12,13 +12,17 @@
 //   strava status         who is connected and whether it is working
 //   readwise connect      asks for your Readwise access token and checks it
 //   readwise disconnect   forgets the token
-//   readwise status       whether it is working and when it last synced
+//   readwise status       whether it is working, when it last synced, its last error, and what
+//                         is cached
+//   readwise sync         one pass now, as the server would, printing what it got
 
 import { join, resolve } from "node:path";
 import "../src/calendar/accounts";
-import "../src/settings/core";
 import { ReadwiseAccounts } from "../src/readwise/account";
+import { ReadingCache } from "../src/readwise/cache";
 import { ReadwiseAuthFailed, ReadwiseClient, ReadwiseUnavailable } from "../src/readwise/client";
+import { ReadwiseSync } from "../src/readwise/sync";
+import { GeneralSettings } from "../src/settings/core";
 import { DeviceStore } from "../src/settings/devices";
 import { exportToml } from "../src/settings/export";
 import { loadKey } from "../src/settings/key";
@@ -33,6 +37,7 @@ import {
   StravaClient,
   StravaUnavailable,
 } from "../src/strava/client";
+import { localDate } from "../src/vault/time";
 
 const dataPath = resolve(process.env.DATA_PATH ?? "data");
 const keyFile = process.env.SECRET_KEY_FILE ? resolve(process.env.SECRET_KEY_FILE) : undefined;
@@ -76,9 +81,11 @@ async function run(store: SettingsStore, key: Uint8Array): Promise<number> {
       return readwiseDisconnect(store);
     case "readwise status":
       return readwiseStatus(store);
+    case "readwise sync":
+      return readwiseSync(store);
     default:
       console.error(
-        "Usage: bun run settings export [--out file] | devices add <name> | devices list | devices revoke <id> | key show | rotate-key | strava connect | strava disconnect | strava status | readwise connect | readwise disconnect | readwise status",
+        "Usage: bun run settings export [--out file] | devices add <name> | devices list | devices revoke <id> | key show | rotate-key | strava connect | strava disconnect | strava status | readwise connect | readwise disconnect | readwise status | readwise sync",
       );
       return 2;
   }
@@ -241,7 +248,7 @@ function readwiseDisconnect(store: SettingsStore): number {
   return 0;
 }
 
-function readwiseStatus(store: SettingsStore): number {
+async function readwiseStatus(store: SettingsStore): Promise<number> {
   const account = new ReadwiseAccounts(store).get();
   if (!account) {
     console.log("Readwise isn't connected. Run: bun run settings readwise connect");
@@ -250,7 +257,53 @@ function readwiseStatus(store: SettingsStore): number {
   const synced = account.lastSyncTime ? `last synced ${account.lastSyncTime}` : "not synced yet";
   const state = account.status === "ok" ? "working" : `${account.status}: ${account.statusDetail}`;
   console.log(`Readwise, ${state}, ${synced}`);
+  if (account.lastError) {
+    console.log(`Last error (${account.lastErrorTime}): ${account.lastError}`);
+  }
+  const cache = await ReadingCache.open(dataPath);
+  try {
+    const { books, daysRead, highlights } = cache.counts();
+    const shelf = Object.entries(books).map(([status, n]) => `${n} ${status}`);
+    const year = Number(localDate(new Date(), serverTimeZone(store)).slice(0, 4));
+    console.log(`Books: ${shelf.length > 0 ? shelf.join(", ") : "none"}`);
+    console.log(
+      `Finished in ${year}: ${cache.finishedIn(year).length}, goal ${cache.goal(year) ?? "none"}`,
+    );
+    console.log(`Days with reading: ${daysRead}; highlights: ${highlights}`);
+  } finally {
+    cache.close();
+  }
   return 0;
+}
+
+/** The time zone the server's days follow. */
+function serverTimeZone(store: SettingsStore): string {
+  return (
+    new GeneralSettings(store).get().timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
+  );
+}
+
+/** One pass from the terminal, logging as the server would; the server sees the result. */
+async function readwiseSync(store: SettingsStore): Promise<number> {
+  const accounts = new ReadwiseAccounts(store);
+  if (!accounts.get()) {
+    console.error("Readwise isn't connected.");
+    return 1;
+  }
+  const cache = await ReadingCache.open(dataPath);
+  try {
+    const timeZone = serverTimeZone(store);
+    await new ReadwiseSync({
+      accounts,
+      cache,
+      client: new ReadwiseClient(accounts),
+      timeZone,
+      log: (message) => console.log(message),
+    }).tick();
+  } finally {
+    cache.close();
+  }
+  return readwiseStatus(store);
 }
 
 process.exit(await main());

@@ -32,15 +32,15 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | Area | Decision |
 | --- | --- |
 | Account | One Readwise account. The token from readwise.io/access_token works for Books and highlights alike. |
-| Connect | CLI only, as Strava: `bun run settings readwise connect` takes the token, checks it with `GET /api/v2/auth/` (204), and seals it. `disconnect` deletes the row, and the server's next pass clears the cache; `status` prints the last sync. |
+| Connect | CLI only, as Strava: `bun run settings readwise connect` takes the token, checks it with `GET /api/v2/auth/` (204), and seals it. `disconnect` deletes the row, and the server's next pass clears the cache. `status` prints the last sync, the last error and what is cached; `sync` runs one pass now and prints the same. |
 | Secrets | The token sealed in `settings.db` (`readwise_account`, one row), registered for `rotate-key`, `<set>` in `export`. Not in `.env`. |
-| Sync | Every 30 min. Books: the last 3 days each pass, 400 days on the first. Highlights: `updatedAfter` the last pass minus 10 min. A few requests a pass, well under the limits. A 429 waits its `Retry-After`. |
+| Sync | Every 30 min, checked each minute, so connecting syncs within a minute. The shelf, Books days and highlights each run even if another fails; the first error is kept for `status` until a pass works. Books: the last 3 days each pass, 400 days on the first. Highlights: `updatedAfter` the last pass minus 10 min. A few requests a pass, well under the limits. A 429 waits its `Retry-After`. |
 | `reading_min` | `total_time_seconds / 60` for the day as Books reports it, rounded. A 403 (no Books on the account) skips Books quietly. Default rule `≥ 20`. |
 | `highlights` | Highlights with `highlighted_at` on the day, any source, deleted ones left out. Default rule `≥ 1`. |
 | Missing | With Readwise not connected, both facts are left out, so the day stays pending and never counts as missed. Once connected, a day with no reading is `0`. |
 | Cache | `$DATA_PATH/readwise-cache.db`: `days (date, books_seconds, update_ms)`, `highlights (id, date)`, `books (id, title, author, status, progress, started, finished, cover_url)`, `goals (year, books)` and the passes' `cursors`. Disposable; deleting it means a resync. |
 | Facts | `FactReader` keys its per-day cache on the day row's `update_ms` alongside the files' mtimes. Today and the Habits page read facts on request, so a sync shows on the next load. |
-| Shelf | Each pass asks for books changed since the last, all of them on the first. A `deleted` book is dropped. A book counts for the year of its local `finished_reading_at` while its status is `finished`. |
+| Shelf | Each pass asks for books changed since the last, all of them on the first. A `deleted` book is dropped. A book counts for the year of its local `finished_reading_at` while its status is `finished`, or of `status_changed_at` when Books has no finish date. |
 | Goal | This year's `target_books_read` each pass. Readwise answers 400 for a year still to come, so 2027's goal shows from the first pass on 1 Jan. None set: the page shows the count alone. |
 | Day | Local dates from `vault.timeZone`; Books' dates are already local to the session. |
 | Tests | `test/readwise/fake-readwise.ts` for both APIs; no network. |
