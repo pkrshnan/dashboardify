@@ -1,6 +1,5 @@
 // readwise-cache.db: what the sync has learnt about your reading, per local day. Derived and
-// disposable, except that Reader minutes are counted from progress between passes, so deleting
-// the file loses Reader minutes already counted; Books minutes and highlights come back.
+// disposable: deleting the file makes the next sync fetch it all again.
 
 import { Database } from "bun:sqlite";
 import { chmod, mkdir } from "node:fs/promises";
@@ -12,14 +11,12 @@ const SCHEMA_VERSION = 1;
 export interface ReadingDay {
   /** Seconds in Readwise Books; absent when Books said nothing for the day. */
   booksSeconds?: number;
-  /** Words moved through in Reader. */
-  readerWords: number;
   highlights: number;
   /** Changes whenever any of the above does, for the facts' cache. */
   version: number;
 }
 
-export type Cursor = "reader" | "highlights" | "books";
+export type Cursor = "highlights" | "books";
 
 export class ReadingCache {
   private constructor(
@@ -35,16 +32,14 @@ export class ReadingCache {
     db.run("PRAGMA journal_mode = WAL");
     const version = db.query<{ user_version: number }, []>("PRAGMA user_version").get();
     if (version?.user_version !== SCHEMA_VERSION) {
-      for (const table of ["days", "documents", "highlights", "cursors"]) {
+      for (const table of ["days", "highlights", "cursors"]) {
         db.run(`DROP TABLE IF EXISTS ${table}`);
       }
       db.run(`CREATE TABLE days (
         date TEXT PRIMARY KEY,
         books_seconds INTEGER,
-        reader_words INTEGER NOT NULL DEFAULT 0,
         update_ms INTEGER NOT NULL
       )`);
-      db.run("CREATE TABLE documents (id TEXT PRIMARY KEY, progress REAL NOT NULL)");
       db.run("CREATE TABLE highlights (id INTEGER PRIMARY KEY, date TEXT NOT NULL)");
       db.run("CREATE INDEX highlights_date ON highlights (date)");
       db.run("CREATE TABLE cursors (name TEXT PRIMARY KEY, value TEXT NOT NULL)");
@@ -59,8 +54,8 @@ export class ReadingCache {
 
   day(date: string): ReadingDay | undefined {
     const row = this.db
-      .query<{ books_seconds: number | null; reader_words: number; update_ms: number }, [string]>(
-        "SELECT books_seconds, reader_words, update_ms FROM days WHERE date = ?",
+      .query<{ books_seconds: number | null; update_ms: number }, [string]>(
+        "SELECT books_seconds, update_ms FROM days WHERE date = ?",
       )
       .get(date);
     if (!row) {
@@ -71,7 +66,6 @@ export class ReadingCache {
       .get(date);
     return {
       booksSeconds: row.books_seconds ?? undefined,
-      readerWords: row.reader_words,
       highlights: count?.n ?? 0,
       version: row.update_ms,
     };
@@ -91,33 +85,6 @@ export class ReadingCache {
       )
       .run(date, seconds, this.stamp(current));
     return true;
-  }
-
-  addReaderWords(date: string, words: number): void {
-    this.db
-      .query(
-        `INSERT INTO days (date, reader_words, update_ms) VALUES (?, ?, ?)
-         ON CONFLICT (date) DO UPDATE SET reader_words = reader_words + excluded.reader_words,
-           update_ms = excluded.update_ms`,
-      )
-      .run(date, words, this.stamp(this.day(date)));
-  }
-
-  /** A document's last seen progress, 0–1. */
-  progress(id: string): number | undefined {
-    return (
-      this.db
-        .query<{ progress: number }, [string]>("SELECT progress FROM documents WHERE id = ?")
-        .get(id)?.progress ?? undefined
-    );
-  }
-
-  setProgress(id: string, progress: number): void {
-    this.db
-      .query(
-        "INSERT INTO documents (id, progress) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET progress = excluded.progress",
-      )
-      .run(id, progress);
   }
 
   /** Puts a highlight on `date`, or drops it with null. Returns the dates whose count changed. */
@@ -163,7 +130,7 @@ export class ReadingCache {
   /** Forgets everything, for a disconnected account. True if there was anything. */
   clear(): boolean {
     const had = this.db.query<{ n: number }, []>("SELECT COUNT(*) AS n FROM cursors").get();
-    for (const table of ["days", "documents", "highlights", "cursors"]) {
+    for (const table of ["days", "highlights", "cursors"]) {
       this.db.run(`DELETE FROM ${table}`);
     }
     return (had?.n ?? 0) > 0;

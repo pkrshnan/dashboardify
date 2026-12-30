@@ -330,7 +330,7 @@ function demoReading(): ReadingSource {
       const read = back <= 62 && back !== 12 && (back <= 11 || roll < 0.6);
       const minutes = read ? 20 + Math.round(roll * 25) : Math.round(roll * 8);
       const seconds = (back === 0 ? 12 : minutes) * 60;
-      return { booksSeconds: seconds, readerWords: 0, highlights: 0, version: 1 };
+      return { booksSeconds: seconds, highlights: 0, version: 1 };
     },
   };
 }

@@ -97,8 +97,6 @@ const WORKOUT_KINDS = ["lifting", "running", "volleyball", "walking"] as const;
 /** Unsure workouts (`Lifting?`) wait for a review; dismissed ones never count. */
 const COUNTED_STATUSES = new Set(["confirmed", "detected"]);
 const MINUTES_PER_DAY = 1440;
-/** Reader has no reading time, only words moved through; a steady adult pace turns them into minutes. */
-const WORDS_PER_MINUTE = 250;
 const NOON = 720;
 
 export function isFactName(name: string): name is FactName {
@@ -217,9 +215,8 @@ function readingFacts(day: ReadingDay | null | undefined): DayFacts {
   if (day === undefined) {
     return {};
   }
-  const books = (day?.booksSeconds ?? 0) / 60;
-  const reader = (day?.readerWords ?? 0) / WORDS_PER_MINUTE;
-  return { reading_min: Math.round(books + reader), highlights: day?.highlights ?? 0 };
+  const minutes = Math.round((day?.booksSeconds ?? 0) / 60);
+  return { reading_min: minutes, highlights: day?.highlights ?? 0 };
 }
 
 /** Sets logged under `## Workouts`. */

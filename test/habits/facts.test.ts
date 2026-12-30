@@ -105,9 +105,9 @@ describe("factsFrom", () => {
     expect(factsFrom(empty, "UTC")).toEqual({});
   });
 
-  test("minutes read add Books time to Reader words at 250 a minute", () => {
+  test("minutes read are Books time, rounded", () => {
     const empty = { note: null, nextNote: null, day: null, nextNight: null, workouts: [] };
-    const reading = { booksSeconds: 900, readerWords: 2500, highlights: 3, version: 1 };
+    const reading = { booksSeconds: 1490, highlights: 3, version: 1 };
 
     expect(factsFrom({ ...empty, reading }, "UTC")).toEqual({ reading_min: 25, highlights: 3 });
   });
@@ -195,9 +195,7 @@ describe("with the vault and derived tables", () => {
   });
 
   test("a Read habit ticks from Readwise, rereading once the day's reading changes", async () => {
-    const days = new Map([
-      ["2026-11-11", { booksSeconds: 600, readerWords: 0, highlights: 0, version: 1 }],
-    ]);
+    const days = new Map([["2026-11-11", { booksSeconds: 600, highlights: 0, version: 1 }]]);
     let connected = false;
     const reader = new FactReader(vault, derived, {
       connected: () => connected,
@@ -207,7 +205,7 @@ describe("with the vault and derived tables", () => {
     const before = await reader.facts("2026-11-11");
     connected = true;
     const short = await reader.facts("2026-11-11");
-    days.set("2026-11-11", { booksSeconds: 600, readerWords: 3000, highlights: 1, version: 2 });
+    days.set("2026-11-11", { booksSeconds: 1320, highlights: 1, version: 2 });
     const after = await reader.facts("2026-11-11");
 
     expect(before).toEqual({});

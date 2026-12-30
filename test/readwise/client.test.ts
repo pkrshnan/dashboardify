@@ -29,19 +29,6 @@ afterEach(async () => {
 
 const client = () => new ReadwiseClient(accounts, readwise.fetch, readwise.baseUrl);
 
-function doc(id: string, updated: string) {
-  return {
-    id,
-    category: "article",
-    parent_id: null,
-    word_count: 1000,
-    reading_progress: 0.5,
-    first_opened_at: updated,
-    last_opened_at: updated,
-    updated_at: updated,
-  };
-}
-
 describe("ReadwiseAccounts", () => {
   test("keeps the token sealed and out of the export", () => {
     accounts.create(readwise.token);
@@ -79,16 +66,18 @@ describe("ReadwiseClient", () => {
     expect(await client().booksDays("2026-12-29", "2026-12-30")).toBeNull();
   });
 
-  test("documents follows every page and passes updatedAfter", async () => {
+  test("highlights follow every page and pass updatedAfter", async () => {
     accounts.create(readwise.token);
     readwise.pageSize = 2;
-    readwise.documents = ["a", "b", "c", "d", "e"].map((id, i) =>
-      doc(id, `2026-12-30T0${i}:00:00Z`),
-    );
+    readwise.highlights = [1, 2, 3, 4, 5].map((id) => ({
+      id,
+      highlighted_at: `2026-12-30T0${id}:00:00Z`,
+      updated_at: `2026-12-30T0${id}:00:00Z`,
+    }));
 
-    expect((await client().documents()).map((d) => d.id)).toEqual(["a", "b", "c", "d", "e"]);
-    expect((await client().documents("2026-12-30T02:30:00Z")).map((d) => d.id)).toEqual(["d", "e"]);
-    expect(readwise.requests.filter((r) => r.includes("/api/v3/list/"))).toHaveLength(4);
+    expect((await client().highlights()).map((h) => h.id)).toEqual([1, 2, 3, 4, 5]);
+    expect((await client().highlights("2026-12-30T03:30:00Z")).map((h) => h.id)).toEqual([4, 5]);
+    expect(readwise.requests).toHaveLength(4);
   });
 
   test("highlights flattens the export's books", async () => {
@@ -107,7 +96,7 @@ describe("ReadwiseClient", () => {
   test("a refused token marks the account", async () => {
     accounts.create("revoked");
 
-    await expect(client().documents()).rejects.toBeInstanceOf(ReadwiseAuthFailed);
+    await expect(client().highlights()).rejects.toBeInstanceOf(ReadwiseAuthFailed);
     expect(accounts.get()?.status).toBe("auth_failed");
   });
 
@@ -117,7 +106,7 @@ describe("ReadwiseClient", () => {
     readwise.retryAfter = 42;
 
     const error = await client()
-      .documents()
+      .highlights()
       .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(ReadwiseUnavailable);
