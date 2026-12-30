@@ -27,14 +27,15 @@ https://claude.ai/artifact/DH3HSoPH5FvQd7ZjZc2SGZ
 
 ## Data and API
 
-None new. The road reads today's events and the next event from the home view; the scene reads the
-live clock.
+The home view gains `headline`, a few words and a line of detail, written beside `sentence` in
+`src/home/sentence.ts`. The road reads today's events from the home view, and the scene the live
+clock.
 
 ## Code
 
 - `web/lib/scene.ts`: which scene a time falls in, and each scene's colours.
 - `web/lib/road.ts`: which stops show, and where they sit.
-- `web/components/scenery.tsx`: draws a scene. `web/components/road.tsx`: draws the road.
+- `web/lib/scene-art.ts`: the shapes in each scene. `web/components/scenery.tsx`: draws them. `web/components/road.tsx`: draws the road.
 - The shell sets the scene's colours as the CSS variables `web/styles.css` already uses, so
   `scene.ts` is their only home.
 
