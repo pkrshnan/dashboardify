@@ -175,7 +175,7 @@ alone.
 - Lift <!-- id:lift -->
 	- schedule: 3 a week
 	- auto: lifting
-	- colour: 40C8E0
+	- colour: FFB77A
 - Read <!-- id:read -->
 	- schedule: Mon Wed Fri
 	- status: paused

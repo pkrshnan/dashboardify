@@ -23,9 +23,9 @@ describe("HabitStore", () => {
   test("starts Habits.md with the first habit and gives it a colour", async () => {
     const read = await habits.create({ name: " Read ", schedule: { kind: "daily" } });
 
-    expect(read).toMatchObject({ id: "read", name: "Read", color: "#BF5AF2", state: "active" });
+    expect(read).toMatchObject({ id: "read", name: "Read", color: "#8FE3C8", state: "active" });
     expect(await file("Habits.md")).toBe(
-      "# Habits\n\n- Read <!-- id:read -->\n\t- schedule: daily\n\t- colour: BF5AF2\n",
+      "# Habits\n\n- Read <!-- id:read -->\n\t- schedule: daily\n\t- colour: 8FE3C8\n",
     );
   });
 

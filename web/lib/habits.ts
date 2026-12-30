@@ -78,13 +78,13 @@ export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** The palette the form offers; the server gives a new habit without one the next unused. */
 export const HABIT_COLORS = [
-  "#BF5AF2",
-  "#40C8E0",
-  "#64D2FF",
-  "#7D7AFF",
-  "#FF7EB6",
-  "#66D4CF",
-  "#AC8E68",
+  "#8FE3C8",
+  "#FFB77A",
+  "#C9A6FF",
+  "#FF9FB8",
+  "#9CC8FF",
+  "#F5E08C",
+  "#B5D67A",
 ];
 
 /** What the line under "How often" says about how the streak counts. */

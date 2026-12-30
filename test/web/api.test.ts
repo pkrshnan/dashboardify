@@ -71,8 +71,8 @@ describe("home UI API adapter", () => {
     const { modern, server } = await compare();
 
     expect(modern.habits).toEqual([
-      { id: "read", name: "Read", color: "#BF5AF2", day: "2026-11-03", done: true, auto: false },
-      { id: "steps", name: "Steps", color: "#40C8E0", day: "2026-11-03", done: false, auto: true },
+      { id: "read", name: "Read", color: "#8FE3C8", day: "2026-11-03", done: true, auto: false },
+      { id: "steps", name: "Steps", color: "#FFB77A", day: "2026-11-03", done: false, auto: true },
     ]);
     expect(modern).toEqual(server);
   });

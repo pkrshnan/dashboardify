@@ -22,14 +22,14 @@ describe("HabitService", () => {
       name: "habits/meditate",
       displayName: "Meditate",
       schedule: DAILY,
-      color: "#BF5AF2",
+      color: "#8FE3C8",
       state: "STATE_ACTIVE",
       startDate: { year: 2026, month: 11, day: 3 },
       progress: { unit: "UNIT_DAY", due: true },
     });
     expect(again.body.name).toBe("habits/meditate");
     expect(await api.vaultFile("Habits.md")).toBe(
-      "# Habits\n\n- Meditate <!-- id:meditate -->\n\t- schedule: daily\n\t- colour: BF5AF2\n\t- since: 2026-11-03\n",
+      "# Habits\n\n- Meditate <!-- id:meditate -->\n\t- schedule: daily\n\t- colour: 8FE3C8\n\t- since: 2026-11-03\n",
     );
   });
 
@@ -38,14 +38,14 @@ describe("HabitService", () => {
       displayName: "Lights out",
       schedule: { kind: "KIND_DAYS", days: ["SUNDAY", "MONDAY", "TUESDAY"] },
       auto: "lights_out ≤ 23:30",
-      color: "#7d7aff",
+      color: "#ff9fb8",
     });
 
     expect(body.schedule).toEqual({ kind: "KIND_DAYS", days: ["MONDAY", "TUESDAY", "SUNDAY"] });
     expect(body.auto).toBe("lights_out ≤ 23:30");
-    expect(body.color).toBe("#7D7AFF");
+    expect(body.color).toBe("#FF9FB8");
     expect(await api.vaultFile("Habits.md")).toContain(
-      "- Lights out <!-- id:lights-out -->\n\t- schedule: Mon Tue Sun\n\t- auto: lights_out ≤ 23:30\n\t- colour: 7D7AFF\n",
+      "- Lights out <!-- id:lights-out -->\n\t- schedule: Mon Tue Sun\n\t- auto: lights_out ≤ 23:30\n\t- colour: FF9FB8\n",
     );
   });
 

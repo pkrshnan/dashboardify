@@ -18,7 +18,7 @@ Things I mean to do.
 - Lift <!-- id:lift -->
 \t- schedule: 3 a week
 \t- auto: lifting
-\t- colour: 40C8E0
+\t- colour: FFB77A
 - Lights out <!-- id:lights-out -->
 \t- schedule: Sun Mon Tue Wed Thu
 \t- auto: lights_out ≤ 23:30
@@ -39,7 +39,7 @@ describe("parseHabits", () => {
 
     expect(habits.map((h) => [h.id, h.name, h.schedule, h.auto, h.color, h.state])).toEqual([
       ["meditate", "Meditate", { kind: "daily" }, null, null, "active"],
-      ["lift", "Lift", { kind: "weekly", times: 3 }, "lifting", "#40C8E0", "active"],
+      ["lift", "Lift", { kind: "weekly", times: 3 }, "lifting", "#FFB77A", "active"],
       [
         "lights-out",
         "Lights out",
@@ -66,7 +66,7 @@ describe("parseHabits", () => {
 
     expect(habit).toMatchObject({
       schedule: { kind: "days", days: [1, 3] },
-      color: "#66D4CF",
+      color: "#F5E08C",
       since: null,
       state: "active",
     });
@@ -102,12 +102,12 @@ describe("editing", () => {
   const fields = { auto: null, color: null, since: null, state: "active" as const };
 
   test("adds a habit after the last one and its bullets, keeping every other line", () => {
-    const added = "- Run <!-- id:run -->\n\t- schedule: 2 a week\n\t- colour: 66D4CF\n";
+    const added = "- Run <!-- id:run -->\n\t- schedule: 2 a week\n\t- colour: F5E08C\n";
     const { text, habit } = addHabit(HABITS, {
       ...fields,
       name: "Run",
       schedule: { kind: "weekly", times: 2 },
-      color: "#66D4CF",
+      color: "#F5E08C",
     });
 
     expect(habit.id).toBe("run");
@@ -142,12 +142,20 @@ describe("editing", () => {
   });
 
   test("picks the next colour no habit has", () => {
-    expect(nextColor(parseHabits(HABITS))).toBe("#BF5AF2");
-    expect(nextColor(parseHabits("- A\n\t- colour: BF5AF2\n"))).toBe("#40C8E0");
+    expect(nextColor(parseHabits(HABITS))).toBe("#8FE3C8");
+    expect(nextColor(parseHabits("- A\n\t- colour: 8FE3C8\n"))).toBe("#FFB77A");
   });
 
   test("refuses names that would break the line", () => {
     expect(["Read", "Bed by 23:30", "Read · fiction"].every(isValidName)).toBe(true);
     expect(["", "  ", "x <!-- y", "a\nb"].some(isValidName)).toBe(false);
   });
+});
+
+test("a colour from the old palette reads as its replacement; your own colour stays", () => {
+  const colors = parseHabits(
+    "- A\n\t- colour: BF5AF2\n- B\n\t- colour: 40C8E0\n- C\n\t- colour: 123456\n",
+  );
+
+  expect(colors.map((h) => h.color)).toEqual(["#8FE3C8", "#FFB77A", "#123456"]);
 });

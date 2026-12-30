@@ -46,7 +46,7 @@ const habit = (over: Partial<HabitView> = {}): HabitView => ({
   displayName: "Read",
   schedule: { kind: "daily", times: 3, days: [] },
   auto: "",
-  color: "#FF7EB6",
+  color: "#9CC8FF",
   state: "active",
   startDate: "2026-09-01",
   progress: {
