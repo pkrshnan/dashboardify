@@ -1,6 +1,5 @@
-// Talks to Readwise's three APIs with the one access token: v2 (highlights), v3 (Reader) and
-// Books v1. Reader allows 20 requests a minute, so a 429 carries its Retry-After for the sync to
-// wait out rather than retrying here.
+// Talks to Readwise with the one access token: Books v1 for time read, v2 for highlights. A 429
+// carries its Retry-After for the sync to wait out rather than retrying here.
 
 import type { ReadwiseAccounts } from "./account";
 
@@ -30,16 +29,6 @@ export class ReadwiseUnavailable extends Error {
 export interface BooksDay {
   date: string;
   total_time_seconds: number;
-}
-
-/** The fields of a Reader document the sync uses. */
-export interface ReaderDocument {
-  id: string;
-  category: string;
-  parent_id: string | null;
-  word_count: number | null;
-  reading_progress: number | null;
-  last_opened_at: string | null;
 }
 
 export interface Highlight {
@@ -77,7 +66,7 @@ export class ReadwiseClient {
 
   /**
    * Seconds read per day from `from` to `to`, inclusive, at most 366 days. Null when the account
-   * has no Readwise Books, so a Reader-only account isn't an error.
+   * has no Readwise Books, so it isn't an error.
    */
   async booksDays(from: string, to: string): Promise<BooksDay[] | null> {
     const response = await this.get("/books/api/v1/stats/sessions-by-day", { from, to });
@@ -86,11 +75,6 @@ export class ReadwiseClient {
     }
     const body = (await this.json(response, "sessions-by-day")) as { results: BooksDay[] };
     return body.results;
-  }
-
-  /** Reader documents changed since `updatedAfter`, every page. */
-  async documents(updatedAfter?: string): Promise<ReaderDocument[]> {
-    return this.pages<ReaderDocument>("/api/v3/list/", updatedAfter);
   }
 
   /** Highlights changed since `updatedAfter`, deleted ones included, every page. */
