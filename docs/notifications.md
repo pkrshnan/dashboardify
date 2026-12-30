@@ -2,8 +2,7 @@
 
 Reminders on the phone from the home screen app: a calendar event 1 hour and 10 minutes before
 it starts, and a task at its due time. The server sends them with Web Push, so they arrive while
-the app is closed. Status: NT1–NT6 built. Until NT7 adds the Settings section, a browser
-subscribes only through the API.
+the app is closed. Status: built (NT1–NT7).
 
 ## Goals
 
@@ -48,9 +47,19 @@ mail and messages, a relay like ntfy.
 
 ## Settings page
 
-A Notifications section: Turn on for this device (with a note when an iPhone isn't using the
-home screen app), the devices getting them, event reminder times, task reminders on or off, and
-Send a test. Built after the artboard is approved.
+`#/settings/notifications`, in `web/settings/notifications.tsx`, with the browser side in
+`web/lib/push.ts`:
+
+- **This device:** a switch that asks for permission, subscribes with the public key and adds
+  the browser; off unsubscribes it and removes it. Send a test once it is on. Instead of the
+  switch, a note when it can't work: an iPhone or iPad in Safari rather than the home screen
+  app, notifications blocked, or no Web Push (plain http, an old browser).
+- **Reminders:** times before events as chips, up to three, added from a menu (5 min to 1 day);
+  task reminders on or off. They apply to every device.
+- **Getting reminders:** every browser, with its sign-in and when it was added, and Remove.
+
+Safari shows the permission prompt only during a tap, so the switch asks before awaiting
+anything. Reviewed from the demo in the PR rather than an artboard.
 
 ## Build plan
 

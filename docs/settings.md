@@ -90,6 +90,7 @@ section. Phone: the list, which pushes to each section. Sections are listed in
 - **Devices:** list; add shows the token once with a QR code (`uqr`, in the page); revoke warns
   harder for the current device.
 - **Calendars:** [calendar.md](calendar.md).
+- **Notifications:** [notifications.md](notifications.md#settings-page).
 
 ## Testing
 
