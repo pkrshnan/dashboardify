@@ -81,6 +81,12 @@ out.
 Days are habit days: until 04:00 it's still the day before. Writes to `Habits.md` take its
 `etag` and refuse an older one with `409`; ticks go to the day's note and need none.
 
+## Reading
+
+| Method | Path | Does |
+| --- | --- | --- |
+| GET | `/v1/readingYears/{year}` | A year in Readwise Books: `goal` (0 for none), `finished` and `reading` books (`title`, `author`, `progress`, `startDate`, `finishDate`, `coverUri`), `monthMinutes` (12), `readingDays`, `lastSyncTime`. `400 failed_precondition` until Readwise is connected |
+
 ## Lifting
 
 | Method | Path | Does |

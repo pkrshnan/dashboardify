@@ -2,17 +2,18 @@
 // lives in its own file under api/; this file only wires them up.
 
 import { Hono } from "hono";
-import type { ReadingSource } from "../habits/facts";
 import { DailySummary } from "../health/daily-summary";
 import { DerivedStore } from "../health/derived-store";
 import { RawStore } from "../health/raw-store";
 import { type CalendarSource, noCalendar } from "../home/calendar";
 import { storeHomeDeps } from "../home/home";
+import { type ReadingCache, readingSource } from "../readwise/cache";
 import type { DeviceMatcher } from "../settings/devices";
 import type { SetupCode } from "../settings/setup-code";
 import { TaskStore } from "../vault/task-store";
 import { Vault } from "../vault/vault";
 import type { ActivityDeps } from "./api/activity";
+import type { ReadingDeps } from "./api/reading";
 import { type AuthEnv, bearerAuth } from "./auth";
 import type { Config } from "./config";
 import { type SettingsDeps, v1Services } from "./routes/v1";
@@ -33,8 +34,8 @@ export interface AppDeps {
   /** Told about every stored strap upload, e.g. to recompute health summaries. */
   onSamples?: (stream: string, day: string) => void;
   calendar?: CalendarSource;
-  /** Readwise's cached reading, for the reading habit facts. */
-  reading?: ReadingSource;
+  /** Readwise's account and cached reading, for the reading habit facts and ReadingService. */
+  readwise?: { accounts: ReadingDeps["accounts"]; cache: ReadingCache };
   /** Recomputes a day's health summary after a workout review; defaults to running it now. */
   recompute?: (date: string) => Promise<unknown>;
   /** The clock for the home screen; tests pin it. */
@@ -54,14 +55,20 @@ export function createApp(config: Config, deps: AppDeps): Hono<AuthEnv> {
     derived,
     calendar: deps.calendar ?? noCalendar,
     timeZone: config.timeZone,
-    reading: deps.reading,
+    reading: deps.readwise && readingSource(deps.readwise.accounts, deps.readwise.cache),
   });
 
   const tailnet = deps.tailnet ?? (() => config.tailnet ?? null);
   const app = new Hono<AuthEnv>();
   app.get("/healthz", (c) => c.json({ ok: true }));
   const v1 = v1Transport(
-    v1Services(vault, tasks, raw, home, activity, deps.now, deps.onSamples, deps.settings),
+    v1Services(vault, tasks, raw, home, activity, deps.now, deps.onSamples, deps.settings, {
+      readwise: deps.readwise && {
+        ...deps.readwise,
+        timeZone: config.timeZone,
+        now: deps.now ?? (() => new Date()),
+      },
+    }),
   );
   const api = new Hono<AuthEnv>();
   api.use("*", bearerAuth(deps.devices, tailnet, deps.setupCode));

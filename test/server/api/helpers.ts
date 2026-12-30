@@ -12,6 +12,8 @@ import type { CalendarSource } from "../../../src/home/calendar";
 import { Notifier } from "../../../src/notifications/notifier";
 import { PushStore } from "../../../src/notifications/push-store";
 import { Photon } from "../../../src/places/photon";
+import { ReadwiseAccounts } from "../../../src/readwise/account";
+import { ReadingCache } from "../../../src/readwise/cache";
 import type { ConnectCalDav } from "../../../src/server/api/calendar-accounts";
 import { type AppDeps, createApp } from "../../../src/server/app";
 import { GeneralSettings } from "../../../src/settings/core";
@@ -50,6 +52,8 @@ export function useApi(
     photon?: () => FakePhoton;
     /** Answers Web Push requests. */
     push?: (request: Request) => Response;
+    /** Serves ReadingService over readwise-cache.db in the test's data folder. */
+    readwise?: boolean;
   } = {},
 ) {
   let dir: string;
@@ -57,6 +61,7 @@ export function useApi(
   let settings: SettingsStore;
   let cache: EventCache;
   let sync: CalendarSync;
+  let reading: ReadingCache | undefined;
 
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), "api-"));
@@ -81,6 +86,8 @@ export function useApi(
       timeZone: "UTC",
       log: () => undefined,
     });
+    reading = options.readwise ? await ReadingCache.open(join(dir, "data")) : undefined;
+    const readwise = reading && { accounts: new ReadwiseAccounts(settings), cache: reading };
     app = createApp(
       {
         vaultPath: join(dir, "vault"),
@@ -117,6 +124,7 @@ export function useApi(
           ),
         },
         recompute: options.recompute,
+        readwise,
         now: () => new Date("2026-11-03T12:00:00Z"),
       },
     );
@@ -124,6 +132,7 @@ export function useApi(
 
   afterEach(async () => {
     cache.close();
+    reading?.close();
     settings.close();
     await rm(dir, { recursive: true, force: true });
   });
@@ -141,6 +150,13 @@ export function useApi(
     },
     get cache() {
       return cache;
+    },
+    /** readwise-cache.db, with `readwise: true`. */
+    get reading() {
+      if (!reading) {
+        throw new Error("Pass readwise: true to useApi");
+      }
+      return reading;
     },
     /** A file in the test's vault, such as Inbox.md. */
     vaultFile(name: string): Promise<string> {
