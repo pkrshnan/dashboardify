@@ -149,10 +149,21 @@ export function useApi(
     get sync() {
       return sync;
     },
-    async call(path: string, method = "GET", body?: unknown, token = "secret") {
+    async call(
+      path: string,
+      method = "GET",
+      body?: unknown,
+      token = "secret",
+      /** As a browser sends it; the web app is served over https by Tailscale Serve. */
+      origin = "https://dash.example.ts.net",
+    ) {
       const response = await app.request(path, {
         method,
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        headers: {
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+          ...(origin && { origin }),
+        },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       return { status: response.status, body: await response.json() };

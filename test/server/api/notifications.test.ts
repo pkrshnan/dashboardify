@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { createECDH } from "node:crypto";
 import { join } from "node:path";
-import { subscriptionId } from "../../../src/notifications/push-store";
+import { PushStore, subscriptionId } from "../../../src/notifications/push-store";
+import { GeneralSettings } from "../../../src/settings/core";
 import { useApi } from "./helpers";
 import { expectNotInResponses } from "./secrets";
 
@@ -191,6 +192,60 @@ describe("push subscriptions API", () => {
 
     expect(body).toEqual({ failed: 1 });
     expect(listed.body.pushSubscriptions ?? []).toEqual([]);
+  });
+
+  test("one browser's broken keys don't stop the test reaching the others", async () => {
+    pushed.length = 0;
+    answer = 201;
+    await api.call("/v1/pushSubscriptions", "POST", {
+      endpoint: "https://web.push.apple.com/broken",
+      p256dh: "A".repeat(87),
+      auth: browserKeys().auth,
+    });
+    await subscribe();
+
+    const { status, body } = await api.call("/v1/pushSubscriptions:test", "POST", {});
+
+    expect(status).toBe(200);
+    expect(body).toEqual({ sent: 1, failed: 1 });
+    expect(pushed.map((r) => r.url)).toEqual([ENDPOINT]);
+  });
+
+  test("refuses to subscribe from an address that isn't https", async () => {
+    for (const origin of ["http://localhost:8788", "http://192.168.1.10:8788", ""]) {
+      const { status, body } = await api.call(
+        "/v1/pushSubscriptions",
+        "POST",
+        { endpoint: ENDPOINT, ...browserKeys() },
+        "secret",
+        origin,
+      );
+
+      expect(status).toBe(400);
+      expect(JSON.stringify(body)).toContain("https");
+    }
+  });
+
+  test("a tailnet login taken off the allowed list loses its browsers", async () => {
+    const general = new GeneralSettings(api.settings);
+    const store = new PushStore(api.settings);
+    general.update({ tailnetProxy: "172.18.0.1", tailnetLogins: ["a@github", "b@github"] });
+    for (const login of ["a@github", "b@github"]) {
+      store.subscribe(`tailnet:${login}`, {
+        endpoint: `https://web.push.apple.com/${login}`,
+        ...browserKeys(),
+        displayName: "iPhone",
+        subject: "https://dash.example.ts.net",
+      });
+    }
+
+    general.update({ tailnetLogins: ["b@github"] });
+    const afterRemoving = store.targets().map((t) => t.device);
+    general.update({ tailnetProxy: undefined });
+    const afterTurningOff = store.list();
+
+    expect(afterRemoving).toEqual(["tailnet:b@github"]);
+    expect(afterTurningOff).toEqual([]);
   });
 
   test("a test with no browsers asks you to turn notifications on", async () => {

@@ -3,6 +3,7 @@
 // with them, and our private key, anyone could push to the phone.
 
 import { createHash } from "node:crypto";
+import "../settings/core";
 import "../settings/devices";
 import { SettingsStore } from "../settings/store";
 import { generateKeys, type Subscription, type VapidKeys } from "./web-push";
@@ -17,7 +18,8 @@ SettingsStore.register("notifications", [
         private_key_sealed BLOB NOT NULL,
         create_time TEXT NOT NULL
       )`);
-      // A device's subscriptions go when it is revoked. Tailnet sign-ins have no row to follow.
+      // A device's subscriptions go when it is revoked. Tailnet sign-ins have no row to follow,
+      // so PushStore drops theirs once the login is no longer allowed.
       db.run(`CREATE TABLE push_subscriptions (
         id TEXT PRIMARY KEY,
         device_id TEXT REFERENCES devices(id) ON DELETE CASCADE,
@@ -75,7 +77,7 @@ export interface StoredSubscription {
 
 /** What sending needs. */
 export interface Target extends StoredSubscription, Subscription {
-  /** VAPID `sub`: the address the browser subscribed from. */
+  /** VAPID `sub`: the https: address the browser subscribed from. */
   subject: string;
 }
 
@@ -189,22 +191,49 @@ export class PushStore {
     return this.rows().map(view);
   }
 
-  /** Every subscription with what sending needs, or only those added by one sign-in. */
+  /**
+   * Every subscription with what sending needs, or only those added by one sign-in. Only the
+   * rows returned are unsealed.
+   */
   targets(signedIn?: string): Target[] {
-    const device = signedIn === undefined ? undefined : deviceName(signedIn);
-    return this.rows()
-      .map((row) => ({ ...view(row), ...this.openRow(row) }))
-      .filter((target) => device === undefined || target.device === device);
+    return this.rows(signedIn).map((row) => ({ ...view(row), ...this.openRow(row) }));
+  }
+
+  /** How many browsers get reminders, without unsealing any. */
+  count(): number {
+    return this.rows().length;
   }
 
   remove(id: string): boolean {
     return this.store.db.query("DELETE FROM push_subscriptions WHERE id = ?").run(id).changes > 0;
   }
 
-  private rows(): SealedRow[] {
+  private rows(signedIn?: string): SealedRow[] {
+    this.dropRetiredLogins();
+    const order = "ORDER BY create_time, rowid";
+    if (signedIn === undefined) {
+      return this.store.db.query<SealedRow, []>(`SELECT * FROM push_subscriptions ${order}`).all();
+    }
+    const owner = ownerColumns(signedIn);
     return this.store.db
-      .query<SealedRow, []>("SELECT * FROM push_subscriptions ORDER BY create_time, rowid")
-      .all();
+      .query<SealedRow, [string | null, string | null]>(
+        `SELECT * FROM push_subscriptions WHERE device_id IS ? AND tailnet_login IS ? ${order}`,
+      )
+      .all(owner.deviceId, owner.tailnetLogin);
+  }
+
+  /**
+   * A tailnet login taken off the allowed list, or tailnet sign-in turned off, keeps no browsers,
+   * as revoking a device drops its own.
+   */
+  private dropRetiredLogins(): void {
+    // Read from the settings row each time: GeneralSettings caches, and the Settings API writes
+    // through its own copy on this same connection.
+    this.store.db.run(
+      `DELETE FROM push_subscriptions WHERE tailnet_login IS NOT NULL AND tailnet_login NOT IN (
+        SELECT logins.value FROM settings, json_each(settings.tailnet_logins) AS logins
+        WHERE settings.id = 1 AND settings.tailnet_proxy IS NOT NULL)`,
+    );
   }
 
   private openRow(row: SealedRow): Subscription & { subject: string } {

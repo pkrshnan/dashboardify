@@ -201,7 +201,7 @@ read-only calendar `…/calendars/feed`. Passwords and URLs are never returned.
 | Method | Path | Does |
 | --- | --- | --- |
 | GET, PATCH | `/v1/notificationSettings` | `eventOffsetMinutes` (up to three, 1–1440), `taskReminders`, and the VAPID `publicKey` |
-| POST | `/v1/pushSubscriptions` | Add this browser: `endpoint`, `p256dh`, `auth`, `displayName`; the same endpoint again replaces its keys |
+| POST | `/v1/pushSubscriptions` | Add this browser: `endpoint`, `p256dh`, `auth`, `displayName`; the same endpoint again replaces its keys. Only from an https page. |
 | GET | `/v1/pushSubscriptions` | Every browser, with its `device` |
 | DELETE | `/v1/pushSubscriptions/{id}` | Stop reminders to it |
 | POST | `/v1/pushSubscriptions:test` | Send a test to the caller's browsers; returns `sent` and `failed` |

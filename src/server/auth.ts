@@ -32,7 +32,8 @@ export function bearerAuth(
       return c.json({ error: "unauthorized", ...(setup?.active() && { setup: true }) }, 401);
     }
     c.set("device", device);
-    // Browsers send Origin on every POST; behind Tailscale Serve the URL alone says http.
+    // Browsers send Origin on every POST. Without it the URL is a guess, and behind Tailscale
+    // Serve it says http, which NotificationService refuses as a push subject.
     const origin = c.req.header("origin") ?? new URL(c.req.url).origin;
     await withDevice(device, () => next(), origin);
   };

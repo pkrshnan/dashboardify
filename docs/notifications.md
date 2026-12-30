@@ -19,8 +19,8 @@ mail and messages, a relay like ntfy.
 | --- | --- |
 | Delivery | Web Push (RFC 8030) straight to the browser's push service (Apple's for iPhone). iOS 16.4+ allows it only for the app added to the home screen, after the user taps a button. Android and desktop browsers work too. |
 | Crypto | Written here on `node:crypto`: VAPID (RFC 8292, an ES256 JWT) and `aes128gcm` payload encryption (RFC 8291). About 150 lines, tested against the RFC's example, so no dependency. |
-| Keys | One VAPID key pair, made on first use. The private key is sealed in `settings.db`; the public key is served for subscribing. The JWT's `sub` is the app's own address. |
-| Subscriptions | One per browser, belonging to the signed-in device (`devices/x` or `tailnet:<login>`), named by a hash of its endpoint so the browser can find its own. Endpoint and keys are sealed. Any signed-in device can list and remove them, as with devices. Revoking a device drops its subscriptions; a `404` or `410` from the push service drops that one. |
+| Keys | One VAPID key pair, made on first use. The private key is sealed in `settings.db`; the public key is served for subscribing. The JWT's `sub` is the https address the browser subscribed from; subscribing over plain http is refused, since Apple rejects every push signed with one. |
+| Subscriptions | One per browser, belonging to the signed-in device (`devices/x` or `tailnet:<login>`), named by a hash of its endpoint so the browser can find its own. Endpoint and keys are sealed. Any signed-in device can list and remove them, as with devices. Revoking a device drops its subscriptions, and a tailnet login's go once it is off the allowed list or tailnet sign-in is off; a `404` or `410` from the push service drops that one. |
 | Push services | Only `https:` endpoints on Apple's, Google's, Mozilla's and Microsoft's push hosts, so a device can't point the server at the home network. |
 | Events | Timed events only, at each offset before the start: 60 and 10 minutes by default. All-day events get none. |
 | Tasks | Open tasks with a due date and time, at that time. Tasks with only a date get none. |

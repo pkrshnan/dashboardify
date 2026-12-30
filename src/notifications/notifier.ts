@@ -37,6 +37,7 @@ export class Notifier {
     const payload = JSON.stringify(message);
     const results = await Promise.all(
       targets.map(async (target) => {
+        // send() never throws, so one browser's bad keys can't stop the others getting it.
         const result = await send(target, payload, {
           keys,
           subject: target.subject,

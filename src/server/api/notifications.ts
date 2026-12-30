@@ -60,13 +60,20 @@ export class NotificationsService {
       failedPrecondition("Sign in on this device before turning notifications on.");
     }
     const input = request.pushSubscription;
+    const subject = currentOrigin();
+    if (!subject?.startsWith("https://")) {
+      // VAPID's subject must be https: or mailto:, and Apple refuses every push signed otherwise.
+      failedPrecondition(
+        "Open the app over https, as Tailscale Serve gives it, to turn notifications on.",
+      );
+    }
     try {
       const stored = this.store.subscribe(device, {
         endpoint: input.endpoint,
         p256dh: input.p256dh,
         auth: input.auth,
         displayName: input.displayName?.trim() || "Browser",
-        subject: currentOrigin() ?? "",
+        subject,
       });
       return subscriptionView(stored);
     } catch (error) {

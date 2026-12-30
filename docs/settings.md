@@ -37,7 +37,7 @@ Losing it means re-entering calendar passwords; device tokens keep working.
 - Calendar's own tables come from `src/calendar/accounts.ts`; `strava_account` (one row) from
   `src/strava/account.ts`; `push_keys`, `push_subscriptions` and `notification_settings` from
   `src/notifications/push-store.ts`. A subscription follows its device: revoking the device
-  deletes it.
+  deletes it, and a tailnet login's go once the login is no longer allowed.
 
 ## Code
 
