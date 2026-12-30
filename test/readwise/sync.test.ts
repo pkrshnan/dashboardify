@@ -83,7 +83,7 @@ describe("ReadwiseSync", () => {
     await sync().tick();
 
     expect(accounts.get()?.lastSyncTime).toBe(new Date(now).toISOString());
-    expect(logs).toEqual([]);
+    expect(logs).toEqual(["Readwise: first sync, 0 books and 0 days of reading."]);
   });
 
   test("highlights count on their local day; deleting one drops it", async () => {
@@ -193,7 +193,7 @@ describe("ReadwiseSync", () => {
     const s = sync();
     await s.tick();
 
-    expect(logs).toEqual([]);
+    expect(logs).toEqual(["Readwise: first sync, 0 books and 0 days of reading."]);
     expect(accounts.get()?.lastSyncTime).toBe(new Date(now).toISOString());
     expect([cache.goal(2026), cache.goal(2027)]).toEqual([20, undefined]);
 
@@ -201,7 +201,96 @@ describe("ReadwiseSync", () => {
     readwise.currentYear = 2027;
     await s.tick();
 
-    expect(logs).toEqual([]);
+    expect(logs).toHaveLength(1);
     expect([cache.goal(2026), cache.goal(2027)]).toEqual([20, 25]);
+  });
+
+  test("checks every minute: a new account syncs at once, then every 30 minutes", async () => {
+    const s = sync();
+    await s.check();
+    const first = readwise.requests.length;
+    later(1);
+    await s.check();
+    expect(readwise.requests.length).toBe(first);
+
+    accounts.delete();
+    await s.check();
+    accounts.create(readwise.token);
+    later(1);
+    await s.check();
+    expect(readwise.requests.length).toBeGreaterThan(first);
+
+    const second = readwise.requests.length;
+    later(29);
+    await s.check();
+    expect(readwise.requests.length).toBe(second);
+    later(1);
+    await s.check();
+    expect(readwise.requests.length).toBeGreaterThan(second);
+  });
+
+  test("one failing part doesn't stop the others, and the error is kept until a pass works", async () => {
+    readwise.books = [
+      {
+        id: 1,
+        title: "Kept",
+        author: null,
+        status: "finished",
+        progress: 1,
+        started_reading_at: null,
+        finished_reading_at: null,
+        status_changed_at: "2026-12-29T18:00:00Z",
+        updated: "2026-12-29T18:00:00Z",
+      },
+    ];
+    let down = true;
+    const fake = readwise.fetch;
+    readwise.fetch = async (request) =>
+      down && request.url.includes("/api/v2/export/")
+        ? new Response("upstream down", { status: 502 })
+        : fake(request);
+    const s = sync();
+
+    await s.tick();
+
+    expect(cache.finishedIn(2026)).toMatchObject([{ title: "Kept", finished: "2026-12-29" }]);
+    expect(accounts.get()?.lastError).toBe(
+      "Readwise answered 502 for /api/v2/export/: upstream down",
+    );
+    down = false;
+    later(60);
+    await s.tick();
+    expect(accounts.get()?.lastError).toBeUndefined();
+  });
+
+  test("a wait Readwise asks for, or a refused token, stops the rest of the pass", async () => {
+    readwise.status = 429;
+    readwise.retryAfter = 2 * 60 * 60;
+    const s = sync();
+    await s.tick();
+    expect(readwise.requests).toHaveLength(1);
+    expect(logs[0]).toContain("retrying in 120 min");
+
+    later(121);
+    readwise.status = 401;
+    await s.tick();
+    expect(readwise.requests).toHaveLength(2);
+    expect(accounts.get()?.status).toBe("auth_failed");
+  });
+
+  test("disconnecting drops the backoff, so connecting again syncs at once", async () => {
+    readwise.status = 500;
+    const s = sync();
+    await s.check();
+    accounts.delete();
+    later(1);
+    await s.check();
+
+    readwise.status = undefined;
+    accounts.create(readwise.token);
+    later(1);
+    await s.check();
+
+    expect(accounts.get()?.lastSyncTime).toBe(new Date(now).toISOString());
   });
 });

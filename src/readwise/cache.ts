@@ -52,6 +52,8 @@ export class ReadingCache {
     const path = join(dataPath, "readwise-cache.db");
     const db = new Database(path, { create: true, strict: true });
     await chmod(path, 0o600);
+    // `readwise sync` writes from another process while the server may be mid-pass.
+    db.run("PRAGMA busy_timeout = 5000");
     db.run("PRAGMA journal_mode = WAL");
     const version = db.query<{ user_version: number }, []>("PRAGMA user_version").get();
     if (version?.user_version !== SCHEMA_VERSION) {
@@ -230,6 +232,25 @@ export class ReadingCache {
     return { monthSeconds, readingDays };
   }
 
+  /** What is cached, for `readwise status`. */
+  counts(): { books: Record<string, number>; daysRead: number; highlights: number } {
+    const books = Object.fromEntries(
+      this.db
+        .query<{ status: string; n: number }, []>(
+          "SELECT status, COUNT(*) AS n FROM books GROUP BY status ORDER BY status",
+        )
+        .all()
+        .map((r) => [r.status, r.n]),
+    );
+    const days = this.db
+      .query<{ n: number }, []>("SELECT COUNT(*) AS n FROM days WHERE books_seconds > 0")
+      .get();
+    const highlights = this.db
+      .query<{ n: number }, []>("SELECT COUNT(*) AS n FROM highlights")
+      .get();
+    return { books, daysRead: days?.n ?? 0, highlights: highlights?.n ?? 0 };
+  }
+
   cursor(name: Cursor): string | undefined {
     return (
       this.db
@@ -248,7 +269,15 @@ export class ReadingCache {
 
   /** Forgets everything, for a disconnected account. True if there was anything. */
   clear(): boolean {
-    const had = this.db.query<{ n: number }, []>("SELECT COUNT(*) AS n FROM cursors").get();
+    const had = this.db
+      .query<{ n: number }, []>(
+        "SELECT (SELECT COUNT(*) FROM cursors) + (SELECT COUNT(*) FROM days) + (SELECT COUNT(*) FROM books) AS n",
+      )
+      .get();
+    // Checked every minute while disconnected, so an empty cache isn't rewritten each time.
+    if (!had?.n) {
+      return false;
+    }
     for (const table of ["days", "highlights", "cursors", "books", "goals"]) {
       this.db.run(`DELETE FROM ${table}`);
     }

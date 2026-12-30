@@ -48,6 +48,8 @@ export interface ShelfBook {
   progress: number | null;
   started_reading_at: string | null;
   finished_reading_at: string | null;
+  /** When the status last changed: the finish day when Books has no finished_reading_at. */
+  status_changed_at?: string | null;
   product?: { cover_thumbnail_url?: string | null; cover_url?: string | null } | null;
 }
 
@@ -97,7 +99,7 @@ export class ReadwiseClient {
       throw new ReadwiseAuthFailed("Readwise refused that token.");
     }
     if (!response.ok) {
-      throw unavailable(response, "/api/v2/auth/");
+      throw await unavailable(response, "/api/v2/auth/");
     }
   }
 
@@ -197,7 +199,7 @@ export class ReadwiseClient {
 
   private async json(response: Response, path: string): Promise<unknown> {
     if (!response.ok) {
-      throw unavailable(response, path);
+      throw await unavailable(response, path);
     }
     return response.json();
   }
@@ -215,10 +217,12 @@ export class ReadwiseClient {
   }
 }
 
-function unavailable(response: Response, path: string): ReadwiseUnavailable {
+/** The status and the start of Readwise's answer, which says what it didn't like. */
+async function unavailable(response: Response, path: string): Promise<ReadwiseUnavailable> {
   const retry = Number(response.headers.get("retry-after"));
+  const said = (await response.text().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 200);
   return new ReadwiseUnavailable(
-    `Readwise answered ${response.status} for ${path}`,
+    `Readwise answered ${response.status} for ${path}${said ? `: ${said}` : ""}`,
     Number.isFinite(retry) && retry > 0 ? retry : undefined,
   );
 }
