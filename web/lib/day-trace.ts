@@ -12,11 +12,8 @@ export function dayMinutes(trace: DayTraceView): number {
   return Math.max(1440, ...longest);
 }
 
-/**
- * Below zone 1, then zones 1 to 5, as shades of the heart colour #FF7EB6 (zone 3), lighter as
- * they climb, so they differ in lightness as well as hue (docs/design/README.md).
- */
-export const ZONE_COLORS = ["#6E4A5C", "#9C5F7E", "#CC6E9C", "#FF7EB6", "#FFA3CB", "#FFD1E5"];
+/** Below zone 1, then zones 1 to 5: from the cool paper colours to the warm ones as they climb. */
+export const ZONE_COLORS = ["#9D92C4", "#B9A5F5", "#F090B8", "#FFB08F", "#FFC98F", "#FFE3A8"];
 
 /** The zone lines: 50, 60, 70, 80 and 90% of max HR, as zoneMinutes counts them. */
 export const ZONE_SHARES = [0.5, 0.6, 0.7, 0.8, 0.9];
@@ -76,7 +73,7 @@ export function zonePaths(
   y: Scale,
 ): { d: string; color: string }[] {
   if (maxHr === null) {
-    return [{ d: linePath(series, y), color: ZONE_COLORS[3] ?? "" }];
+    return [{ d: linePath(series, y), color: ZONE_COLORS[2] ?? "" }];
   }
   const paths = ZONE_COLORS.map(() => "");
   const { values, bucketMin } = series;

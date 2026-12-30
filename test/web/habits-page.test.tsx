@@ -11,7 +11,7 @@ const READ = {
   name: "habits/read",
   displayName: "Read",
   schedule: { kind: "KIND_DAILY" },
-  color: "#FF7EB6",
+  color: "#9CC8FF",
   state: "STATE_ACTIVE",
   startDate: { year: 2026, month: 9, day: 1 },
   progress: { day: TODAY, streak: 4, unit: "UNIT_DAY", recentDone: 26, recentOf: 30, due: true },
@@ -23,7 +23,7 @@ const LIFT = {
   displayName: "Lift",
   schedule: { kind: "KIND_WEEKLY", timesPerWeek: 3 },
   auto: "lifting",
-  color: "#40C8E0",
+  color: "#FFB77A",
   progress: { day: TODAY, streak: 7, unit: "UNIT_WEEK", thisWeek: 2, due: true },
 };
 const FACTS = [
@@ -88,7 +88,7 @@ describe("Habits page", () => {
     expect(page.getByText("26 of 30, last 30 days")).toBeTruthy();
     expect(page.getByText("1 of 3 · Lifting")).toBeTruthy();
     expect(page.getByRole("group", { name: "Read this week" }).children).toHaveLength(7);
-    expect(page.getByText("Thursday 12 Nov · 0 of 2 done today")).toBeTruthy();
+    expect(page.getByText(/^Two to go to/)).toBeTruthy();
   });
 
   test("a weekly habit has one square per week, and this week's isn't a button", async () => {
@@ -172,7 +172,7 @@ describe("Habits page", () => {
 
   test("adds a habit three times a week that ticks itself from steps", async () => {
     const page = showHabits({ habit: "new" });
-    await page.findByText("New habit");
+    await page.findByRole("heading", { name: "New habit" });
 
     fireEvent.input(page.getByLabelText("Name"), { target: { value: "Stretch" } });
     fireEvent.click(page.getByRole("button", { name: "Weekly" }));
@@ -227,7 +227,7 @@ describe("Habits page", () => {
     // Done days fill with the habit's colour, so the panel carries it as the rows do.
     const tuesday = await one.findByRole("button", { name: "Tue 10 Nov · done" });
     const panel = tuesday.closest(".habit-panel") as HTMLElement;
-    expect(panel.style.getPropertyValue("--habit-color")).toBe("#FF7EB6");
+    expect(panel.style.getPropertyValue("--habit-color")).toBe("#9CC8FF");
     const wednesday = await one.findByRole("button", { name: "Wed 11 Nov · not done" });
     fireEvent.click(wednesday);
 

@@ -1,5 +1,5 @@
 // The night view: a night's sleep stages as a hypnogram, from GET /v1/days/{date}/night. It heads
-// the Health page under its day stepper, and home's sleep rows link to it. Stages are estimated from
+// the Health page's sleep group. Stages are estimated from
 // the strap, so the view says so, and marks nights that look unusual.
 
 import { useEffect, useState } from "preact/hooks";
@@ -8,20 +8,15 @@ import { duration } from "../lib/activity";
 import { nowIn } from "../lib/clock";
 import { addDays, dateSpan } from "../lib/format";
 import { hourTicks, LANE_NAMES, LANES, STAGE_COLORS, stageTotals } from "../lib/night";
+import { Big, Panel } from "./panel";
 
-interface Props {
-  token: Token;
-  /** The day the night ends on, YYYY-MM-DD in the server's time zone. */
-  date: string;
-  timeZone: string;
-  onUnauthorized: (setup: boolean) => void;
-}
-
-type Loaded = { date: string; night: NightView | null };
-
-export function Night(props: Props) {
-  const { token, date, onUnauthorized } = props;
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+/** The night that ended on `date`: undefined while it loads, null when there is none. */
+export function useNight(
+  token: Token,
+  date: string,
+  onUnauthorized: (setup: boolean) => void,
+): NightView | null | undefined {
+  const [loaded, setLoaded] = useState<{ date: string; night: NightView | null } | null>(null);
   useEffect(() => {
     let live = true;
     fetchNight(token, date).then(
@@ -40,15 +35,58 @@ export function Night(props: Props) {
       live = false;
     };
   }, [token, date, onUnauthorized]);
-  const clock = (ms: number) => nowIn(props.timeZone, new Date(ms)).time;
-  const night = loaded?.date === date ? loaded.night : undefined;
+  return loaded?.date === date ? loaded.night : undefined;
+}
+
+type Loading = NightView | null | undefined;
+
+/** Time asleep, the score, and how it split between stages. */
+export function NightSummary({ night, title }: { night: Loading; title: string }) {
+  if (!night) {
+    return (
+      <Panel title={title} sub>
+        <p class="muted">{night === null ? "No night recorded." : "Loading…"}</p>
+      </Panel>
+    );
+  }
+  const stages = [
+    { stage: "deep" as const, minutes: night.deepMin },
+    { stage: "rem" as const, minutes: night.remMin },
+    { stage: "light" as const, minutes: night.lightMin },
+  ].filter((s) => s.minutes !== null);
   return (
-    <div class="night">
-      <h3 class="night-title">Night, {dateSpan(addDays(date, -1), date)}</h3>
+    <Panel title={title} sub>
+      <Big value={duration(night.asleepMin)}>sleep score {Math.round(night.sleepScore)}</Big>
+      <div class="stage-bar" aria-hidden="true">
+        {stages.map(({ stage, minutes }) => (
+          <span key={stage} style={{ flexGrow: minutes ?? 0, background: STAGE_COLORS[stage] }} />
+        ))}
+      </div>
+      <dl class="stage-list">
+        {stages.map(({ stage, minutes }) => (
+          <div key={stage}>
+            <dt>
+              <span style={{ background: STAGE_COLORS[stage] }} />
+              {LANE_NAMES[stage]}
+            </dt>
+            <dd>{duration(minutes ?? 0)}</dd>
+          </div>
+        ))}
+      </dl>
+    </Panel>
+  );
+}
+
+/** The night's stages as they came, from bed to waking. */
+export function Night(props: { night: Loading; date: string; timeZone: string }) {
+  const { night, date, timeZone } = props;
+  const clock = (ms: number) => nowIn(timeZone, new Date(ms)).time;
+  return (
+    <Panel title={`Night, ${dateSpan(addDays(date, -1), date)}`} span={2} class="night" sub>
       {night === undefined && <p class="muted">Loading…</p>}
       {night === null && <p class="muted">No night recorded.</p>}
-      {night && <NightBody night={night} clock={clock} timeZone={props.timeZone} />}
-    </div>
+      {night && <NightBody night={night} clock={clock} timeZone={timeZone} />}
+    </Panel>
   );
 }
 

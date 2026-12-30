@@ -18,7 +18,7 @@ const SHOPPING = {
     {
       title: "Produce",
       items: [
-        { name: "lists/shopping/items/b2", text: "Spinach", note: "2 bags" },
+        { name: "lists/shopping/items/b2", text: "Spinach", note: "a plate" },
         { name: "lists/shopping/items/c3", text: "Lemons", done: true },
       ],
     },
@@ -81,7 +81,8 @@ describe("Lists page", () => {
     await page.findByText("Spinach");
 
     expect(page.getByText("2 left")).toBeTruthy();
-    expect(page.getByText("2 bags")).toBeTruthy();
+    // Only "3d late" is a late note.
+    expect(page.getByText("a plate").className).toBe("list-note");
     expect(page.getByText("Done · 1")).toBeTruthy();
     expect(page.getByRole("link", { name: /Shopping/ }).getAttribute("aria-current")).toBe("page");
   });

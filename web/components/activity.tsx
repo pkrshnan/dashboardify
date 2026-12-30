@@ -3,6 +3,7 @@
 // Workouts the strap wasn't sure of ask what they were, and the answer goes into the daily note.
 
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import type { MetricTrend } from "../../src/home/types";
 import { fetchActivity, fetchWorkout, reviewWorkout, type Token, Unauthorized } from "../api";
 import {
   type ActivityDayView,
@@ -30,6 +31,10 @@ import {
 } from "../lib/activity";
 import { nowIn } from "../lib/clock";
 import { dayMonth, dayOfMonth, shortDate } from "../lib/format";
+import { activityWords } from "../lib/page-words";
+import { TodayPanels } from "./activity-today";
+import { PageHead } from "./page-head";
+import { Panel } from "./panel";
 import { Segmented } from "./segmented";
 
 const RANGES: { value: Range; label: string }[] = [
@@ -39,7 +44,7 @@ const RANGES: { value: Range; label: string }[] = [
 ];
 
 /** One colour per exercise, in log order; none of them are status colours. */
-const EXERCISE_COLORS = ["#64d2ff", "#7d7aff", "#ac8e68", "#ff7eb6"];
+const EXERCISE_COLORS = ["#8FDCC3", "#B9A5F5", "#FFC98F", "#F7A3BD"];
 
 type Selection = { day: string } | { week: string } | { workout: string };
 
@@ -47,6 +52,8 @@ interface Props {
   token: Token;
   timeZone: string;
   today: string;
+  /** The home view's trends, for today's strain, steps and zone 2. */
+  metrics: MetricTrend[];
   /** The day to open on, from the address (`?day=`); today otherwise. */
   day?: string;
   /** Week, month or 3M, from the address (`?range=month`). */
@@ -55,7 +62,16 @@ interface Props {
   onUnauthorized: (setup: boolean) => void;
 }
 
-export function Activity({ token, timeZone, today, day, range, onRange, onUnauthorized }: Props) {
+export function Activity({
+  token,
+  timeZone,
+  today,
+  metrics,
+  day,
+  range,
+  onRange,
+  onUnauthorized,
+}: Props) {
   const [days, setDays] = useState<ActivityDayView[] | null>(null);
   const [selected, setSelected] = useState<Selection>({ day: day ?? today });
   useEffect(() => {
@@ -99,34 +115,34 @@ export function Activity({ token, timeZone, today, day, range, onRange, onUnauth
       reveal(side.current);
     }
   };
+  const todays = days?.find((d) => d.date === today);
+  const minutesAt = (ms: number) => nowIn(timeZone, new Date(ms)).minutes;
   const ctx = { days: days ?? [], clock, review, select, selected };
 
   return (
-    <main class="activity">
-      <header class="section-head page-head">
-        <div class="activity-title">
-          <h1>Activity</h1>
-        </div>
-        <div class="activity-range">
-          <span class="range-label">
-            {dayMonth(start)} – {dayMonth(end)}
-          </span>
-          <Segmented label="Range" segments={RANGES} value={range} onChange={changeRange} />
-        </div>
-      </header>
-      <section class="section">
-        <TotalsRow days={ctx.days} range={range} />
-      </section>
-      <section class="section activity-body">
-        <div class="activity-main">
-          {range === "week" && <WeekList {...ctx} dates={datesFrom(start, end).reverse()} />}
-          {range === "month" && <MonthGrid {...ctx} start={start} end={end} today={today} />}
-          {range === "3m" && <QuarterBars {...ctx} start={start} end={end} />}
-        </div>
-        <aside class="activity-side" aria-live="polite" ref={side}>
-          <Side {...ctx} token={token} today={today} onShowDay={select} onShown={shown} />
-        </aside>
-      </section>
+    <main class="page activity">
+      <PageHead name="Activity" title={activityWords(todays, minutesAt, minutesAt(Date.now()))} />
+      <div class="panels">
+        <TodayPanels metrics={metrics} today={today} />
+        <Panel
+          title={`Recent, ${dayMonth(start)} – ${dayMonth(end)}`}
+          span={3}
+          class="activity-body"
+          aside={<Segmented label="Range" segments={RANGES} value={range} onChange={changeRange} />}
+        >
+          <div class="activity-main">
+            {range === "week" && <WeekList {...ctx} dates={datesFrom(start, end).reverse()} />}
+            {range === "month" && <MonthGrid {...ctx} start={start} end={end} today={today} />}
+            {range === "3m" && <QuarterBars {...ctx} start={start} end={end} />}
+          </div>
+          <aside class="activity-side" aria-live="polite" ref={side}>
+            <Side {...ctx} token={token} today={today} onShowDay={select} onShown={shown} />
+          </aside>
+        </Panel>
+        <Panel title="Totals" span={3}>
+          <TotalsRow days={ctx.days} range={range} />
+        </Panel>
+      </div>
     </main>
   );
 }
@@ -344,8 +360,8 @@ function Side(props: SideProps) {
     const dates = datesFrom(s.week, addDays(s.week, 6)).filter((d) => d <= props.today);
     const t = totals(props.days.filter((d) => dates.includes(d.date)));
     return (
-      <div class="panel">
-        <div class="panel-head">
+      <div class="act-panel">
+        <div class="act-panel-head">
           <h2>Week of {dayMonth(s.week)}</h2>
           <span class="muted">{duration(t.workoutMin + t.walkMin)}</span>
         </div>
@@ -371,8 +387,8 @@ function Side(props: SideProps) {
   }
   const day = props.days.find((d) => d.date === s.day);
   return (
-    <div class="panel">
-      <div class="panel-head">
+    <div class="act-panel">
+      <div class="act-panel-head">
         <h2>{shortDate(s.day)}</h2>
         {day && <span class="muted">{day.steps.toLocaleString("en-US")} steps</span>}
       </div>
@@ -541,11 +557,11 @@ function WorkoutPanel(props: SideProps & { name: string }) {
   const meters = listed.distanceMeters;
   const strava = listed.stravaActivityId;
   return (
-    <div class="panel">
+    <div class="act-panel">
       <button type="button" class="link-button back" onClick={() => props.onShowDay({ day: date })}>
         ‹ {shortDate(date)}
       </button>
-      <div class="panel-head">
+      <div class="act-panel-head">
         <h2>{workoutName(w)}</h2>
         <span class="muted">
           {props.clock(w.start)}–{props.clock(w.end)}

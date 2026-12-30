@@ -12,6 +12,7 @@ import { SignIn } from "./components/sign-in";
 import { type Now, nowIn } from "./lib/clock";
 import { type SceneName, sceneAt, showScene } from "./lib/scene";
 import { startServiceWorker } from "./lib/service-worker";
+import { PHONE_QUERY, useMedia } from "./lib/use-media";
 import { useRoute } from "./lib/use-route";
 import { AppContext } from "./modules/context";
 import { MODULES, MORE, pageFor } from "./modules/index";
@@ -20,7 +21,6 @@ import { tokenFromHash } from "./settings/sign-in-link";
 
 const REFRESH_MS = 5 * 60_000;
 const TICK_MS = 15_000;
-const PHONE_QUERY = "(max-width: 899px)";
 
 /** Straight to the page; the sign-in screen only when the server wants a token. */
 function App() {
@@ -79,20 +79,21 @@ function Shell(props: { token: Token; onUnauthorized: (setup: boolean) => void }
   const home: LoadedHome | null = view && now ? { view, now, load } : null;
   const { module, params } = pageFor(route.path);
   const View = module.view;
+  const current = module.under ?? module.id;
 
   return (
     <AppContext.Provider value={{ token, onUnauthorized, isPhone }}>
       <div class="frame">
-        {!isPhone && <Sidebar modules={MODULES} current={module.id} />}
+        {!isPhone && <Sidebar modules={MODULES} current={current} />}
         <div class="frame-page">
-          <Scenery scene={scene} tall={module.scenery === "tall"} />
+          <Scenery scene={scene} tall={module.scenery === "tall"} isPhone={isPhone} />
           {module.needsHome && !home ? (
             <p class="sign-in muted">{error ? "Can't reach the server." : ""}</p>
           ) : (
             <View route={route} params={params} home={home} />
           )}
         </div>
-        {isPhone && <TabBar modules={MODULES} current={module.id} more={MORE} />}
+        {isPhone && <TabBar modules={MODULES} current={current} more={MORE} />}
       </div>
     </AppContext.Provider>
   );
@@ -161,17 +162,6 @@ function useScene(now: Now | null): SceneName {
 function minutesHere(): number {
   const here = new Date();
   return here.getHours() * 60 + here.getMinutes();
-}
-
-function useMedia(query: string): boolean {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const list = window.matchMedia(query);
-    const onChange = () => setMatches(list.matches);
-    list.addEventListener("change", onChange);
-    return () => list.removeEventListener("change", onChange);
-  }, [query]);
-  return matches;
 }
 
 const root = document.getElementById("app");

@@ -61,11 +61,11 @@ export function doneLabel(events: AgendaEvent[]): string {
   return first && events.length === 1 ? `${first.title}, done` : `${events.length} done`;
 }
 
-export const ROAD_HEIGHT = 90;
+export const ROAD_HEIGHT = 110;
 
 /** The road's height above its lowest point, `at` from 0 (left) to 1 (right). */
 export function roadY(at: number): number {
-  return 48 - 34 * at + 15 * Math.sin(at * 11 + 1);
+  return 58 - 36 * at + 22 * Math.sin(at * 11 + 1);
 }
 
 /** The road as a line across a 100-wide box, and the ground under it. */

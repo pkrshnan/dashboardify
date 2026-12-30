@@ -11,24 +11,30 @@ import {
   setRepRange,
   Unauthorized,
 } from "../api";
+import { PageHead } from "../components/page-head";
+import { Big, Panel } from "../components/panel";
 import { type Segment, Segmented } from "../components/segmented";
 import { WorkoutLog } from "../components/workout-log";
 import {
   byLastDay,
   type ChartRange,
   dayMonth,
+  estimateChart,
   inRange,
   matching,
+  nextTarget,
   PLOT,
   progressLabel,
   type RepsChart,
   repsChart,
   restLabel,
   runTexts,
+  setLines,
   type WeightChart,
   weightChart,
   workingText,
 } from "../lib/lifting";
+import { liftingWords } from "../lib/page-words";
 import { href } from "../lib/router";
 import { setQuery } from "../lib/use-route";
 import { useApp } from "./context";
@@ -37,7 +43,7 @@ import type { Module, PageProps } from "./types";
 export const lifting: Module = {
   id: "lifting",
   title: "Lifting",
-  icon: "lifting",
+  about: "Log a workout, see your progress",
   path: "/lifting/:exercise?",
   key: "w",
   nav: { group: 3, phone: "more" },
@@ -65,13 +71,18 @@ function LiftingPage({ params, route, home }: PageProps) {
   const screen = slug && (
     <ExerciseScreen key={slug} slug={slug} range={range} today={home.view.date} back={isPhone} />
   );
-  if (isPhone) {
-    return <main class="lifting phone">{screen || <ExerciseIndex all={all} />}</main>;
-  }
+  const open = all?.find((e) => e.slug === slug) ?? null;
   return (
-    <main class="lifting">
-      <ExerciseIndex all={all} current={slug} />
-      {screen}
+    <main class={isPhone ? "page lifting-page phone" : "page lifting-page"}>
+      <PageHead name="Lifting" title={liftingWords(open)}>
+        <a class="main-button" href={href("/lifting/log")}>
+          Log a workout
+        </a>
+      </PageHead>
+      <div class="panels">
+        {!(isPhone && screen) && <ExerciseIndex all={all} current={slug} />}
+        {screen}
+      </div>
     </main>
   );
 }
@@ -100,50 +111,40 @@ function ExerciseIndex({ all, current }: { all: ExerciseView[] | null; current?:
   const [query, setQueryText] = useState("");
   const groups = byLastDay(matching(all ?? [], query));
   return (
-    <>
-      <header class="page-head">
-        <h1>Lifting</h1>
-        <a class="lift-log-link" href={href("/lifting/log")}>
-          Log a workout
-        </a>
-      </header>
-      <nav class="lift-index" aria-label="Exercises">
-        <input
-          class="lift-search"
-          type="search"
-          aria-label="Find an exercise"
-          placeholder="Find an exercise"
-          value={query}
-          onInput={(e) => setQueryText((e.currentTarget as HTMLInputElement).value)}
-        />
+    <Panel title="Exercises, last weight" class="lift-list">
+      <nav aria-label="Exercises">
         {all?.length === 0 && <p class="muted">Nothing logged yet.</p>}
         {groups.map((group) => (
-          <section key={group.date} class="lift-day">
-            <h2 class="lift-day-label">{group.label}</h2>
+          <section key={group.date}>
+            <h3 class="lift-group">{group.label}</h3>
             {group.exercises.map((e) => (
               <ExerciseRow key={e.slug} exercise={e} current={e.slug === current} />
             ))}
           </section>
         ))}
       </nav>
-    </>
+      <input
+        class="list-input"
+        type="search"
+        aria-label="Find an exercise"
+        placeholder="Find an exercise"
+        value={query}
+        onInput={(e) => setQueryText((e.currentTarget as HTMLInputElement).value)}
+      />
+    </Panel>
   );
 }
 
 function ExerciseRow({ exercise, current }: { exercise: ExerciseView; current: boolean }) {
-  const last = exercise.sessions[0];
-  const progress = last ? progressLabel(last.progress) : "";
+  const top = exercise.sessions[0]?.topWeight ?? null;
   return (
     <a
-      class="lift-row"
+      class="lift-link"
       href={href(`/lifting/${exercise.slug}`)}
       aria-current={current ? "page" : undefined}
     >
-      <span class="lift-name">{exercise.title}</span>
-      <span class="lift-sets">
-        {last ? workingText(last.sets, exercise.unit) : ""}
-        {progress.startsWith("↑") && <span class="lift-up"> {progress}</span>}
-      </span>
+      <span class="ell">{exercise.title}</span>
+      <span class="line-value">{top === null ? "bodyweight" : `${top} ${exercise.unit}`}</span>
     </a>
   );
 }
@@ -167,47 +168,59 @@ function ExerciseScreen(props: { slug: string; range: ChartRange; today: string;
     load();
   }, [load]);
   if (!exercise) {
-    return <section class="lift-screen">{error && <p class="muted">{error}</p>}</section>;
+    return <div class="span-2">{error && <p class="muted">{error}</p>}</div>;
   }
-  const first = exercise.sessions[exercise.sessions.length - 1];
-  const count = exercise.sessions.length;
   return (
-    <section class="lift-screen">
-      {props.back && (
-        <a class="lift-back" href={href("/lifting")}>
-          ‹ Lifting
-        </a>
-      )}
-      <header class="lift-head">
-        <h2 class="lift-name-head">{exercise.title}</h2>
-        <span class="muted">
-          {count} {count === 1 ? "session" : "sessions"}
-          {first && count > 1 ? ` since ${dayMonth(first.date)}` : ""}
-        </span>
-        {exercise.path && <span class="lift-path">{exercise.path}</span>}
-      </header>
-      <NextTime exercise={exercise} onChanged={setExercise} />
-      {exercise.sessions[0] && <LastSession exercise={exercise} session={exercise.sessions[0]} />}
+    <div class="span-2 lift-panels">
+      <Panel
+        title={exercise.title}
+        aside={
+          props.back && (
+            <a class="panel-link" href={href("/lifting")}>
+              ‹ Lifting
+            </a>
+          )
+        }
+      >
+        <div class="lift-now">
+          <NextTime exercise={exercise} onChanged={setExercise} />
+          <LastSession exercise={exercise} today={props.today} />
+        </div>
+        <Estimate exercise={exercise} range={props.range} today={props.today} />
+      </Panel>
       <Progress exercise={exercise} range={props.range} today={props.today} />
-      <Records exercise={exercise} />
-      <History exercise={exercise} />
-    </section>
+      <Panel title="Records">
+        <Records exercise={exercise} />
+      </Panel>
+      <Panel title={sessionsTitle(exercise.sessions)}>
+        <History exercise={exercise} />
+        {exercise.path && <p class="lift-note muted">{exercise.path}</p>}
+      </Panel>
+    </div>
   );
 }
 
+/** "13 sessions since 5 Oct" */
+function sessionsTitle(sessions: SessionView[]): string {
+  const first = sessions.at(-1);
+  const count = `${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}`;
+  return first && sessions.length > 1 ? `${count} since ${dayMonth(first.date)}` : count;
+}
+
+/** The weight and reps to try, why, and the rep range they come from. */
 function NextTime(props: { exercise: ExerciseView; onChanged: (e: ExerciseView) => void }) {
   const { exercise } = props;
   const [editing, setEditing] = useState(false);
-  const last = exercise.sessions[0];
-  if (!exercise.next) {
+  const target = nextTarget(exercise);
+  if (!target) {
     return null;
   }
   const { low, high, step } = exercise.range;
   return (
-    <div class="lift-next">
-      <span class="muted">Next time</span>
-      <span class="lift-next-sets">{workingText(exercise.next.sets, exercise.unit)}</span>
-      {last && <span class="lift-next-why">Last: {workingText(last.sets, exercise.unit)}</span>}
+    <div>
+      <h3 class="lift-label">Next time</h3>
+      <Big value={target.value}>{target.note}</Big>
+      <p>{target.why}</p>
       {editing ? (
         <RangeForm
           exercise={exercise}
@@ -289,29 +302,68 @@ function RangeForm(props: { exercise: ExerciseView; onDone: (e: ExerciseView | n
   );
 }
 
-function LastSession({ exercise, session }: { exercise: ExerciseView; session: SessionView }) {
+/** The last session set by set, with how it went; "Today" once today's is logged. */
+function LastSession({ exercise, today }: { exercise: ExerciseView; today: string }) {
+  const session = exercise.sessions[0];
+  if (!session) {
+    return null;
+  }
   const progress = progressLabel(session.progress);
   const facts = [
-    session.est1rm === null ? null : `est. 1RM ${Math.round(session.est1rm)} ${exercise.unit}`,
     session.restSeconds === null ? null : `rest ${restLabel(session.restSeconds)}`,
     session.peakHr === null ? null : `peak ${session.peakHr} bpm`,
   ].filter((f): f is string => f !== null);
   return (
-    <div class="lift-last">
-      <span class="muted">Last · {dayMonth(session.date)}</span>
-      {runTexts(session.sets, exercise.unit).map((run) => (
-        <span key={run.text} class={run.warmUp ? "lift-chip warm" : "lift-chip"}>
-          {run.text}
-        </span>
+    <div>
+      <h3 class="lift-label">
+        {session.date === today ? "Today" : `Last time, ${dayMonth(session.date)}`}
+        {progress && (
+          <span class={progress.startsWith("↑") ? "lift-up" : undefined}>{progress}</span>
+        )}
+      </h3>
+      {setLines(session.sets, exercise.unit).map((line) => (
+        <div key={line.name} class={`line-row${line.warmUp ? " muted" : ""}`}>
+          <span>{line.name}</span>
+          <span class="line-value">{line.text}</span>
+        </div>
       ))}
-      {progress && <span class={progress.startsWith("↑") ? "lift-up" : "muted"}>{progress}</span>}
-      <span class="lift-facts muted">{facts.join(" · ")}</span>
-      {session.peakHr !== null && (
-        <a class="lift-hr" href={href("/activity", { day: session.date })}>
-          HR on Activity ›
-        </a>
-      )}
+      <p class="lift-facts">
+        {facts.join(" · ")}
+        {session.peakHr !== null && (
+          <a class="panel-link" href={href("/activity", { day: session.date })}>
+            HR on Activity
+          </a>
+        )}
+      </p>
     </div>
+  );
+}
+
+/** The estimated one-rep max as one wide area. */
+function Estimate(props: { exercise: ExerciseView; range: ChartRange; today: string }) {
+  const chart = estimateChart(inRange(props.exercise.sessions, props.range, props.today));
+  if (!chart) {
+    return null;
+  }
+  return (
+    <figure class="trend-chart lift-estimate" style={{ "--trend": "var(--accent)" }}>
+      <h3 class="lift-label">Estimated one-rep max, {props.exercise.unit}</h3>
+      <svg
+        viewBox="0 0 600 100"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={`Estimated one-rep max, from ${chart.first} to ${chart.last}`}
+      >
+        <path class="trend-area" d={chart.area} />
+        <path class="trend-line" d={chart.line} />
+        <path class="trend-latest" d={chart.latest} />
+      </svg>
+      <figcaption>
+        {chart.labels.map((label) => (
+          <span key={label}>{label}</span>
+        ))}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -320,21 +372,22 @@ function Progress(props: { exercise: ExerciseView; range: ChartRange; today: str
   const weight = weightChart(shown);
   const reps = repsChart(shown, props.exercise.unit);
   return (
-    <div class="lift-progress">
-      <div class="lift-progress-head">
-        <h3 class="lift-progress-title">Progress</h3>
+    <Panel
+      title="Progress"
+      aside={
         <Segmented
           label="Range"
           segments={RANGES}
           value={props.range}
           onChange={(range) => setQuery({ range: range === "3m" ? "" : range })}
         />
-      </div>
+      }
+    >
       <div class="lift-charts">
         {weight && <WeightFigure chart={weight} />}
         {reps && <RepsFigure chart={reps} />}
       </div>
-    </div>
+    </Panel>
   );
 }
 

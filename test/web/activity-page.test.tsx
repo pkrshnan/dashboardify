@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { act, fireEvent, render } from "@testing-library/preact";
+import { METRICS as HEALTH_METRICS } from "../../src/home/health-history";
+import { trend } from "../../src/home/trends";
 import { Activity } from "../../web/components/activity";
 import { useDom } from "./dom";
 
@@ -47,10 +49,14 @@ afterEach(() => {
   globalThis.fetch = original;
 });
 
+/** Seven days to today, a Saturday: strain, steps and zone 2 minutes, 10 to 70. */
+const METRICS = HEALTH_METRICS.map((def) => trend(def, [10, 20, 30, 40, 50, 60, 70], "2026-11-07"));
+
 function showWeek() {
   return render(
     <Activity
       token="t"
+      metrics={METRICS}
       timeZone="UTC"
       today="2026-11-07"
       range="week"
@@ -85,5 +91,29 @@ describe("workout calories", () => {
 
     expect(await page.findByText("Calories")).toBeTruthy();
     expect(page.getByText("kcal")).toBeTruthy();
+  });
+});
+
+describe("today", () => {
+  test("strain and steps have a bar for each of the last seven days", () => {
+    const page = showWeek();
+
+    for (const title of ["Strain today", "Steps today"]) {
+      const bars = page
+        .getByRole("heading", { name: title })
+        .closest(".panel")
+        ?.querySelectorAll<HTMLElement>(".day-bar-room span");
+
+      expect(bars).toHaveLength(7);
+      expect(bars?.[6]?.style.height).toBe("100%");
+    }
+  });
+
+  test("zone 2 adds up the week from Monday towards 150 minutes", () => {
+    const page = showWeek();
+
+    // Mon 2 to Sat 7 Nov: 20 + 30 + 40 + 50 + 60 + 70.
+    expect(page.getByText("270 min")).toBeTruthy();
+    expect(page.getByText("That's the week's worth done.")).toBeTruthy();
   });
 });

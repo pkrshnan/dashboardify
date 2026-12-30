@@ -22,6 +22,10 @@ export interface SceneColors {
   control: string;
   /** The next event, the current page and the main button. */
   accent: string;
+  /** The sidebar: the ground, darker. */
+  side: string;
+  /** The trees along the road. */
+  pine: string;
 }
 
 /** Each scene starts at this minute of the day and lasts until the next; night wraps midnight. */
@@ -40,26 +44,28 @@ export function sceneAt(minutes: number): SceneName {
 const TEXT = "#FDF6EA";
 
 /** The ground, the tint of its light, and the accent; everything else is mixed from them. */
-const BASE: Record<SceneName, { ground: string; light: string; accent: string }> = {
-  morning: { ground: "#241D40", light: "#F3CFE4", accent: "#FFC38A" },
-  afternoon: { ground: "#0E3442", light: "#E4FBF4", accent: "#FFD968" },
-  evening: { ground: "#261A3C", light: "#FFD6C6", accent: "#FFB77A" },
-  night: { ground: "#0E1539", light: "#C0CCFF", accent: "#FFD98F" },
+const BASE: Record<SceneName, { ground: string; light: string; accent: string; pine: string }> = {
+  morning: { ground: "#241D40", light: "#F3CFE4", accent: "#FFC38A", pine: "#F0B3CF" },
+  afternoon: { ground: "#0E3442", light: "#E4FBF4", accent: "#FFD968", pine: "#A9EFB4" },
+  evening: { ground: "#261A3C", light: "#FFD6C6", accent: "#FFB77A", pine: "#FFCFAE" },
+  night: { ground: "#0E1539", light: "#C0CCFF", accent: "#FFD98F", pine: "#9DB8FF" },
 };
 
 export function sceneColors(scene: SceneName): SceneColors {
-  const { ground, light, accent } = BASE[scene];
+  const { ground, light, accent, pine } = BASE[scene];
   return {
     bg: ground,
     text: TEXT,
     text2: mix(light, ground, 0.16),
     text3: mix(light, ground, 0.26),
-    panel: mix(ground, light, 0.07),
+    panel: mix(ground, light, 0.1),
     fill: mix(ground, light, 0.07),
     line2: mix(ground, light, 0.16),
     line3: mix(ground, light, 0.24),
     control: mix(ground, light, 0.3),
     accent,
+    side: mix(ground, "#000000", 0.25),
+    pine,
   };
 }
 

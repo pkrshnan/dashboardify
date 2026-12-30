@@ -1,37 +1,34 @@
-// Today, the home screen: focus, then calendar and tasks, then health trends, all from the home
-// view the shell loads. Day or Week is the address's `?view=week`. The Week view has no task
-// list: its columns already hold the week's tasks.
+// Today, the home screen (docs/scenery.md): the words, numbers and road, the capture box, then
+// tasks, reminders and habits, then the week (tomorrow on the phone), all from the home view the shell loads.
 
 import { useRef, useState } from "preact/hooks";
 import type { CaptureHints } from "../../src/home/calendar";
-import type { HomeView } from "../../src/home/types";
+import type { CalendarSyncView, HomeHabit, HomeView } from "../../src/home/types";
 import {
   capture,
   completeTask,
   deleteEvent,
   deleteTask,
+  markHabit,
   randomKey,
   reopenTask,
   type Token,
 } from "../api";
-import { Calendar } from "../components/calendar";
 import { Capture } from "../components/capture";
-import { EventPanel } from "../components/event-panel";
+import { useEventPanel } from "../components/event-open";
 import { Focus } from "../components/focus";
-import { HabitChips } from "../components/habit-chips";
-import { Health } from "../components/health";
-import { TaskList } from "../components/task-list";
+import { StrapStatus } from "../components/health";
+import { Tally, TodayHabits, TodayReminders, TodayTasks } from "../components/today-lists";
+import { Tomorrow, WeekAhead } from "../components/week-ahead";
 import { type Pending, pendingEvent, withPending } from "../lib/capture";
-import { NIGHT_ROWS } from "../lib/night";
 import { href } from "../lib/router";
-import { navigate, setQuery } from "../lib/use-route";
+import { navigate } from "../lib/use-route";
 import { useApp } from "./context";
 import type { LoadedHome, Module, PageProps } from "./types";
 
 export const today: Module = {
   id: "today",
   title: "Today",
-  icon: "today",
   path: "/",
   key: "t",
   nav: { group: 1, phone: "tab" },
@@ -46,102 +43,87 @@ function TodayPage({ route, home }: PageProps) {
 }
 
 function HomeScreen({ home, query }: { home: LoadedHome; query: Record<string, string> }) {
-  const week = query.view === "week";
   const { view, now, load } = home;
   const { token, isPhone } = useApp();
-  const { ticked, complete, reopen } = useTicks(token, load);
+  const ticks = useTicks(token, load);
+  const habits = useHabitTicks(token, view.habits, load);
   const [pending, setPending] = useState<Pending[]>([]);
   const [panel, openEvent] = useEventPanel(token, view.timeZone, load, query.event);
-  const done = new Set([...ticked].filter(([, d]) => d).map(([id]) => id));
-  const capture = (
-    <HomeCapture
-      token={token}
-      timeZone={view.timeZone}
-      hints={view.captureHints}
-      isPhone={isPhone}
-      reload={load}
-      onPending={setPending}
-    />
-  );
-  const tasks = <TaskList groups={view.tasks} done={done} onComplete={complete} />;
+  const shown = withPending(withTicked(view, ticks.ticked), pending);
+  const tomorrow = shown.days[1];
   return (
     <main class="home">
       <Focus
-        view={view}
+        view={shown}
         now={now}
         isPhone={isPhone}
         onOpenEvent={openEvent}
-        onMore={() => document.getElementById("day")?.scrollIntoView({ block: "start" })}
+        onMore={() => navigate(href("/week"))}
       />
-      <HabitChips habits={view.habits} token={token} reload={load} />
-      <Calendar
-        view={withPending(withTicked(view, ticked), pending)}
-        mode={week ? "week" : "day"}
-        onMode={(next) => setQuery({ view: next === "week" ? "week" : "" })}
-        nowMin={now.minutes}
-        isPhone={isPhone}
-        onComplete={complete}
-        onReopen={reopen}
-        onOpenEvent={openEvent}
-        capture={capture}
-        aside={isPhone || week ? undefined : tasks}
-      />
-      {isPhone && !week && (
-        <section class="section">
-          <div class="section-head">
-            <h2>Tasks</h2>
-          </div>
-          {tasks}
-        </section>
-      )}
-      <HomeHealth home={home} />
+      {isPhone && <Tally groups={view.tasks} habits={habits.shown} />}
+      <div class="today-capture">
+        <HomeCapture
+          token={token}
+          timeZone={view.timeZone}
+          hints={view.captureHints}
+          isPhone={isPhone}
+          reload={load}
+          onPending={setPending}
+        />
+        <CalendarTrouble sync={view.calendarSync} />
+        {/* Under the numbers on desktop, but there the phone's sun and moon would cross it. */}
+        {isPhone && view.healthSync && (
+          <StrapStatus sync={view.healthSync} timeZone={view.timeZone} />
+        )}
+      </div>
+      <div class="today-lists">
+        <TodayTasks groups={view.tasks} ticks={ticks} />
+        <TodayReminders day={shown.days[0]} ticks={ticks} onOpen={openEvent} />
+        <TodayHabits habits={habits.shown} onTick={habits.tick} />
+        {isPhone && tomorrow && <Tomorrow day={tomorrow} onOpen={openEvent} />}
+      </div>
+      {!isPhone && <WeekAhead days={shown.days} nowMin={now.minutes} onOpen={openEvent} />}
       {panel}
     </main>
   );
 }
 
-/** Health trends. A sleep row goes to last night on the Health page, as a new history entry. */
-function HomeHealth({ home }: { home: LoadedHome }) {
-  const { view } = home;
-  const { isPhone } = useApp();
-  return (
-    <Health
-      metrics={view.health}
-      date={view.date}
-      sync={view.healthSync}
-      timeZone={view.timeZone}
-      isPhone={isPhone}
-      opens={NIGHT_ROWS}
-      onOpen={() => navigate(href("/health", { night: view.date }))}
-    />
-  );
+/** Calendars older than this may be missing something. */
+const STALE_MS = 15 * 60_000;
+
+/** Says so only when the calendars are behind or an account needs attention. */
+function CalendarTrouble({ sync }: { sync: CalendarSyncView | null }) {
+  if (sync?.hasErrors) {
+    return (
+      <a class="today-trouble" href={href("/settings/calendars")}>
+        A calendar needs attention in Settings
+      </a>
+    );
+  }
+  const age = sync?.lastSync ? Date.now() - new Date(sync.lastSync).getTime() : 0;
+  if (age <= STALE_MS) {
+    return null;
+  }
+  return <p class="today-trouble">Calendars last synced {Math.round(age / 60_000)} min ago</p>;
+}
+
+/** Habits ticked here show at once and last until the refresh after them. */
+function useHabitTicks(token: Token, habits: HomeHabit[], reload: () => Promise<void>) {
+  const [ticked, setTicked] = useState(new Map<string, boolean>());
+  const tick = async (habit: HomeHabit, done: boolean) => {
+    setTicked((t) => new Map(t).set(habit.id, done));
+    try {
+      await markHabit(token, habit.id, habit.day, done);
+      await reload();
+    } finally {
+      setTicked((t) => new Map([...t].filter(([id]) => id !== habit.id)));
+    }
+  };
+  return { shown: habits.map((h) => ({ ...h, done: ticked.get(h.id) ?? h.done })), tick };
 }
 
 /**
- * The event panel for the address's `?event=`, so a reminder can open it, and the function that
- * opens one.
- */
-function useEventPanel(
-  token: Token,
-  timeZone: string,
-  load: () => Promise<void>,
-  opened: string | undefined,
-) {
-  const open = (name: string | null) => setQuery({ event: name ?? "" });
-  const panel = opened && (
-    <EventPanel
-      token={token}
-      name={opened}
-      timeZone={timeZone}
-      onClose={() => open(null)}
-      onChanged={load}
-    />
-  );
-  return [panel, open] as const;
-}
-
-/**
- * The capture box. An event is drawn on the timeline at once ("Saving to iCloud…") until the
+ * The capture box. An event is on the road at once ("Saving to iCloud…") until the
  * refresh after saving brings the real one. Undo deletes the event or the task again.
  */
 function HomeCapture(props: {

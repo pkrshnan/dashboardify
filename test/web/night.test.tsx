@@ -1,10 +1,6 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import { act, fireEvent, render } from "@testing-library/preact";
-import { METRICS } from "../../src/home/health-history";
-import { trend } from "../../src/home/trends";
-import { Health } from "../../web/components/health";
-import { Night } from "../../web/components/night";
-import { NIGHT_ROWS } from "../../web/lib/night";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { render } from "@testing-library/preact";
+import { Night, NightSummary, useNight } from "../../web/components/night";
 import { useDom } from "./dom";
 
 useDom();
@@ -48,10 +44,20 @@ afterEach(() => {
   globalThis.fetch = original;
 });
 
-function showNight(date = "2026-11-03") {
-  const page = render(
-    <Night token="t" date={date} timeZone="Europe/London" onUnauthorized={() => undefined} />,
+const onUnauthorized = () => undefined;
+
+function LoadedNight({ date }: { date: string }) {
+  const night = useNight("t", date, onUnauthorized);
+  return (
+    <>
+      <NightSummary night={night} title="Last night" />
+      <Night night={night} date={date} timeZone="Europe/London" />
+    </>
   );
+}
+
+function showNight(date = "2026-11-03") {
+  const page = render(<LoadedNight date={date} />);
   return { page };
 }
 
@@ -78,42 +84,19 @@ describe("night view", () => {
     expect(bars.map((b) => Number(b.getAttribute("y")))).toEqual([4, 64, 94, 34]);
   });
 
+  test("the summary has the time asleep, the score and each stage's time", async () => {
+    const { page } = showNight();
+
+    expect(await page.findByText("7h 12m")).toBeTruthy();
+    expect(page.getByText("sleep score 84")).toBeTruthy();
+    const stages = [...page.container.querySelectorAll(".stage-list > div")];
+    expect(stages.map((s) => s.textContent)).toEqual(["Deep1h 25m", "REM1h 40m", "Light4h 07m"]);
+  });
+
   test("a day with no night says so", async () => {
     status = 404;
     const { page } = showNight();
 
-    expect(await page.findByText("No night recorded.")).toBeTruthy();
-  });
-});
-
-describe("sleep rows", () => {
-  const metrics = METRICS.map((def) => trend(def, [], "2026-11-03"));
-
-  test("only the sleep rows link to the night", async () => {
-    const onOpen = mock((_: string) => undefined);
-    const page = render(
-      <Health
-        metrics={metrics}
-        date="2026-11-03"
-        sync={null}
-        timeZone="UTC"
-        isPhone={false}
-        opens={NIGHT_ROWS}
-        onOpen={onOpen}
-      />,
-    );
-
-    const buttons = [...page.container.querySelectorAll("button.metric")];
-    await act(async () => {
-      fireEvent.click(page.getByRole("button", { name: /^Deep sleep/ }));
-    });
-
-    expect(buttons.map((b) => b.querySelector(".metric-name")?.textContent)).toEqual([
-      "Sleep score",
-      "Time asleep",
-      "Deep sleep",
-      "REM sleep",
-    ]);
-    expect(onOpen).toHaveBeenCalledWith("deep");
+    expect(await page.findAllByText("No night recorded.")).toHaveLength(2);
   });
 });

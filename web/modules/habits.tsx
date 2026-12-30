@@ -19,10 +19,10 @@ import {
 import { HabitForm } from "../components/habit-form";
 import { HabitHistory } from "../components/habit-history";
 import { HabitWeek } from "../components/habit-week";
-import { dayMonth } from "../lib/format";
+import { PageHead } from "../components/page-head";
+import { nowIn } from "../lib/clock";
 import {
   cellLabel,
-  dayOfWeek,
   type FactView,
   gridStart,
   gridWeeks,
@@ -30,6 +30,7 @@ import {
   type HabitView,
   withTick,
 } from "../lib/habits";
+import { habitsWords } from "../lib/page-words";
 import { href } from "../lib/router";
 import { navigate } from "../lib/use-route";
 import { useApp } from "./context";
@@ -38,7 +39,6 @@ import type { Module, PageProps } from "./types";
 export const habits: Module = {
   id: "habits",
   title: "Habits",
-  icon: "habits",
   path: "/habits/:habit?",
   key: "b",
   nav: { group: 2, phone: "tab" },
@@ -50,13 +50,14 @@ const DESKTOP_WEEKS = 36;
 const PHONE_WEEKS = 23;
 const LONG_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-function HabitsPage({ params }: PageProps) {
+function HabitsPage({ params, home }: PageProps) {
   const { isPhone } = useApp();
   const { all, facts, reload } = useHabitList();
   if (!(all && facts)) {
     return null;
   }
   const selected = params.habit;
+  const timeZone = home?.view.timeZone ?? "UTC";
   const habit = all.find((h) => h.id === selected) ?? null;
   // A habit just archived, or an old link, leaves nothing to show, so no panel.
   const open = selected === "new" || habit !== null;
@@ -65,14 +66,25 @@ function HabitsPage({ params }: PageProps) {
   );
   if (isPhone) {
     return (
-      <main class="habits phone">
-        {selected ? panel : <HabitList all={all} facts={facts} reload={reload} />}
+      <main class="page habits phone">
+        {selected ? (
+          panel
+        ) : (
+          <HabitList all={all} facts={facts} reload={reload} timeZone={timeZone} />
+        )}
       </main>
     );
   }
   return (
-    <main class={`habits${open ? " open" : ""}`}>
-      <HabitList all={all} facts={facts} current={selected} reload={reload} panel={open && panel} />
+    <main class={`page habits${open ? " open" : ""}`}>
+      <HabitList
+        all={all}
+        facts={facts}
+        current={selected}
+        reload={reload}
+        panel={open && panel}
+        timeZone={timeZone}
+      />
     </main>
   );
 }
@@ -106,23 +118,20 @@ function HabitList(props: {
   current?: string;
   reload: () => Promise<void>;
   panel?: ComponentChildren;
+  /** The server's, for whether it's evening. */
+  timeZone: string;
 }) {
   const { token, isPhone } = useApp();
   const { all, facts } = props;
   const weeks = isPhone ? PHONE_WEEKS : DESKTOP_WEEKS;
   const { days, tick } = useHabitDays(token, all, weeks, props.reload);
-  const today = all[0]?.progress.day ?? new Date().toISOString().slice(0, 10);
   return (
     <>
-      <header class="page-head">
-        <div>
-          <h1>Habits</h1>
-          <p class="muted">{todayLine(all, today)}</p>
-        </div>
-        <a class="habit-new" href={href("/habits/new")} aria-label="New habit">
-          {isPhone ? "+" : "+ New habit"}
+      <PageHead name="Habits" title={habitsWords(dueToday(all), nowIn(props.timeZone).minutes)}>
+        <a class="soft-button" href={href("/habits/new")}>
+          New habit
         </a>
-      </header>
+      </PageHead>
       {all.length === 0 && <p class="habit-card">No habits yet.</p>}
       {all.length > 0 && (
         <HabitWeek habits={all} days={days} facts={facts} current={props.current} onTick={tick} />
@@ -144,12 +153,11 @@ function HabitList(props: {
   );
 }
 
-/** "Thursday 12 Nov · 2 of 5 done today". */
-function todayLine(all: HabitView[], today: string): string {
-  const due = all.filter((h) => h.state === "active" && (h.progress.due || h.progress.done));
-  const done = due.filter((h) => h.progress.done).length;
-  const date = `${LONG_DAYS[dayOfWeek(today) - 1]} ${dayMonth(today)}`;
-  return `${date} · ${done} of ${due.length} done today`;
+/** Active habits that are due today or done already. */
+function dueToday(all: HabitView[]): { done: boolean }[] {
+  return all
+    .filter((h) => h.state === "active" && (h.progress.due || h.progress.done))
+    .map((h) => ({ done: h.progress.done }));
 }
 
 /** The habits' days for the dots and grids; a tick shows at once and is then read back. */

@@ -160,7 +160,7 @@ export function withPending(view: HomeView, pending: Pending[]): HomeView {
   return { ...view, days };
 }
 
-/** The timeline block for an event being saved: its own day's minutes, marked pending. */
+/** The event as drawn while it is being saved: its own day's minutes, marked pending. */
 export function pendingEvent(shown: Preview, timeZone: string, key: string): Pending | undefined {
   const { parse, calendar } = shown;
   if (!(parse.start && parse.end && calendar)) {

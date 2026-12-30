@@ -11,7 +11,7 @@ import type { Module, PageProps } from "./types";
 export const activity: Module = {
   id: "activity",
   title: "Activity",
-  icon: "activity",
+  about: "Workouts, walks and steps",
   path: "/activity",
   key: "a",
   nav: { group: 3, phone: "more" },
@@ -35,6 +35,7 @@ function ActivityPage({ route, home }: PageProps) {
       token={token}
       timeZone={home.view.timeZone}
       today={home.view.date}
+      metrics={home.view.health}
       day={day}
       range={range}
       onRange={(range) => setQuery({ range: range === "week" ? "" : range })}

@@ -2,20 +2,16 @@ import { describe, expect, test } from "bun:test";
 import { render } from "@testing-library/preact";
 import { METRICS } from "../../src/home/health-history";
 import { trend } from "../../src/home/trends";
-import type { BatteryView, HealthSyncView, MetricTrend } from "../../src/home/types";
-import { Health } from "../../web/components/health";
+import type { BatteryView } from "../../src/home/types";
+import { StrapStatus, TrendPanel } from "../../web/components/health";
 import { useDom } from "./dom";
 
 useDom();
 
-function sync(battery: BatteryView | null): HealthSyncView {
-  const now = new Date().toISOString();
-  return { latestSample: now, upload: now, battery };
-}
-
 function batteryLabel(battery: BatteryView | null) {
+  const now = new Date().toISOString();
   const { container } = render(
-    <Health metrics={[]} date="2026-11-09" sync={sync(battery)} timeZone="UTC" isPhone={false} />,
+    <StrapStatus sync={{ latestSample: now, upload: now, battery }} timeZone="UTC" />,
   );
   return container.querySelector<HTMLElement>(".battery");
 }
@@ -48,83 +44,47 @@ describe("strap battery", () => {
 
 const DATE = "2026-11-09";
 
-/** Every home metric over 70 days, the last week up on the 60 before; calories have no data. */
-function metrics(): MetricTrend[] {
-  return METRICS.map((def) => {
-    const values = Array.from({ length: 70 }, (_, i) => (i >= 63 ? 120 : 100) + (i % 2) * 4);
-    return trend(def, def.key === "calories" ? values.map(() => null) : values, DATE);
-  });
+/** A metric over 70 days, the last week up on the 60 before; or with no data at all. */
+function show(key: string, range: "2w" | "1m" = "1m", empty = false) {
+  const def = METRICS.find((m) => m.key === key);
+  if (!def) {
+    throw new Error(`no metric ${key}`);
+  }
+  const values = Array.from({ length: 70 }, (_, i) => (i >= 63 ? 120 : 100) + (i % 2) * 4);
+  const metric = trend(def, empty ? values.map(() => null) : values, DATE);
+  return render(<TrendPanel metric={metric} range={range} today={DATE} />).container;
 }
 
-function renderHealth(isPhone: boolean) {
-  return render(
-    <Health metrics={metrics()} date={DATE} sync={null} timeZone="UTC" isPhone={isPhone} />,
+const delta = (el: Element) =>
+  [...el.querySelectorAll<HTMLElement>(".big-note span")].find((s) =>
+    /^[+−]/.test(s.textContent ?? ""),
   );
-}
 
-const names = (el: Element) =>
-  [...el.querySelectorAll(".metric-name")].map((n) => n.textContent ?? "");
-
-describe("health rows", () => {
-  test("desktop puts heart and sleep on the left, activity and vitals on the right", () => {
-    const { container } = renderHealth(false);
-
-    const [left, right] = [...container.querySelectorAll(".health-col")];
-
-    expect(left && names(left)).toEqual([
-      "Recovery",
-      "HRV",
-      "Resting HR",
-      "VO2max",
-      "Sleep score",
-      "Time asleep",
-      "Deep sleep",
-      "REM sleep",
-    ]);
-    expect(right && names(right)).toEqual([
-      "Strain",
-      "Steps",
-      "Zone 2+",
-      "Calories",
-      "Training load",
-      "Breathing rate",
-      "Skin temperature",
-    ]);
-  });
-
-  test("the phone lists all fifteen in the same order", () => {
-    const { container } = renderHealth(true);
-
-    expect(names(container)).toHaveLength(15);
-    expect(names(container).slice(3, 8)).toEqual([
-      "VO2max",
-      "Sleep score",
-      "Time asleep",
-      "Deep sleep",
-      "REM sleep",
-    ]);
-  });
-
+describe("trend panel", () => {
   test("VO2max is coloured by its change; training load stays grey", () => {
-    const { container } = renderHealth(false);
+    const vo2max = delta(show("vo2max"));
+    const load = delta(show("loadRatio"));
 
-    const delta = (name: string) =>
-      [...container.querySelectorAll(".metric")]
-        .find((m) => m.querySelector(".metric-name")?.textContent === name)
-        ?.querySelector<HTMLElement>(".metric-delta span span");
-
-    expect(delta("VO2max")?.style.color).not.toBe(delta("Training load")?.style.color);
-    expect(delta("Training load")?.textContent).toMatch(/^\+/);
+    expect(vo2max?.style.color).not.toBe(load?.style.color);
+    expect(load?.textContent).toMatch(/^\+/);
   });
 
-  test("calories without a profile weight show a dash, as any row without data", () => {
-    const { container } = renderHealth(false);
+  test("a trend without data shows a dash and no usual number", () => {
+    const calories = show("calories", "1m", true);
 
-    const calories = [...container.querySelectorAll(".metric")].find(
-      (m) => m.querySelector(".metric-name")?.textContent === "Calories",
-    );
+    expect(calories.querySelector(".big-value")?.textContent).toBe("–");
+    expect(calories.querySelector(".big-note")?.textContent).toBe("– yesterday");
+  });
 
-    expect(calories?.querySelector(".metric-value")?.textContent).toBe("–");
-    expect(calories?.querySelector(".metric-delta")?.textContent).toBe("– yesterday");
+  test("the range redraws the chart and leaves the number", () => {
+    const read = (el: Element) => [
+      el.querySelector(".trend-line")?.getAttribute("d"),
+      el.querySelector(".big")?.textContent,
+    ];
+    const [monthLine, monthWords] = read(show("hrv", "1m"));
+    const [weeksLine, weeksWords] = read(show("hrv", "2w"));
+
+    expect(weeksLine).not.toBe(monthLine);
+    expect(weeksWords).toBe(monthWords);
   });
 });

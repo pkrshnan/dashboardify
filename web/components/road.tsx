@@ -33,6 +33,7 @@ export function Road(props: Props) {
   return (
     <div class={`road${isPhone ? " phone" : ""}`}>
       {!isPhone && <RoadLine />}
+      {!isPhone && pines(stops.length).map((at) => <Pine key={at} at={at} />)}
       {stops.length > 0 && (
         <ol aria-label="Today's events">
           {stops.map((stop, i) => (
@@ -69,6 +70,27 @@ function RoadLine() {
     >
       <path d={ground} fill="var(--bg)" />
       <path d={line} class="road-stroke" />
+    </svg>
+  );
+}
+
+/** Where the trees stand along the road, 0 to 1: between stops, clear of the walker. */
+function pines(count: number): number[] {
+  const between = Math.max(count, 5);
+  return [2 / between - 0.025, 2 / between, 4 / between];
+}
+
+function Pine({ at }: { at: number }) {
+  return (
+    <svg
+      class="road-pine"
+      aria-hidden="true"
+      width="26"
+      height="46"
+      viewBox="0 0 26 46"
+      style={{ left: `${at * 100}%`, top: `${roadY(at) - 44}px` }}
+    >
+      <path d="M13 1v44M13 8l-5 7M13 8l5 7M13 17l-8 9M13 17l8 9M13 27l-11 11M13 27l11 11" />
     </svg>
   );
 }

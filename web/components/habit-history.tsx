@@ -37,9 +37,11 @@ export function HabitHistory(props: {
         <Streak habit={habit} facts={props.facts} />
       </header>
       <div class="habit-months" aria-hidden="true">
-        {monthLabels(cells).map((m, i) => (
-          <span key={i}>{m}</span>
-        ))}
+        {monthLabels(cells)
+          .reverse()
+          .map((m, i) => (
+            <span key={i}>{m}</span>
+          ))}
       </div>
       {habit.schedule.kind === "weekly" ? (
         <WeekGrid

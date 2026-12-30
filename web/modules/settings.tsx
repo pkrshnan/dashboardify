@@ -8,7 +8,7 @@ import type { Module, PageProps } from "./types";
 export const settings: Module = {
   id: "settings",
   title: "Settings",
-  icon: "settings",
+  about: "Calendars, notifications and devices",
   path: "/settings/:section?",
   key: "s",
   nav: { group: "bottom", phone: "more" },
@@ -17,13 +17,12 @@ export const settings: Module = {
 };
 
 function SettingsPage({ params }: PageProps) {
-  const { token, onUnauthorized, isPhone } = useApp();
+  const { token, onUnauthorized } = useApp();
   return (
     <Settings
       token={token}
       onUnauthorized={onUnauthorized}
       section={knownSection(params.section)}
-      isPhone={isPhone}
     />
   );
 }

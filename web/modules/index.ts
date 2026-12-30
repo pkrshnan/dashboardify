@@ -11,6 +11,7 @@ import { moreModule } from "./more";
 import { settings } from "./settings";
 import { today } from "./today";
 import type { Module } from "./types";
+import { week } from "./week";
 
 export const MODULES: Module[] = [
   today,
@@ -26,7 +27,7 @@ export const MODULES: Module[] = [
 /** More lists what the phone's tab bar has no room for; it is routed but not in the nav. */
 export const MORE = moreModule(() => MODULES);
 
-const ROUTED = [...MODULES, MORE];
+const ROUTED = [...MODULES, MORE, week];
 
 /** The page an address shows, with its parameters; an unknown path shows Today. */
 export function pageFor(
