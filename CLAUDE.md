@@ -33,6 +33,7 @@ Read the one for the area you change.
 | [lifting.md](docs/lifting.md) | Plan LF1–LF7: logging with next-time suggestions, exercise notes, overload charts |
 | [notifications.md](docs/notifications.md) | Plan NT1–NT7: Web Push reminders for events and tasks |
 | [day-trace.md](docs/day-trace.md) | Plan DT1–DT4: a day of heart rate, steps and skin temperature on the Health page |
+| [scenery.md](docs/scenery.md) | Plan SC1–SC6: painted scenes by time of day, the road on Today, the font |
 | [settings.md](docs/settings.md) | `settings.db`, secrets, devices, CLI, Settings page |
 | [health-metrics.md](docs/health-metrics.md) | How each health number is computed |
 | [health-primer.html](docs/health-primer.html) | The health numbers explained from scratch; [kept current](docs/development.md#health-primer) |
