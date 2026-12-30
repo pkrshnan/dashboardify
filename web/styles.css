@@ -2522,8 +2522,39 @@ button.link {
 }
 
 .frame-page {
+  position: relative;
+  /* Its own stacking context, so the scene can sit behind the page's content. */
+  isolation: isolate;
   flex: 1;
   min-width: 0;
+}
+
+/* The painted scene behind the page's title (docs/scenery.md). */
+.scenery {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 300px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scenery svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Dims the sky enough to read text over it, then ends the scene in the page's own colour. */
+.scenery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--bg) 25%, transparent),
+    color-mix(in srgb, var(--bg) 45%, transparent) 50%,
+    var(--bg)
+  );
 }
 
 .sidebar {

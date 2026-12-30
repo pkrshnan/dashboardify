@@ -7,9 +7,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preac
 import type { HomeView } from "../src/home/types";
 import { fetchHome, savedToken, saveToken, type Token, Unauthorized } from "./api";
 import { Sidebar, TabBar } from "./components/nav";
+import { Scenery } from "./components/scenery";
 import { SignIn } from "./components/sign-in";
 import { type Now, nowIn } from "./lib/clock";
-import { sceneAt, showScene } from "./lib/scene";
+import { type SceneName, sceneAt, showScene } from "./lib/scene";
 import { startServiceWorker } from "./lib/service-worker";
 import { useRoute } from "./lib/use-route";
 import { AppContext } from "./modules/context";
@@ -74,7 +75,7 @@ function Shell(props: { token: Token; onUnauthorized: (setup: boolean) => void }
   const isPhone = useMedia(PHONE_QUERY);
   const { view, error, load } = useHome(token, onUnauthorized);
   const now = useNow(view?.timeZone);
-  useScene(now);
+  const scene = useScene(now);
   const home: LoadedHome | null = view && now ? { view, now, load } : null;
   const { module, params } = pageFor(route.path);
   const View = module.view;
@@ -84,6 +85,7 @@ function Shell(props: { token: Token; onUnauthorized: (setup: boolean) => void }
       <div class="frame">
         {!isPhone && <Sidebar modules={MODULES} current={module.id} />}
         <div class="frame-page">
+          <Scenery scene={scene} />
           {module.needsHome && !home ? (
             <p class="sign-in muted">{error ? "Can't reach the server." : ""}</p>
           ) : (
@@ -150,9 +152,10 @@ function useNow(timeZone: string | undefined): Now | null {
 }
 
 /** The hour's colours. The browser's own clock stands in until the server's time zone is known. */
-function useScene(now: Now | null): void {
+function useScene(now: Now | null): SceneName {
   const scene = sceneAt(now?.minutes ?? minutesHere());
   useLayoutEffect(() => showScene(scene), [scene]);
+  return scene;
 }
 
 function minutesHere(): number {
