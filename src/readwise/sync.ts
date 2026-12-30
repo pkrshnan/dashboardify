@@ -11,6 +11,7 @@ import {
   ReadwiseAuthFailed,
   type ReadwiseClient,
   ReadwiseUnavailable,
+  type ShelfBook,
 } from "./client";
 
 const POLL_MS = 30 * 60_000;
@@ -25,7 +26,7 @@ const RECENT_DAYS = 3;
 export interface SyncDeps {
   accounts: ReadwiseAccounts;
   cache: ReadingCache;
-  client: Pick<ReadwiseClient, "booksDays" | "highlights">;
+  client: Pick<ReadwiseClient, "booksDays" | "highlights" | "books" | "yearSummary">;
   timeZone: string;
   now?: () => number;
   log?: (message: string) => void;
@@ -77,6 +78,7 @@ export class ReadwiseSync {
       const started = this.now();
       await this.books();
       await this.highlights(started);
+      await this.shelf(started);
       this.deps.accounts.synced();
       this.backoff = undefined;
     } catch (error) {
@@ -127,6 +129,41 @@ export class ReadwiseSync {
       cache.setHighlight(highlight.id, this.highlightDate(highlight));
     }
     cache.setCursor("highlights", new Date(started).toISOString());
+  }
+
+  /** The books on your shelf and this year's goal (next year's too, from December). */
+  private async shelf(started: number): Promise<void> {
+    const { cache, client } = this.deps;
+    const after = cache.cursor("shelf");
+    const books = await client.books(after ? since(after) : undefined);
+    if (books === null) {
+      return;
+    }
+    for (const book of books) {
+      cache.putBook(this.cachedBook(book));
+    }
+    const today = Temporal.PlainDate.from(this.today());
+    const years = today.month === 12 ? [today.year, today.year + 1] : [today.year];
+    for (const year of years) {
+      const summary = await client.yearSummary(year);
+      cache.setGoal(year, summary?.target_books_read ?? null);
+    }
+    cache.setCursor("shelf", new Date(started).toISOString());
+  }
+
+  private cachedBook(book: ShelfBook) {
+    const local = (at: string | null) =>
+      at ? localDate(new Date(at), this.deps.timeZone) : undefined;
+    return {
+      id: book.id,
+      title: book.title,
+      author: book.author ?? "",
+      status: book.status,
+      progress: book.progress ?? undefined,
+      started: local(book.started_reading_at),
+      finished: local(book.finished_reading_at),
+      coverUrl: book.product?.cover_thumbnail_url ?? book.product?.cover_url ?? undefined,
+    };
   }
 
   private highlightDate(highlight: Highlight): string | null {

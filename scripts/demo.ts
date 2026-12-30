@@ -15,7 +15,6 @@ import { CalDavClient } from "../src/calendar/caldav";
 import { writeEvent } from "../src/calendar/ical";
 import { cacheSource } from "../src/calendar/source";
 import { CalendarSync } from "../src/calendar/sync";
-import type { ReadingSource } from "../src/habits/facts";
 import { DerivedStore } from "../src/health/derived-store";
 import { RawStore } from "../src/health/raw-store";
 import type { Category } from "../src/home/types";
@@ -24,6 +23,7 @@ import { LiftingStore } from "../src/lifting/lifting-store";
 import { Notifier } from "../src/notifications/notifier";
 import { PushStore } from "../src/notifications/push-store";
 import { Photon } from "../src/places/photon";
+import { ReadingCache } from "../src/readwise/cache";
 import { CalendarAccountService, type ConnectCalDav } from "../src/server/api/calendar-accounts";
 import { createApp } from "../src/server/app";
 import type { Config } from "../src/server/config";
@@ -125,7 +125,7 @@ const app = createApp(config, {
   now,
   recompute: activity.recompute,
   calendar: cacheSource(calendars.cache, calendars.accounts),
-  reading: demoReading(),
+  readwise: await demoReadwise(),
   settings: {
     general: new GeneralSettings(settings),
     devices,
@@ -317,22 +317,73 @@ function demoTicks(back: number, weekday: number): string[] {
   return ticks.filter(([, done]) => done).map(([id]) => id);
 }
 
+/** Made-up books finished this year, and two being read now. */
+function demoShelf(cache: ReadingCache): void {
+  const shelf: [string, string, number][] = [
+    ["The Salt Road", "Mira Okafor", 12],
+    ["Small Engines", "Tom Lindqvist", 30],
+    ["A Field Guide to Quiet", "Hana Sato", 51],
+    ["North of the River", "Ines Duarte", 77],
+    ["The Long Table", "Ravi Menon", 98],
+    ["Glass Weather", "Lena Moreau", 120],
+    ["Counting Birds", "Sam Achebe", 146],
+    ["Paper Harbour", "Jonah Reyes", 171],
+    ["The Orchard Year", "Priya Natarajan", 199],
+    ["Low Tide", "Erik Solberg", 230],
+    ["What the Map Left Out", "Ada Brennan", 262],
+    ["Second Light", "Kofi Mensah", 290],
+    ["Winter Accounts", "Clara Vogel", 318],
+  ];
+  shelf.forEach(([title, author, back], i) => {
+    if (day(-back) >= `${today.year}-01-01`) {
+      cache.putBook({
+        id: i + 1,
+        title,
+        author,
+        status: "finished",
+        progress: 1,
+        finished: day(-back),
+      });
+    }
+  });
+  cache.putBook({
+    id: 100,
+    title: "The Weight of Rivers",
+    author: "Noor Haddad",
+    status: "currently_reading",
+    progress: 0.62,
+    started: day(-9),
+  });
+  cache.putBook({
+    id: 101,
+    title: "Notes on Making",
+    author: "Felix Grant",
+    status: "currently_reading",
+    progress: 0.18,
+    started: day(-3),
+  });
+}
+
 /**
- * Made-up Readwise minutes for the Read habit, which ticks itself from them: most days of the
- * last two months, and 12 minutes so far today, so today waits.
+ * Made-up Readwise Books data for the Books page and the Read habit, which ticks itself from the
+ * minutes: most days of the last two months, and 12 minutes so far today, so today waits.
  */
-function demoReading(): ReadingSource {
-  return {
-    connected: () => true,
-    day: (date) => {
-      const back = Temporal.PlainDate.from(date).until(today).days;
-      const roll = ((back * 2654435761 + 5 * 40503) % 1000) / 1000;
-      const read = back <= 62 && back !== 12 && (back <= 11 || roll < 0.6);
-      const minutes = read ? 20 + Math.round(roll * 25) : Math.round(roll * 8);
-      const seconds = (back === 0 ? 12 : minutes) * 60;
-      return { booksSeconds: seconds, highlights: 0, version: 1 };
-    },
+async function demoReadwise() {
+  const cache = await ReadingCache.open(config.dataPath);
+  for (let back = 0; back <= 400; back++) {
+    const roll = ((back * 2654435761 + 5 * 40503) % 1000) / 1000;
+    const read = back <= 62 ? back !== 12 && (back <= 11 || roll < 0.6) : roll < 0.45;
+    const minutes = read ? 20 + Math.round(roll * 25) : Math.round(roll * 8);
+    cache.setBooks(day(-back), (back === 0 ? 12 : minutes) * 60);
+  }
+  demoShelf(cache);
+  cache.setGoal(today.year, 24);
+  const account = {
+    status: "ok" as const,
+    lastSyncTime: now().toISOString(),
+    createTime: now().toISOString(),
   };
+  return { accounts: { get: () => account }, cache };
 }
 
 /** Made-up lists for the Lists page (docs/lists.md). */

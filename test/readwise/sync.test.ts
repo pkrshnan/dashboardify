@@ -145,4 +145,46 @@ describe("ReadwiseSync", () => {
 
     expect(cache.day("2026-12-30")).toBeUndefined();
   });
+
+  test("the shelf: finished on their local day, reading now, deleted dropped, the year's goal", async () => {
+    const book = (id: number, status: string, extra: object = {}) => ({
+      id,
+      title: `Book ${id}`,
+      author: null,
+      status,
+      progress: null,
+      started_reading_at: null,
+      finished_reading_at: null,
+      updated: "2026-12-30T10:00:00Z",
+      ...extra,
+    });
+    readwise.pageSize = 1;
+    readwise.books = [
+      // 21:00 in Toronto on 31 Dec 2025, so last year's.
+      book(1, "finished", { finished_reading_at: "2026-01-01T02:00:00Z" }),
+      book(2, "finished", { finished_reading_at: "2026-03-01T15:00:00Z", author: "Ada" }),
+      book(3, "currently_reading", {
+        progress: 0.3,
+        product: { cover_thumbnail_url: "https://covers.test/3.jpg" },
+      }),
+    ];
+    readwise.targets = { 2026: 20, 2027: 25 };
+    const s = sync();
+    await s.tick();
+    expect(cache.finishedIn(2026).map((b) => b.title)).toEqual(["Book 2"]);
+    expect(cache.finishedIn(2025)[0]?.finished).toBe("2025-12-31");
+    expect(cache.reading()).toMatchObject([
+      { progress: 0.3, coverUrl: "https://covers.test/3.jpg" },
+    ]);
+    expect([cache.goal(2026), cache.goal(2027)]).toEqual([20, 25]);
+
+    later(30);
+    readwise.books = [book(3, "deleted", { updated: "2026-12-30T15:20:00Z" })];
+    await s.tick();
+
+    expect(cache.reading()).toEqual([]);
+    expect(readwise.requests.filter((r) => r.includes("/books/api/v1/books")).at(-1)).toContain(
+      "updated_after=2026-12-30T14%3A50%3A00.000Z",
+    );
+  });
 });

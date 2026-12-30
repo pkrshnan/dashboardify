@@ -193,6 +193,11 @@ export const restBindings: Record<string, RestBinding> = {
     resource: { field: "name", prefix: "habits/" },
   },
   listHabitFacts: { method: "GET", path: "/habitFacts" },
+  getReadingYear: {
+    method: "GET",
+    path: "/readingYears/:id",
+    resource: { field: "name", prefix: "readingYears/" },
+  },
   parseCapture: { method: "POST", path: "/captures:parse" },
   capture: { method: "POST", path: "/captures" },
   getEvent: { method: "GET", path: "/events/:id", resource: { field: "name", prefix: "events/" } },

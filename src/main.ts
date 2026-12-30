@@ -16,7 +16,7 @@ import { PushStore } from "./notifications/push-store";
 import { ReminderScheduler } from "./notifications/scheduler";
 import { PHOTON_URL, Photon } from "./places/photon";
 import { ReadwiseAccounts } from "./readwise/account";
-import { ReadingCache, readingSource } from "./readwise/cache";
+import { ReadingCache } from "./readwise/cache";
 import { ReadwiseClient } from "./readwise/client";
 import { ReadwiseSync } from "./readwise/sync";
 import { connectICloud } from "./server/api/calendar-accounts";
@@ -74,7 +74,7 @@ function startReadwise(store: SettingsStore, config: Config, cache: ReadingCache
     client: new ReadwiseClient(accounts),
     timeZone: config.timeZone,
   }).start();
-  return readingSource(accounts, cache);
+  return { accounts, cache };
 }
 
 /** server.lock holds our pid while we run, so `bun run settings rotate-key` refuses. */
@@ -145,7 +145,7 @@ if (import.meta.main) {
     tailnet,
     setupCode: opened.setupCode,
     calendar,
-    reading: readwise,
+    readwise,
     settings: {
       general,
       devices,

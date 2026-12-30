@@ -1,15 +1,17 @@
 # Readwise plan
 
 Minutes read in Readwise Books, so a Read habit ticks itself. Two new day facts for
-[auto habits](habits.md#auto-ticks): `reading_min` and `highlights`. Status: built (RW1–RW4). Connect with `bun run settings readwise connect`, then set a habit's "Ticks itself from" to Minutes read.
+[auto habits](habits.md#auto-ticks): `reading_min` and `highlights`. Status: RW1–RW4 built; the Books page (RW5–RW6) in review. Connect with `bun run settings readwise connect`, then set a habit's "Ticks itself from" to Minutes read.
 
 ## Goals
 
 - `auto: reading_min ≥ 20` on a Read habit ticks it on days you read 20 minutes in Books.
 - Nothing to do each day: the server polls.
+- A Books page: books finished this year against the year's goal, what you are reading now, and
+  time read by month.
 
 Not goals: syncing highlights into the vault (Readwise's own Obsidian export does that),
-writing to Readwise, a reading page, Reader (not used; it has no reading time, only progress).
+writing to Readwise, marking books finished here (do it in the Books app), Reader (not used; it has no reading time, only progress).
 
 ## API or MCP
 
@@ -22,6 +24,8 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | --- | --- | --- |
 | Books | `GET /books/api/v1/stats/sessions-by-day?from=&to=` | Seconds read per day, every day, up to 366 days a call |
 | Highlights | `GET /api/v2/export/?updatedAfter=` | Every highlight with `highlighted_at` |
+| Shelf | `GET /books/api/v1/books?updated_after=` | Each book's `status`, `progress`, `started_reading_at`, `finished_reading_at`, cover |
+| Goal | `GET /books/api/v1/stats/summary?period=year&year=` | `target_books_read`, the goal you set in Books; read-only |
 
 ## Decisions
 
@@ -34,8 +38,10 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | `reading_min` | `total_time_seconds / 60` for the day as Books reports it, rounded. A 403 (no Books on the account) skips Books quietly. Default rule `≥ 20`. |
 | `highlights` | Highlights with `highlighted_at` on the day, any source, deleted ones left out. Default rule `≥ 1`. |
 | Missing | With Readwise not connected, both facts are left out, so the day stays pending and never counts as missed. Once connected, a day with no reading is `0`. |
-| Cache | `$DATA_PATH/readwise-cache.db`: `days (date, books_seconds, update_ms)`, `highlights (id, date)` and the passes' `cursors`. Disposable; deleting it means a resync. |
+| Cache | `$DATA_PATH/readwise-cache.db`: `days (date, books_seconds, update_ms)`, `highlights (id, date)`, `books (id, title, author, status, progress, started, finished, cover_url)`, `goals (year, books)` and the passes' `cursors`. Disposable; deleting it means a resync. |
 | Facts | `FactReader` keys its per-day cache on the day row's `update_ms` alongside the files' mtimes. Today and the Habits page read facts on request, so a sync shows on the next load. |
+| Shelf | Each pass asks for books changed since the last, all of them on the first. A `deleted` book is dropped. A book counts for the year of its local `finished_reading_at` while its status is `finished`. |
+| Goal | This year's `target_books_read` each pass, and next year's too in December, so 2027's goal shows once you set it. None set: the page shows the count alone. |
 | Day | Local dates from `vault.timeZone`; Books' dates are already local to the session. |
 | Tests | `test/readwise/fake-readwise.ts` for both APIs; no network. |
 
@@ -49,6 +55,22 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | `src/readwise/sync.ts` | The 30-min loop |
 | `src/habits/facts.ts` | `reading_min` and `highlights` in the registry and `factsFrom`; `FactReader` takes a `ReadingSource` |
 | `scripts/settings.ts` | `readwise connect`, `disconnect`, `status` |
+| `proto/dashboardify/v1/reading.proto`, `src/server/api/reading.ts` | `ReadingService.GetReadingYear` |
+| `web/modules/books.tsx` | The Books page |
+
+## Books page
+
+`#/books/<year>`, this year without one; sidebar group 2 after Habits, More on the phone, keys
+`g k`. The words at the top: "9 of 24 books in 2026." with a goal, "9 books in 2026." without, and
+"No books yet in 2027." before the first. ‹ and › step a year.
+
+- **Finished** (two columns): the count in large type with "of 24", a bar filled to the share of
+  the goal, then a row per book, latest first: cover, title, author, and the day finished ("3 Nov").
+- **Reading now** (this year only): a row per book with its cover, title, author and a progress bar
+  with the percentage.
+- **Time read:** the year's total ("42h 10m") with the days read, and a bar per month.
+
+Not connected: one line, "Readwise isn't connected."
 
 ## PRs
 
@@ -58,6 +80,8 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | RW2 | `readwise_account`, the client, and the CLI commands |
 | RW3 | Cache and sync loop, started in `main.ts` |
 | RW4 | The two facts, in "Ticks itself from" and `ListHabitFacts`; habits.md's fact table; a Read habit in the demo |
+| RW5 | The shelf and goal in the sync and cache; `ReadingService`; api.md; demo books |
+| RW6 | The Books page |
 
 ## Open questions
 

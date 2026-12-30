@@ -16,6 +16,7 @@ import { ListService as ListSchema } from "../../gen/dashboardify/v1/list_pb";
 import { MessageService as MessageSchema } from "../../gen/dashboardify/v1/message_pb";
 import { NotificationService as NotificationSchema } from "../../gen/dashboardify/v1/notification_pb";
 import { PlaceService as PlaceSchema } from "../../gen/dashboardify/v1/place_pb";
+import { ReadingService as ReadingSchema } from "../../gen/dashboardify/v1/reading_pb";
 import { SampleService as SampleSchema } from "../../gen/dashboardify/v1/sample_pb";
 import { SettingsService as SettingsSchema } from "../../gen/dashboardify/v1/settings_pb";
 import { TaskService as TaskSchema } from "../../gen/dashboardify/v1/task_pb";
@@ -51,6 +52,7 @@ import { ListsService } from "../api/lists";
 import { MessagesService } from "../api/messages";
 import { NotificationsService } from "../api/notifications";
 import { PlacesService } from "../api/places";
+import { type ReadingDeps, ReadingService } from "../api/reading";
 import { SamplesService } from "../api/samples";
 import { SettingsService } from "../api/settings";
 import { TasksService } from "../api/tasks";
@@ -93,6 +95,8 @@ export function v1Services(
   now = () => new Date(),
   onSamples: (stream: string, day: string) => void = () => undefined,
   settings?: SettingsDeps,
+  /** Sources that are served only when there; ReadingService needs Readwise's cache. */
+  extra: { readwise?: ReadingDeps } = {},
 ): ServiceRegistration[] {
   const taskService = new TasksService(tasks, vault, now);
   const dayService = new DaysService(vault);
@@ -137,6 +141,9 @@ export function v1Services(
     { schema: VoiceSchema, implementation: voiceService },
     { schema: CaptureSchema, implementation: captureService },
     ...(events ? [{ schema: EventSchema, implementation: events }] : []),
+    ...(extra.readwise
+      ? [{ schema: ReadingSchema, implementation: new ReadingService(extra.readwise) }]
+      : []),
     ...(settings ? settingsServices(settings, now) : []),
   ];
 }

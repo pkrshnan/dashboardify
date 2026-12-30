@@ -1,7 +1,7 @@
 // Readwise in memory: the auth check, Books' sessions by day and the highlight export, with
 // cursor pages of `pageSize` and the `updatedAfter` filter.
 
-import type { BooksDay } from "../../src/readwise/client";
+import type { BooksDay, ShelfBook } from "../../src/readwise/client";
 
 export interface FakeHighlight {
   id: number;
@@ -22,6 +22,9 @@ export class FakeReadwise {
   hasBooks = true;
   booksDays: BooksDay[] = [];
   highlights: FakeHighlight[] = [];
+  books: (ShelfBook & { updated: string })[] = [];
+  /** The year's goal, by year. */
+  targets: Record<number, number | null> = {};
   pageSize = 100;
 
   fetch = async (request: Request): Promise<Response> => {
@@ -34,13 +37,24 @@ export class FakeReadwise {
     if (request.headers.get("authorization") !== `Token ${this.token}`) {
       return Response.json({ detail: "Invalid token." }, { status: 401 });
     }
+    if (url.pathname.startsWith("/books/") && !this.hasBooks) {
+      return Response.json({ error: "forbidden" }, { status: 403 });
+    }
+    return this.route(url);
+  };
+
+  private route(url: URL): Response {
     switch (url.pathname) {
       case "/api/v2/auth/":
         return new Response(null, { status: 204 });
       case "/books/api/v1/stats/sessions-by-day":
-        return this.hasBooks
-          ? Response.json({ results: this.days(url.searchParams) })
-          : Response.json({ error: "forbidden" }, { status: 403 });
+        return Response.json({ results: this.days(url.searchParams) });
+      case "/books/api/v1/books":
+        return Response.json(this.booksPage(url));
+      case "/books/api/v1/stats/summary": {
+        const year = Number(url.searchParams.get("year"));
+        return Response.json({ year, target_books_read: this.targets[year] ?? null });
+      }
       case "/api/v2/export/":
         return Response.json(
           this.page(
@@ -51,7 +65,23 @@ export class FakeReadwise {
       default:
         return new Response("", { status: 404 });
     }
-  };
+  }
+
+  /** Pages of `pageSize`, `next` as a whole address as Books may give it. */
+  private booksPage(url: URL) {
+    const after = url.searchParams.get("updated_after");
+    const changed = after
+      ? this.books.filter((b) => Date.parse(b.updated) > Date.parse(after))
+      : this.books;
+    const start = Number(url.searchParams.get("cursor") ?? 0);
+    const end = start + this.pageSize;
+    const next = new URL(url);
+    next.searchParams.set("cursor", String(end));
+    return {
+      results: changed.slice(start, end),
+      next: end < changed.length ? next.toString() : null,
+    };
+  }
 
   private days(params: URLSearchParams): BooksDay[] {
     const from = params.get("from") ?? "";

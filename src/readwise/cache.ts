@@ -6,7 +6,7 @@ import { chmod, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
 /** Bump when a table changes; an older file is dropped and refilled by the next sync. */
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 export interface ReadingDay {
   /** Seconds in Readwise Books; absent when Books said nothing for the day. */
@@ -16,7 +16,30 @@ export interface ReadingDay {
   version: number;
 }
 
-export type Cursor = "highlights" | "books";
+/** A book on the Books shelf. Dates are local YYYY-MM-DD. */
+export interface CachedBook {
+  id: number;
+  title: string;
+  author: string;
+  status: string;
+  progress?: number;
+  started?: string;
+  finished?: string;
+  coverUrl?: string;
+}
+
+interface BookRow {
+  id: number;
+  title: string;
+  author: string;
+  status: string;
+  progress: number | null;
+  started: string | null;
+  finished: string | null;
+  cover_url: string | null;
+}
+
+export type Cursor = "highlights" | "books" | "shelf";
 
 export class ReadingCache {
   private constructor(
@@ -32,7 +55,7 @@ export class ReadingCache {
     db.run("PRAGMA journal_mode = WAL");
     const version = db.query<{ user_version: number }, []>("PRAGMA user_version").get();
     if (version?.user_version !== SCHEMA_VERSION) {
-      for (const table of ["days", "highlights", "cursors"]) {
+      for (const table of ["days", "highlights", "cursors", "books", "goals"]) {
         db.run(`DROP TABLE IF EXISTS ${table}`);
       }
       db.run(`CREATE TABLE days (
@@ -42,6 +65,18 @@ export class ReadingCache {
       )`);
       db.run("CREATE TABLE highlights (id INTEGER PRIMARY KEY, date TEXT NOT NULL)");
       db.run("CREATE INDEX highlights_date ON highlights (date)");
+      db.run(`CREATE TABLE books (
+        id INTEGER PRIMARY KEY,
+        title TEXT NOT NULL,
+        author TEXT NOT NULL,
+        status TEXT NOT NULL,
+        progress REAL,
+        started TEXT,
+        finished TEXT,
+        cover_url TEXT
+      )`);
+      db.run("CREATE INDEX books_finished ON books (finished)");
+      db.run("CREATE TABLE goals (year INTEGER PRIMARY KEY, books INTEGER NOT NULL)");
       db.run("CREATE TABLE cursors (name TEXT PRIMARY KEY, value TEXT NOT NULL)");
       db.run(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     }
@@ -111,6 +146,90 @@ export class ReadingCache {
     return dates;
   }
 
+  /** Saves a book as Books now has it; a deleted one is dropped. */
+  putBook(book: CachedBook): void {
+    if (book.status === "deleted") {
+      this.db.query("DELETE FROM books WHERE id = ?").run(book.id);
+      return;
+    }
+    this.db
+      .query(
+        `INSERT INTO books (id, title, author, status, progress, started, finished, cover_url)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET title = excluded.title, author = excluded.author,
+           status = excluded.status, progress = excluded.progress, started = excluded.started,
+           finished = excluded.finished, cover_url = excluded.cover_url`,
+      )
+      .run(
+        book.id,
+        book.title,
+        book.author,
+        book.status,
+        book.progress ?? null,
+        book.started ?? null,
+        book.finished ?? null,
+        book.coverUrl ?? null,
+      );
+  }
+
+  /** Books finished in `year`, most recent first. */
+  finishedIn(year: number): CachedBook[] {
+    return this.db
+      .query<BookRow, [string, string]>(
+        "SELECT * FROM books WHERE status = 'finished' AND finished >= ? AND finished <= ? ORDER BY finished DESC, id DESC",
+      )
+      .all(`${year}-01-01`, `${year}-12-31`)
+      .map(toBook);
+  }
+
+  /** Books you are reading now, the one started last first. */
+  reading(): CachedBook[] {
+    return this.db
+      .query<BookRow, []>(
+        "SELECT * FROM books WHERE status = 'currently_reading' ORDER BY started DESC, id DESC",
+      )
+      .all()
+      .map(toBook);
+  }
+
+  /** The year's goal, in books. */
+  goal(year: number): number | undefined {
+    return (
+      this.db.query<{ books: number }, [number]>("SELECT books FROM goals WHERE year = ?").get(year)
+        ?.books ?? undefined
+    );
+  }
+
+  setGoal(year: number, books: number | null): void {
+    if (books && books > 0) {
+      this.db
+        .query(
+          "INSERT INTO goals (year, books) VALUES (?, ?) ON CONFLICT (year) DO UPDATE SET books = excluded.books",
+        )
+        .run(year, books);
+    } else {
+      this.db.query("DELETE FROM goals WHERE year = ?").run(year);
+    }
+  }
+
+  /** Seconds read in each month of `year`, January first, and the days with any reading. */
+  yearTime(year: number): { monthSeconds: number[]; readingDays: number } {
+    const rows = this.db
+      .query<{ month: string; seconds: number; days: number }, [string, string]>(
+        `SELECT substr(date, 6, 2) AS month, SUM(books_seconds) AS seconds,
+           SUM(books_seconds > 0) AS days
+         FROM days WHERE date >= ? AND date <= ? GROUP BY month`,
+      )
+      .all(`${year}-01-01`, `${year}-12-31`);
+    const monthSeconds = new Array<number>(12).fill(0);
+    let readingDays = 0;
+    for (const row of rows) {
+      monthSeconds[Number(row.month) - 1] = row.seconds ?? 0;
+      readingDays += row.days ?? 0;
+    }
+    return { monthSeconds, readingDays };
+  }
+
   cursor(name: Cursor): string | undefined {
     return (
       this.db
@@ -130,7 +249,7 @@ export class ReadingCache {
   /** Forgets everything, for a disconnected account. True if there was anything. */
   clear(): boolean {
     const had = this.db.query<{ n: number }, []>("SELECT COUNT(*) AS n FROM cursors").get();
-    for (const table of ["days", "highlights", "cursors"]) {
+    for (const table of ["days", "highlights", "cursors", "books", "goals"]) {
       this.db.run(`DELETE FROM ${table}`);
     }
     return (had?.n ?? 0) > 0;
@@ -150,6 +269,19 @@ export class ReadingCache {
   private stamp(current: ReadingDay | undefined): number {
     return Math.max(this.now(), (current?.version ?? 0) + 1);
   }
+}
+
+function toBook(row: BookRow): CachedBook {
+  return {
+    id: row.id,
+    title: row.title,
+    author: row.author,
+    status: row.status,
+    progress: row.progress ?? undefined,
+    started: row.started ?? undefined,
+    finished: row.finished ?? undefined,
+    coverUrl: row.cover_url ?? undefined,
+  };
 }
 
 /** The cache as the habit facts read it: nothing at all until Readwise is connected. */
