@@ -7,14 +7,19 @@ import type { SceneName } from "../lib/scene";
 import { ART_HEIGHT, ART_WIDTH, type Art, type Shape, sceneArt } from "../lib/scene-art";
 
 /** Drawn again only when the scene changes, not on every tick of the clock. */
-export const Scenery = memo(function Scenery(props: { scene: SceneName; tall?: boolean }) {
+export const Scenery = memo(function Scenery(props: {
+  scene: SceneName;
+  tall?: boolean;
+  isPhone?: boolean;
+}) {
   const art = sceneArt(props.scene);
+  const viewBox = props.tall ? `0 0 ${ART_WIDTH} ${ART_HEIGHT}` : strip(art, props.isPhone);
   return (
     <div class={`scenery${props.tall ? " tall" : ""}`} style={{ backgroundColor: art.sky[0] }}>
       <svg
         aria-hidden="true"
-        viewBox={`0 0 ${ART_WIDTH} ${ART_HEIGHT}`}
-        preserveAspectRatio="xMidYMid slice"
+        viewBox={viewBox}
+        preserveAspectRatio={props.tall ? "xMidYMid slice" : "xMidYMin slice"}
       >
         <Defs art={art} />
         <rect width={ART_WIDTH} height={ART_HEIGHT} fill="url(#scene-sky)" />
@@ -26,6 +31,15 @@ export const Scenery = memo(function Scenery(props: { scene: SceneName; tall?: b
     </div>
   );
 });
+
+/** The part of the painting behind the other pages' titles, with the sun clear of the words. */
+function strip({ sun }: Art, isPhone?: boolean): string {
+  if (!isPhone) {
+    return `0 22 ${ART_WIDTH} 330`;
+  }
+  // A phone sees a third of the width: low suns sit under the words' end, high ones are left out.
+  return sun.y < 135 ? "800 55 390 230" : `${sun.x - 340} ${sun.y - 145} 390 230`;
+}
 
 function Defs({ art }: { art: Art }) {
   return (

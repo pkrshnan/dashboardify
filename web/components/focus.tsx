@@ -1,8 +1,9 @@
-// The top of Today (docs/scenery.md): the day in a few words, four numbers in one small row, and
-// the road with the day's events, over the painted scene.
+// The top of Today (docs/scenery.md): the day in a few words, four numbers in one small row over
+// when the strap last synced, and the road with the day's events, over the painted scene.
 
 import type { HomeView } from "../../src/home/types";
 import type { Now } from "../lib/clock";
+import { StrapStatus } from "./health";
 import { Road } from "./road";
 
 /** The row's labels, shorter than the health trends' names. */
@@ -28,7 +29,12 @@ export function Focus(props: {
           <h1 class="focus-title">{view.headline.title}</h1>
           {view.headline.detail && <p class="focus-detail">{view.headline.detail}</p>}
         </div>
-        <Numbers view={view} />
+        <div class="focus-numbers">
+          <Numbers view={view} />
+          {!props.isPhone && view.healthSync && (
+            <StrapStatus sync={view.healthSync} timeZone={view.timeZone} />
+          )}
+        </div>
       </header>
       <Road
         events={view.days[0]?.events ?? []}

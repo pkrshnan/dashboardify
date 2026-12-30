@@ -2,10 +2,13 @@ import { describe, expect, test } from "bun:test";
 import type { ExerciseView, SessionView } from "../../web/api";
 import {
   byLastDay,
+  estimateChart,
   inRange,
   matching,
+  nextTarget,
   repsChart,
   runTexts,
+  setLines,
   weekdayLabel,
   weightChart,
   workingText,
@@ -145,5 +148,90 @@ describe("charts", () => {
     expect(repsChart([session("2026-11-08", null, [10, 9])], "lb")?.groups[0]?.label).toBe(
       "bodyweight",
     );
+  });
+});
+
+describe("next target", () => {
+  const next = (reason: string, sets: [number | null, number][]) => ({
+    unit: "lb" as const,
+    next: {
+      reason,
+      sets: [
+        { weight: 45, reps: 10, warmUp: true },
+        ...sets.map(([weight, reps]) => ({ weight, reps, warmUp: false })),
+      ],
+    } as ExerciseView["next"],
+  });
+
+  test("the working weight, its reps, and why", () => {
+    expect(
+      nextTarget(
+        next("add-weight", [
+          [85, 8],
+          [85, 8],
+        ]),
+      ),
+    ).toEqual({
+      value: "85 lb",
+      note: "8 reps, 2 sets",
+      why: "You hit the top of the range on every set, so go up.",
+    });
+  });
+
+  test("sets with different reps are listed; bodyweight has reps only", () => {
+    expect(
+      nextTarget(
+        next("more-reps", [
+          [80, 11],
+          [80, 10],
+        ]),
+      )?.note,
+    ).toBe("11, 10 reps");
+    expect(
+      nextTarget(
+        next("more-reps", [
+          [null, 9],
+          [null, 8],
+        ]),
+      )?.value,
+    ).toBe("9, 8 reps");
+  });
+
+  test("nothing before the first session", () => {
+    expect(nextTarget({ unit: "lb", next: null })).toBeNull();
+  });
+});
+
+test("set lines number warm-ups and working sets apart", () => {
+  const lines = setLines(
+    [
+      { weight: 135, reps: 8, warmUp: true },
+      { weight: 205, reps: 6, warmUp: false },
+      { weight: null, reps: 5, warmUp: false },
+    ],
+    "lb",
+  );
+
+  expect(lines.map((l) => [l.name, l.text])).toEqual([
+    ["Warm-up 1", "135 lb × 8"],
+    ["Set 1", "205 lb × 6"],
+    ["Set 2", "5 reps"],
+  ]);
+});
+
+describe("estimate chart", () => {
+  test("runs from the first session to the last, edge to edge", () => {
+    const chart = estimateChart([session("2026-10-05", 80, [8]), session("2026-11-08", 85, [8])]);
+
+    expect(chart?.line).toMatch(/^M0\.0,[\d.]+L600\.0,[\d.]+$/);
+    expect(chart?.labels).toEqual(["5 Oct", "8 Nov"]);
+    expect([chart?.first, chart?.last]).toEqual([101, 108]);
+  });
+
+  test("needs two sessions with a weight", () => {
+    expect(estimateChart([session("2026-11-08", 85, [8])])).toBeNull();
+    expect(
+      estimateChart([session("2026-11-08", null, [8]), session("2026-11-01", 85, [8])]),
+    ).toBeNull();
   });
 });

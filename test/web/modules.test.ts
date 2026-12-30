@@ -20,6 +20,7 @@ describe("pageFor", () => {
     ["/", "today", {}],
     ["/activity", "activity", {}],
     ["/health", "health", {}],
+    ["/week", "week", {}],
     ["/settings", "settings", {}],
     ["/settings/devices", "settings", { section: "devices" }],
     ["/nowhere", "today", {}],

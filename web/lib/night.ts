@@ -1,13 +1,10 @@
-// The night view's rules: which night the address names, which home rows link to it, the
-// hypnogram's lanes and shades, its hour ticks in the server's time zone, and the stage totals
+// The night view's rules: which night the address names, the hypnogram's lanes and
+// shades, its hour ticks in the server's time zone, and the stage totals
 // line. Times are epoch ms.
 
 import type { NightView, SleepStage } from "../api";
 import { duration } from "./activity";
 import { nowIn } from "./clock";
-
-/** The home rows that link to the night: the sleep group's. */
-export const NIGHT_ROWS = new Set(["sleepScore", "asleep", "deep", "rem"]);
 
 /**
  * The night `?night=` names, by the day it ends on; last night when it is missing, malformed or
@@ -27,12 +24,12 @@ export const LANE_NAMES: Record<SleepStage, string> = {
   deep: "Deep",
 };
 
-/** Shades of the sleep colour #7D7AFF: paler towards waking, deeper towards deep sleep. */
+/** Paper colours, darkest for the deepest sleep. */
 export const STAGE_COLORS: Record<SleepStage, string> = {
-  awake: "#D9D8FF",
-  rem: "#A9A7FF",
-  light: "#7D7AFF",
-  deep: "#4E4BCF",
+  awake: "#FDF6EA",
+  rem: "#F090B8",
+  light: "#FFC98F",
+  deep: "#7E6BE0",
 };
 
 const HOUR = 3_600_000;

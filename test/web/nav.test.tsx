@@ -13,7 +13,6 @@ function page(id: string, group: 1 | 2 | 3 | 4 | "bottom", phone: "tab" | "more"
   return {
     id,
     title: id,
-    icon: "today",
     path: `/${id}`,
     key: id[0] ?? "x",
     nav: { group, phone },

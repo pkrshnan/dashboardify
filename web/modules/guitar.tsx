@@ -9,7 +9,7 @@ const APP = "/ear/";
 export const guitar: Module = {
   id: "guitar",
   title: "Guitar",
-  icon: "guitar",
+  about: "Ear training",
   path: "/guitar",
   key: "e",
   nav: { group: 4, phone: "more" },

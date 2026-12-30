@@ -1,4 +1,4 @@
-/* Home screen styles. Values come from docs/design/README.md; the phone layout is below 900 px. */
+/* Home screen styles. Values come from docs/design/README.md; web/lib/use-media.ts has the sizes. */
 
 /* Atkinson Hyperlegible Next (SIL OFL, web/fonts/OFL.txt), weights 200–800, bundled so every
    device draws the same font. Split as Google Fonts does: Latin, then accented Latin. */
@@ -30,26 +30,28 @@
   --text: #fdf6ea;
   --text-2: #a4afdf;
   --text-3: #929ccc;
-  --panel: #1a2247;
+  --panel: #20284d;
   --fill: #1a2247;
   --line-2: #2a3259;
   --line-3: #394169;
   --control: #434c74;
   --accent: #ffd98f;
+  --side: #0b102b;
+  --pine: #9db8ff;
   --warn: #ff9f0a;
   --now: #ff453a;
   --bad: #ff8881;
   --link: #8ab4ff;
-  --gutter: 64px;
+  --gutter: 40px;
   /* The type scale (docs/design/README.md). Every font-size is one of these; the phone redefines
      a token rather than an element, so text of one role is one size everywhere. */
-  --type-caption: 11px;
-  --type-footnote: 13px;
-  --type-body: 15px;
-  --type-headline: 17px;
+  --type-caption: 12px;
+  --type-footnote: 14px;
+  --type-body: 16px;
+  --type-headline: 18px;
   --type-title: 22px;
   --type-large: 28px;
-  --type-display: 34px;
+  --type-display: 32px;
   --type-hero: 48px;
 }
 
@@ -64,7 +66,7 @@ body {
   color: var(--text);
   font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   font-size: var(--type-body);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   /* As in an app: no grey flash on a tap, and no double-tap zoom (pinch still zooms). */
@@ -109,60 +111,174 @@ h2 {
   padding-bottom: 64px;
 }
 
-.section-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
 /* ---- Panels (docs/scenery.md): the title sits on the scene, the rest on solid panels ---- */
+
+.page {
+  padding: 0 var(--gutter) 40px;
+}
 
 .page-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin: 0 32px 24px;
-  padding: calc(32px + env(safe-area-inset-top)) 8px 0;
+  gap: 24px;
+  /* The panels start here whatever the words' length, over the foot of the scene. */
+  min-height: 236px;
+  padding: 36px 0 24px;
+}
+
+.page-name {
+  margin: 0 0 8px;
+  font-weight: 600;
 }
 
 .page-head h1 {
+  max-width: 580px;
   margin: 0;
-  font-size: var(--type-display);
+  font-size: var(--type-hero);
   font-weight: 700;
+  line-height: 1;
   letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-/* Small labels beside a title cross the painting, so they take the full text colour. */
-.page-head .muted,
-.page-head .range-label {
-  color: var(--text);
-  text-shadow: 0 0 6px var(--bg);
+.page-detail {
+  margin: 12px 0 0;
 }
 
-.health-page > .section,
-.activity > .section,
-.list-index,
-.list,
-.lift-index,
-.lift-screen,
-.habit-card,
-.habit-panel,
-.settings-sections,
-.settings-pane {
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+.span-2 {
+  grid-column: span 2;
+}
+
+.span-3 {
+  grid-column: 1 / -1;
+}
+
+.panel {
   /* Inputs, selected rows and boxes are cut out of the panel. */
   --fill: var(--bg);
-  border-radius: 18px;
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 16px;
   background: var(--panel);
 }
 
-.health-page > .section,
-.activity > .section {
-  margin: 0 32px 20px;
-  padding: 28px 32px 32px;
-  border-bottom: 0;
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.panel-title :is(h2, h3) {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--type-headline);
+  font-weight: 600;
+}
+
+/* Panels that belong together, under a heading a step above theirs. */
+.group + .group {
+  margin-top: 36px;
+}
+
+.group-title {
+  margin: 0 0 14px;
+  font-size: var(--type-title);
+  font-weight: 700;
+}
+
+.panel-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+/* Four don't fit side by side here, and three would leave one alone on a row. */
+@media (max-width: 1199px) {
+  .panel-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 14px;
+}
+
+.big-value {
+  font-size: var(--type-display);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.big-note {
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+}
+
+/* A name and a value on one line, with a line over it. */
+.line-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--line-2);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+}
+
+.line-value {
+  flex: none;
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+}
+
+.panel-link {
+  color: var(--accent);
+  font-size: var(--type-footnote);
+  text-decoration: none;
+}
+
+.big-note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+
+/* The other screens' boxes that sit straight on the ground. */
+.lift-index,
+.lift-screen,
+.habit-card,
+.habit-panel {
+  --fill: var(--bg);
+  border-radius: 16px;
+  background: var(--panel);
 }
 
 /* ---- Focus ---- */
@@ -171,8 +287,8 @@ h2 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  /* The scene is 520 px: the road starts inside it and its labels run onto the ground. */
-  min-height: 580px;
+  /* The road starts inside the scene and its labels run onto the ground. */
+  min-height: 660px;
 }
 
 .focus-head {
@@ -226,14 +342,14 @@ h2 {
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
-  height: 90px;
+  height: 110px;
 }
 
 /* The ground carries on under the drawing, behind the labels. */
 .road::before {
   content: "";
   position: absolute;
-  inset: 89px 0 0;
+  inset: 109px 0 0;
   background: var(--bg);
 }
 
@@ -280,6 +396,15 @@ h2 {
   height: 26px;
   margin: -5px 0;
   background: var(--accent);
+}
+
+.road-pine {
+  position: absolute;
+  fill: none;
+  stroke: var(--pine);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transform: translateX(-50%);
 }
 
 .road-walker {
@@ -362,6 +487,10 @@ button.road-label {
   font-size: var(--type-body);
   font-weight: 600;
   text-decoration: none;
+}
+
+.pill-button:disabled {
+  opacity: 0.4;
 }
 
 .pill-button {
@@ -639,7 +768,7 @@ button.road-label {
   padding: 0 20px;
   border: 0;
   border-radius: 22px;
-  background: var(--text);
+  background: var(--accent);
   color: var(--bg);
   font-size: var(--type-body);
   font-weight: 600;
@@ -720,367 +849,289 @@ button.link {
   cursor: default;
 }
 
-.ring.sm {
-  width: 15px;
-  height: 15px;
-}
-
-.hollow {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid var(--text-3);
-  flex: none;
-}
-
 /* All-day events: a hollow square in the calendar's colour, beside round task markers. */
-.hollow.all-day,
-.agenda-marker.all-day {
-  border-radius: 2px;
-  border-width: 1.5px;
+
+/* ---- Under the road: tasks, reminders, habits ---- */
+
+.today-capture {
+  padding: 0 var(--gutter);
 }
 
-/* ---- Calendar ---- */
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 56px;
-  align-items: start;
-}
-
-.calendar-grid.full {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* Earlier hours sit above the top, scrolled out of view. Padding matches SCROLL_PAD_PX. */
-.timeline-scroll {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 10px 0;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-3) transparent;
-}
-
-.timeline {
-  position: relative;
-  margin-left: 48px;
-}
-
-/* All-day events, in a row above the Day timeline. */
-.all-day-row {
-  list-style: none;
-  margin: 0 0 16px 48px;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.all-day-event {
+.today-tally {
   display: flex;
   justify-content: space-between;
+  margin: 0 var(--gutter) 14px;
+  border-top: 1px solid var(--line-3);
+}
+
+.today-tally a {
+  line-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.today-tally span {
+  color: var(--accent);
+}
+
+.today-trouble {
+  display: block;
+  margin: 8px 4px 0;
+  color: var(--warn);
+  font-size: var(--type-footnote);
+}
+
+.today-lists {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 20px var(--gutter) 36px;
+}
+
+.today-list p {
+  margin: 8px 0;
+}
+
+.tick-row {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  border-radius: 6px;
-  padding: 3px 10px;
-  font-size: var(--type-footnote);
-  line-height: 18px;
+  min-height: 40px;
 }
 
-.hour-label {
-  position: absolute;
-  left: -48px;
-  transform: translateY(-50%);
-  font-size: var(--type-caption);
-  color: var(--text-3);
-}
-
-.hour-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--line-2);
-}
-
-.reminder-guide {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px dashed var(--line-3);
-}
-
-.event {
-  position: absolute;
-  border-radius: 6px;
-  padding: 6px 10px;
-  overflow: hidden;
-  font-size: var(--type-footnote);
-  line-height: 18px;
-}
-
-.event-detail {
-  line-height: 16px;
-}
-
-.event.one-line {
-  padding: 3px 10px;
-}
-
-/* A calendar event that opens the event panel. */
-.event[role="button"],
-.all-day-event[role="button"],
-.week-event[role="button"],
-.week-dated [role="button"],
-.agenda-row[role="button"] {
+label.tick-row {
   cursor: pointer;
 }
 
-.event[role="button"]:focus-visible,
-.all-day-event[role="button"]:focus-visible,
-.week-event[role="button"]:focus-visible,
-.week-dated [role="button"]:focus-visible,
-.agenda-row[role="button"]:focus-visible {
-  outline: 2px solid var(--control);
-  outline-offset: 1px;
+.tick-row .ring {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  box-shadow: none;
 }
 
-.event-title {
-  font-weight: 600;
+.tick-row .ring:checked,
+.today-list .tick-row .ring:checked {
+  box-shadow: none;
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
-/* A located place in an event block: a link to Apple Maps, in the block's own text colour. */
-.event-place {
-  color: inherit;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-}
-
-.reminder {
-  position: absolute;
-  left: 64%;
-  right: 0;
-  transform: translateY(-50%);
-  height: 32px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 1px dashed var(--control);
-  border-radius: 16px;
-  background: var(--bg);
+.tick-note {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-2);
   font-size: var(--type-footnote);
 }
 
-.reminder.done .reminder-text,
+.tick-note.late {
+  color: var(--accent);
+}
+
+.tick-row.done .ell,
 .week-reminder.done .ell,
-.week-dated .done .ell,
-.agenda-row.done .agenda-text {
+.week-untimed .done {
   color: var(--text-3);
   text-decoration: line-through;
 }
 
-.reminder-text {
-  flex: 1;
-  min-width: 0;
+.today-habit {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
 }
 
-.now-line {
-  position: absolute;
-  left: -6px;
-  right: 0;
-  height: 2px;
-  background: var(--now);
-}
-
-.empty-day {
-  position: absolute;
-  left: 0;
-  width: 62%;
-  top: 50%;
-  font-size: var(--type-body);
-  color: var(--text-3);
-}
-
-/* Week, desktop */
-
-.week {
-  display: flex;
-  gap: 8px;
-}
-
-.week-hours {
-  width: 28px;
+/* As wide as a tick box, so names line up across Today's lists. */
+.tomorrow-mark {
   flex: none;
-  position: relative;
-  font-size: var(--type-caption);
-  color: var(--text-3);
+  width: 6px;
+  height: 22px;
+  margin: 0 6px;
+  border-radius: 3px;
 }
 
-.week-cols {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+/* Outlined, as reminders are in the week. */
+.tomorrow-mark.reminder {
+  border: 1.5px solid var(--text-2);
 }
 
-.week-col {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.habit-tick {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--habit-color);
+  border-radius: 50%;
 }
 
-.week-day {
-  height: 28px;
-  padding: 0 4px;
-  font-size: var(--type-footnote);
+.today-habit[aria-pressed="true"] .habit-tick {
+  background: var(--habit-color);
+}
+
+.today-habit[aria-pressed="true"] .ell {
   color: var(--text-2);
 }
 
+.week-ahead {
+  padding: 0 var(--gutter) 40px;
+}
+
+.event-name {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.event-name {
+  cursor: pointer;
+}
+
+/* ---- Week (docs/scenery.md): a panel per day with the hours down it; cards on the phone ---- */
+
+.week-grid {
+  display: grid;
+  grid-template-columns: 20px repeat(var(--days), minmax(0, 1fr));
+  gap: 12px;
+}
+
+.week-hours {
+  position: relative;
+  align-self: end;
+  padding-bottom: 12px;
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+}
+
+.week-hours > div {
+  position: relative;
+}
+
+.week-hours span {
+  position: absolute;
+  transform: translateY(-50%);
+}
+
+.week-day {
+  min-width: 0;
+  padding: 12px 6px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
 .week-day.today {
-  color: var(--text);
+  --line-2: var(--control);
+  background: color-mix(in srgb, var(--panel), var(--text) 12%);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.week-day h2 {
+  font-size: var(--type-body);
+  padding: 0 6px;
   font-weight: 600;
 }
 
-.week-dated {
-  height: 50px;
-  padding: 0 2px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow: hidden;
+.week-day.today h2 {
+  color: var(--accent);
 }
 
-.week-dated div {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  font-size: var(--type-caption);
+.week-untimed {
+  height: calc(var(--untimed) * 24px + 14px);
+  padding: 4px 6px 0;
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+  line-height: 24px;
+}
+
+.week-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
 }
 
 .week-body {
-  margin-top: 6px;
   position: relative;
+}
+
+.week-line {
+  position: absolute;
+  inset-inline: 6px;
+  height: 1px;
+  background: var(--line-2);
 }
 
 .week-event {
   position: absolute;
-  border-radius: 4px;
-  padding: 3px 6px;
-  font-size: var(--type-caption);
-  line-height: 14px;
   overflow: hidden;
+  border-radius: 9px;
+  color: var(--bg);
+  font-size: var(--type-footnote);
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.week-event.past {
+  color: var(--text);
+}
+
+.week-event.pending {
+  opacity: 0.6;
+}
+
+.week-event .event-name {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  padding: 4px 10px;
 }
 
 .week-event-detail {
-  color: var(--text-2);
+  font-weight: 400;
 }
 
 .week-reminder {
   position: absolute;
-  left: 10%;
-  right: 2px;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 24px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--text-2);
+  border-radius: 12px;
+  /* Centred on its time, so one just before an event leaves the event's title clear. */
   transform: translateY(-50%);
-  height: 20px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 6px;
-  border-radius: 10px;
-  border: 1px dashed var(--control);
-  background: var(--bg);
-  font-size: var(--type-caption);
-}
-
-.week-reminder .hollow {
-  width: 8px;
-  height: 8px;
-}
-
-/* Week, phone */
-
-.day-strip {
-  display: flex;
-  gap: 4px;
-}
-
-.day-strip button {
-  flex: 1;
-  min-width: 0;
-  height: 64px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text-2);
-  cursor: pointer;
-}
-
-.day-strip button[aria-pressed="true"] {
-  background: var(--control);
-  color: var(--text);
-}
-
-.day-strip .dow {
-  font-size: var(--type-caption);
-}
-
-.day-strip .num {
-  font-size: var(--type-headline);
-}
-
-.day-strip .dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 2px;
-}
-
-.agenda {
-  display: flex;
-  flex-direction: column;
-  margin-top: 16px;
-}
-
-.agenda-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  border-bottom: 1px solid var(--line-2);
-  font-size: var(--type-body);
-}
-
-.agenda-time {
-  width: 44px;
+  background: var(--panel);
   font-size: var(--type-footnote);
-  color: var(--text-3);
-  flex: none;
 }
 
-.agenda-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.week-now {
+  position: absolute;
+  inset-inline: -6px;
+  height: 2px;
+  background: var(--accent);
 }
 
-.agenda-detail {
-  font-size: var(--type-footnote);
-  color: var(--text-3);
-}
-
-.agenda-marker {
-  width: 10px;
-  height: 10px;
+.week-now::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--text);
   border-radius: 50%;
-  border: 1.5px solid;
-  flex: none;
+  background: var(--accent);
 }
-
-/* ---- Tasks ---- */
 
 .tasks {
   display: flex;
@@ -1109,141 +1160,123 @@ button.link {
   outline: none;
 }
 
-.task-group h3 {
-  margin: 0 0 2px;
+/* ---- Health trends (components/health.tsx) ---- */
+
+.strap-status {
+  margin: 0;
   font-size: var(--type-footnote);
-  font-weight: 500;
-  color: var(--text-2);
 }
 
-.task-group.overdue h3,
-.task-meta.late {
-  color: var(--warn);
-}
-
-.task-group.someday h3 {
-  color: var(--text-3);
-}
-
-.task-row {
+.focus-numbers {
   display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 44px;
-  border-bottom: 1px solid var(--line-2);
-  cursor: pointer;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
 }
 
-.task-text {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--type-body);
-}
-
-.task-row.done .task-text {
-  color: var(--text-3);
-  text-decoration: line-through;
-}
-
-.task-meta {
+.health-status {
+  flex-basis: 100%;
   font-size: var(--type-footnote);
-  color: var(--text-3);
+  text-align: right;
 }
 
-/* ---- Health ---- */
-
-.health-title {
-  display: flex;
-  gap: 16px;
-  align-items: baseline;
+.health-status p {
+  display: inline;
 }
 
-.range-label {
-  font-size: var(--type-body);
-  color: var(--text-3);
+.health-status .strap-status::before {
+  content: " · ";
 }
 
-.synced,
-.battery {
-  white-space: nowrap;
-}
-
-.synced::before,
 .battery::before {
   content: " · ";
 }
 
-.health-cols {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 72px;
-  margin-top: 28px;
-}
-
-.health-col {
+.trend {
   display: flex;
   flex-direction: column;
-  gap: 48px;
 }
 
-.health-group {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+.trend-chart {
+  margin: auto 0 0;
 }
 
-.metric {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: 24px;
-  align-items: center;
-}
-
-.metric-text,
-.metric-text > span {
-  display: block;
-}
-
-/* Home's sleep rows go to the night: a plain row that happens to be a button. */
-.metric.opens {
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.metric-name {
-  font-size: var(--type-footnote);
-  color: var(--text-2);
-}
-
-.metric-value {
-  font-size: var(--type-display);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  margin-top: 2px;
-}
-
-.metric-value .unit {
-  font-size: var(--type-body);
-}
-
-.metric-delta {
-  font-size: var(--type-footnote);
-  margin-top: 2px;
-}
-
-.metric svg {
+.trend-chart svg {
   display: block;
   width: 100%;
-  height: 88px;
+  height: 84px;
   /* The latest-day dot sits on the right edge. */
   overflow: visible;
+}
+
+.trend.span-2 .trend-chart svg {
+  height: 168px;
+}
+
+.trend-chart figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--text-2);
+  font-size: var(--type-caption);
+}
+
+.trend-band {
+  fill: var(--trend);
+  fill-opacity: 0.1;
+}
+
+.trend-area {
+  fill: var(--trend);
+  fill-opacity: 0.18;
+}
+
+.trend-line,
+.trend-latest {
+  fill: none;
+  stroke: var(--trend);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend-latest {
+  stroke-width: 12;
+}
+
+.stage-bar {
+  display: flex;
+  gap: 3px;
+  height: 22px;
+  margin: 4px 0 14px;
+}
+
+.stage-bar span {
+  flex-basis: 0;
+  border-radius: 4px;
+}
+
+.stage-list {
+  margin: 0;
+}
+
+.stage-list div {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+}
+
+.stage-list dt span {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 10px;
+  border-radius: 3px;
+}
+
+.stage-list dd {
+  margin: 0;
 }
 
 .visually-hidden {
@@ -1257,60 +1290,16 @@ button.link {
 
 /* ---- Settings ---- */
 
-.settings {
-  padding-bottom: env(safe-area-inset-bottom);
+.line-value.lit {
+  color: var(--accent);
 }
 
-.settings-back {
-  display: inline-flex;
-  align-items: center;
-  height: 44px;
-  color: var(--link);
-  font-size: var(--type-body);
-  text-decoration: none;
-}
-
-.settings-grid {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-  padding: 0 32px 32px;
-}
-
-.settings h1 {
-  margin: 0 0 20px;
-  font-size: var(--type-large);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.settings-sections {
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.settings-sections a {
-  display: flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 10px;
-  color: var(--text-2);
-  font-size: var(--type-body);
-  text-decoration: none;
-}
-
-.settings-sections a[aria-current="page"] {
-  background: var(--fill);
-  color: var(--text);
+.panel > .soft-button {
+  margin-top: 10px;
 }
 
 .settings-pane {
   max-width: 784px;
-  padding: 28px 32px 32px;
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -1860,14 +1849,10 @@ button.link {
 @media (max-width: 899px) {
   :root {
     --gutter: 20px;
-    /* Under iOS sizes, which read large on a dense dashboard. */
-    --type-footnote: 12px;
-    --type-body: 14px;
     --type-headline: 16px;
-    --type-title: 18px;
-    --type-large: 30px;
-    --type-display: 22px;
-    --type-hero: 30px;
+    --type-title: 20px;
+    --type-large: 28px;
+    --type-hero: 32px;
   }
 
   .capture-row {
@@ -1880,39 +1865,67 @@ button.link {
     display: none;
   }
 
+  .page {
+    padding: 0 14px 14px;
+  }
+
   .page-head {
-    margin: 0 20px 16px;
-    padding: calc(20px + env(safe-area-inset-top)) 0 0;
+    flex-direction: column;
+    gap: 14px;
+    min-height: calc(180px + env(safe-area-inset-top));
+    padding: calc(24px + env(safe-area-inset-top)) 6px 20px;
   }
 
-  .health-page > .section,
-  .activity > .section {
-    margin: 0 12px 12px;
-    padding: 18px 16px 20px;
+  .page-actions {
+    justify-content: flex-start;
   }
 
-  .settings-pane {
-    padding: 18px 16px;
+  .panels {
+    display: flex;
+    flex-direction: column;
   }
 
-  .settings.phone {
-    padding: calc(20px + env(safe-area-inset-top)) 12px 24px;
+  .today-lists {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 14px 28px;
   }
 
-  .settings.phone h1 {
-    margin: 0 8px 16px;
+  .tick-row,
+  .today-habit {
+    min-height: 44px;
   }
 
-  .settings.phone .settings-sections {
-    padding: 0 16px;
+  .health-status {
+    text-align: left;
   }
 
-  .settings.phone .settings-sections a {
-    height: 56px;
-    padding: 0;
-    border-bottom: 1px solid var(--line-2);
-    border-radius: 0;
-    color: var(--text);
+  .panel-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .panel-row .panel {
+    padding: 14px;
+  }
+
+  .focus-numbers {
+    align-self: stretch;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .focus-detail,
+  .strap-status {
+    color: var(--text-2);
+  }
+
+  .today-capture .strap-status {
+    padding: 4px;
+  }
+
+  .focus-detail {
+    font-size: var(--type-body);
   }
 
   .settings-row {
@@ -1965,9 +1978,27 @@ button.link {
     padding-top: calc(20px + env(safe-area-inset-top));
   }
 
+  /* Each number over its label, so the four read at a glance. */
   .numbers {
-    gap: 14px;
+    justify-content: space-between;
+    gap: 12px;
     padding: 0;
+  }
+
+  .numbers div {
+    flex-direction: column-reverse;
+    gap: 0;
+  }
+
+  .numbers dt {
+    color: var(--text-2);
+    font-size: var(--type-footnote);
+  }
+
+  .numbers dd {
+    font-size: var(--type-large);
+    font-weight: 700;
+    line-height: 1.15;
   }
 
   .road.phone {
@@ -2058,54 +2089,10 @@ button.link {
     padding: 24px var(--gutter);
   }
 
-  .section-head {
-    margin-bottom: 16px;
-  }
-
   .segmented button {
     height: 38px;
     min-width: 44px;
     padding: 0 12px;
-  }
-
-  .calendar-grid {
-    display: block;
-  }
-
-  .timeline-scroll {
-    margin: 8px 0 12px;
-  }
-
-  .timeline {
-    margin-left: 28px;
-  }
-
-  .all-day-row {
-    margin: 8px 0 16px 28px;
-  }
-
-  .hour-label {
-    left: -28px;
-  }
-
-  .reminder {
-    left: 54%;
-    height: 44px;
-    gap: 6px;
-    padding: 0 8px;
-    border-radius: 12px;
-  }
-
-  .reminder-body {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .reminder-body .reminder-time {
-    font-size: var(--type-caption);
-    line-height: 14px;
-    color: var(--text-3);
   }
 
   .ring {
@@ -2118,98 +2105,62 @@ button.link {
     box-shadow: inset 0 0 0 4px var(--bg);
   }
 
-  .ring.sm {
-    width: 18px;
-    height: 18px;
-  }
-
-  .task-row {
-    min-height: 48px;
-  }
-
   .tasks {
     gap: 18px;
-  }
-
-  .health-cols {
-    display: block;
-    margin-top: 20px;
-  }
-
-  .health-group {
-    gap: 18px;
-    padding-bottom: 20px;
-  }
-
-  .metric {
-    display: block;
-  }
-
-  .metric-row {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-
-  .metric-row .metric-name {
-    flex: 1;
-    font-size: var(--type-body);
-  }
-
-  .metric-row .metric-value {
-    min-width: 76px;
-    text-align: right;
-    margin: 0;
-  }
-
-  .metric-row .metric-value .unit {
-    font-size: var(--type-footnote);
-    margin-left: 2px;
-  }
-
-  .metric svg {
-    height: 44px;
-    margin-top: 6px;
-  }
-
-  .health-title {
-    display: block;
-  }
-
-  .range-label {
-    font-size: var(--type-footnote);
-    margin-top: 2px;
-  }
-
-  .synced {
-    display: block;
-  }
-
-  .synced::before {
-    content: none;
   }
 }
 
 /* ---- Activity ---- */
 
-.section-link {
-  font-size: var(--type-body);
-  color: var(--accent);
-  text-decoration: none;
-}
-
 .activity {
-  padding-bottom: env(safe-area-inset-bottom);
-  --accent: #64d2ff;
-  --walk: #66d4cf;
-  --walk-fill: #1e3b3a;
+  --walk: #8fdcc3;
+  --walk-fill: color-mix(in srgb, var(--walk) 25%, var(--panel));
 }
 
-.activity-title {
+.day-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+  text-align: center;
+}
+
+.day-bar-room {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  align-items: flex-end;
+  height: 100px;
+  margin-bottom: 6px;
+}
+
+.day-bar-room span {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px;
+  background: var(--bar);
+  opacity: 0.5;
+}
+
+.day-bars .today {
+  color: var(--text);
+}
+
+.day-bars .today span {
+  opacity: 1;
+}
+
+.goal-bar {
+  height: 18px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--control);
+}
+
+.goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--walk);
 }
 
 .link-button {
@@ -2221,12 +2172,6 @@ button.link {
   padding: 0;
   cursor: pointer;
   text-align: left;
-}
-
-.activity-range {
-  display: flex;
-  align-items: center;
-  gap: 16px;
 }
 
 .activity-totals,
@@ -2276,7 +2221,7 @@ button.link {
 .activity-body {
   display: flex;
   flex-wrap: wrap;
-  gap: 48px;
+  gap: 8px 48px;
   align-items: flex-start;
 }
 
@@ -2291,7 +2236,15 @@ button.link {
   scroll-margin-top: calc(16px + env(safe-area-inset-top));
 }
 
-.panel-head {
+.activity-body > .panel-title {
+  flex-basis: 100%;
+}
+
+.act-panel h2 {
+  font-size: var(--type-headline);
+}
+
+.act-panel-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -2301,12 +2254,12 @@ button.link {
 
 .act-heading {
   margin: 20px 0 4px;
-  font-size: var(--type-footnote);
-  font-weight: 600;
-  color: var(--text-2);
   display: flex;
   align-items: center;
   gap: 8px;
+  color: var(--text);
+  font-size: var(--type-body);
+  font-weight: 600;
 }
 
 .day-group:first-child .act-heading {
@@ -2501,7 +2454,7 @@ button.link {
 
 .chip.walk {
   background: var(--walk-fill);
-  color: #9ee6e1;
+  color: var(--text);
   font-weight: 400;
 }
 
@@ -2547,7 +2500,7 @@ button.link {
 }
 
 .bar.walk {
-  background: #2e6e6a;
+  background: color-mix(in srgb, var(--walk) 55%, var(--panel));
 }
 
 .quarter-labels {
@@ -2576,7 +2529,7 @@ button.link {
 }
 
 .swatch.walk {
-  background: #2e6e6a;
+  background: color-mix(in srgb, var(--walk) 55%, var(--panel));
 }
 
 /* The month's chips name themselves; the phone's dots need the legend. */
@@ -2648,7 +2601,7 @@ button.link {
 
 .hr-line {
   fill: none;
-  stroke: #ff7eb6;
+  stroke: #f7a3bd;
   stroke-width: 1.75;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -2680,15 +2633,6 @@ button.link {
     row-gap: 20px;
   }
 
-  .activity .section-head {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .activity-range {
-    justify-content: space-between;
-  }
-
   .month-day {
     min-height: 52px;
     padding: 6px 4px;
@@ -2716,7 +2660,7 @@ button.link {
   }
 
   .month-day .chip.walk {
-    background: #2e6e6a;
+    background: color-mix(in srgb, var(--walk) 55%, var(--panel));
   }
 
   .month .legend {
@@ -2733,7 +2677,7 @@ button.link {
   }
 }
 
-/* ---- Navigation: the sidebar, the icon rail under 1200 px, the phone's tab bar, More ---- */
+/* ---- Navigation: the sidebar, and the phone's tab bar ---- */
 
 .frame {
   display: flex;
@@ -2753,13 +2697,13 @@ button.link {
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
-  height: 300px;
+  height: 330px;
   overflow: hidden;
   pointer-events: none;
 }
 
 .scenery.tall {
-  height: 520px;
+  height: 600px;
 }
 
 .scenery svg {
@@ -2788,13 +2732,15 @@ button.link {
 .sidebar {
   position: sticky;
   top: 0;
-  width: 220px;
+  width: 160px;
   height: 100dvh;
   flex: none;
-  padding: 20px 12px;
+  padding: 28px 14px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 2px;
+  overflow-y: auto;
+  background: var(--side);
 }
 
 .sidebar-group {
@@ -2808,19 +2754,17 @@ button.link {
 }
 
 .sidebar a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
-  color: var(--text-2);
-  font-size: var(--type-body);
+  height: 44px;
+  flex: none;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--text);
+  line-height: 44px;
   text-decoration: none;
 }
 
 .sidebar a:hover {
-  color: var(--text);
+  background: var(--panel);
 }
 
 .sidebar a[aria-current="page"] {
@@ -2828,50 +2772,42 @@ button.link {
   color: var(--bg);
 }
 
-.sidebar .icon {
-  flex: none;
+/* More, the phone's other pages (modules/more.tsx) */
+.more-pages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-@media (max-width: 1199px) {
-  .sidebar {
-    width: 64px;
-    padding: 20px 10px;
-    align-items: center;
-  }
+.more-pages a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
 
-  .sidebar a {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-    border-radius: 10px;
-  }
+.more-name {
+  font-size: var(--type-headline);
+  font-weight: 600;
+}
 
-  .sidebar-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.more-about {
+  color: var(--text-2);
+  font-size: var(--type-footnote);
 }
 
 .tab-bar {
   position: fixed;
-  left: calc(16px + env(safe-area-inset-left));
-  right: calc(16px + env(safe-area-inset-right));
-  bottom: calc(14px + env(safe-area-inset-bottom));
+  inset: auto 0 0;
   z-index: 20;
-  height: 64px;
   display: flex;
-  align-items: center;
-  padding: 0 6px;
-  border-radius: 32px;
-  background: color-mix(in srgb, var(--fill) 86%, transparent);
-  border: 1px solid var(--line-2);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-top: 1px solid var(--line-3);
+  background: var(--bg);
   /* A long press on a tab is a tap held, not a link preview or a text selection. */
   -webkit-touch-callout: none;
   user-select: none;
@@ -2880,14 +2816,11 @@ button.link {
 
 .tab-bar a {
   flex: 1;
-  height: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  color: var(--text-2);
-  font-size: var(--type-caption);
+  height: 54px;
+  color: var(--text);
+  font-size: var(--type-footnote);
+  line-height: 54px;
+  text-align: center;
   text-decoration: none;
 }
 
@@ -2896,6 +2829,10 @@ button.link {
 }
 
 @media (max-width: 899px) {
+  .scenery {
+    height: calc(230px + env(safe-area-inset-top));
+  }
+
   .scenery.tall {
     height: calc(330px + env(safe-area-inset-top));
   }
@@ -2910,73 +2847,57 @@ button.link {
 
   /* Room for the tab bar under the last row of every page. */
   .frame-page {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
-}
-
-.more {
-  padding: calc(56px + env(safe-area-inset-top)) var(--gutter) 28px;
-}
-
-.more h1 {
-  margin: 0 0 12px;
-  font-size: var(--type-large);
-  font-weight: 700;
-}
-
-.more a {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 52px;
-  border-bottom: 1px solid var(--line-2);
-  color: var(--text);
-  font-size: var(--type-body);
-  text-decoration: none;
-}
-
-.more .icon {
-  color: var(--text-2);
 }
 
 /* ---- Lists (docs/lists.md): the lists beside the open one; one at a time on the phone ---- */
 
-.lists {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 0 20px;
-  align-items: start;
-  padding: 0 32px 32px;
-}
-
-.lists > .page-head,
-.lifting > .page-head {
-  grid-column: 1 / -1;
-  margin-inline: 0;
-}
-
-.list-index {
-  padding: 16px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.list-index nav {
+  margin: 0 -10px 14px;
 }
 
 .list-index a {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px;
-  border-radius: 8px;
-  color: var(--text-2);
-  font-size: var(--type-body);
+  border-radius: 10px;
+  color: var(--text);
   text-decoration: none;
 }
 
 .list-index a[aria-current="page"] {
-  background: var(--fill);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.list-index a[aria-current="page"] .list-count {
+  color: inherit;
+}
+
+/* The page's main button, and a quieter one. */
+.main-button,
+.soft-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--control);
   color: var(--text);
+  font-size: var(--type-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.main-button {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
 }
 
 /* Under Tasks, which is pinned above the lists. */
@@ -2989,39 +2910,24 @@ button.link {
 .list-count {
   margin-left: auto;
   font-size: var(--type-footnote);
-  color: var(--text-3);
-}
-
-.list-new {
-  margin-top: 10px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 0;
-  background: none;
   color: var(--text-2);
-  font-size: var(--type-body);
-  text-align: left;
-  cursor: pointer;
-}
-
-.list-new-form {
-  margin-top: 10px;
-  padding: 0 4px;
-}
-
-.list {
-  padding: 28px 40px 40px;
 }
 
 .list-head {
   display: flex;
   align-items: baseline;
-  gap: 14px;
+  gap: 12px;
 }
 
 .list-head h2 {
-  font-size: var(--type-large);
+  color: var(--text);
+  font-size: var(--type-title);
   font-weight: 700;
+}
+
+.list-left {
+  color: var(--text-2);
+  font-size: var(--type-footnote);
 }
 
 .list-path {
@@ -3031,15 +2937,15 @@ button.link {
 }
 
 .list-add {
-  margin: 16px 0 6px;
+  margin: 12px 0 8px;
 }
 
 .list-input {
   width: 100%;
-  height: 40px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 22px;
   background: var(--fill);
   font-size: var(--type-body);
   outline: none;
@@ -3061,10 +2967,10 @@ button.link {
   align-items: center;
   gap: 8px;
   max-width: 180px;
-  height: 40px;
-  padding: 0 12px 0 14px;
+  height: 44px;
+  padding: 0 14px 0 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 22px;
   background: var(--fill);
   color: var(--text-2);
   font-size: var(--type-footnote);
@@ -3176,10 +3082,10 @@ button.link {
 
 .list-section h3,
 .list-done-head {
-  margin: 22px 0 4px;
-  font-size: var(--type-footnote);
-  font-weight: 400;
-  color: var(--text-3);
+  margin: 18px 0 4px;
+  color: var(--text);
+  font-size: var(--type-body);
+  font-weight: 600;
 }
 
 .list-item {
@@ -3190,7 +3096,6 @@ button.link {
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--fill);
   background: none;
   font-size: var(--type-body);
   text-align: left;
@@ -3198,6 +3103,10 @@ button.link {
 }
 
 .list-item .ring {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--text);
+  border-radius: 4px;
   pointer-events: none;
 }
 
@@ -3210,22 +3119,25 @@ button.link {
 }
 
 .list-item.done .ring {
-  background: var(--text-3);
-  border-color: var(--text-3);
-  box-shadow: inset 0 0 0 3px var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .list-note {
   margin-left: auto;
   font-size: var(--type-footnote);
-  color: var(--text-3);
+  color: var(--text-2);
+}
+
+.list-note.late {
+  color: var(--accent);
 }
 
 .list-row {
   position: relative;
   display: flex;
   align-items: center;
-  border-bottom: 1px solid var(--fill);
+  border-top: 1px solid var(--line-2);
 }
 
 .list-row .list-item {
@@ -3238,11 +3150,11 @@ button.link {
    the tick, so the rings stay in line with the add box. */
 .list-grip {
   position: absolute;
-  left: -34px;
+  left: -20px;
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
+  width: 20px;
   height: 32px;
   padding: 0;
   border: 0;
@@ -3339,64 +3251,17 @@ button.link {
   text-decoration: none;
 }
 
-.lists.phone,
 .lifting.phone {
   display: block;
   padding: calc(20px + env(safe-area-inset-top)) 12px 24px;
 }
 
-.lists.phone > .page-head,
-.lifting.phone > .page-head {
-  margin: 0 8px 16px;
-  padding: 0;
-}
-
-.lists.phone .list-index {
-  padding: 8px 16px;
-}
-
-.lists.phone .list-head h2 {
-  margin-left: 0;
-}
-
-.lists.phone .list-index a {
-  min-height: 52px;
-  padding: 0;
-  border-bottom: 1px solid var(--line-2);
-  border-radius: 0;
-  color: var(--text);
-}
-
-.lists.phone .list {
-  padding: 12px 16px 24px;
-}
-
-/* Phone rows already have lines between them; space sets Tasks apart. */
-.lists.phone .list-rule {
-  margin: 0 0 20px;
-  border: 0;
-}
-
-.lists.phone .list-new {
-  padding: 0;
-  min-height: 52px;
+.lists.phone .pick-button {
+  max-width: 120px;
 }
 
 .lists.phone .list-path {
   display: none;
-}
-
-.lists.phone .list-input {
-  height: 44px;
-}
-
-.lists.phone .list-item {
-  min-height: 52px;
-}
-
-.lists.phone .pick-button {
-  height: 44px;
-  max-width: 120px;
 }
 
 .lists.phone .pick-menu button {
@@ -3411,69 +3276,7 @@ button.link {
   opacity: 1;
 }
 
-.lists.phone .list-item .ring {
-  width: 24px;
-  height: 24px;
-}
-
-/* ---- Health page ---- */
-
-.title-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.health-page {
-  padding-bottom: env(safe-area-inset-bottom);
-  --sleep: #7d7aff;
-}
-
-.health-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-
-/* The page has the width home splits in two, so each chart gets the full line. */
-@media (min-width: 900px) {
-  .health-rows .metric {
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 40px;
-  }
-
-  .health-rows .metric svg {
-    height: 96px;
-  }
-}
-
-@media (max-width: 899px) {
-  .health-page .page-head {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .health-page .activity-range {
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-
-  .health-rows {
-    gap: 18px;
-  }
-}
-
 /* ---- Night ---- */
-
-.night {
-  --accent: var(--sleep);
-  margin-bottom: 24px;
-}
-
-.night-title {
-  margin: 0;
-  font-size: var(--type-headline);
-  font-weight: 500;
-}
 
 .night-times {
   margin: 4px 0 16px;
@@ -3517,7 +3320,7 @@ button.link {
 }
 
 .hyp-step {
-  stroke: var(--sleep);
+  stroke: var(--text-2);
   stroke-opacity: 0.45;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
@@ -3549,8 +3352,6 @@ button.link {
 .day-step {
   display: flex;
   align-items: center;
-  /* The first chevron lines up with the title. */
-  margin-left: -12px;
 }
 
 .day-step button {
@@ -3581,7 +3382,7 @@ button.link {
 /* ---- Day trace (docs/day-trace.md) ---- */
 
 .day-trace {
-  --hr: #ff7eb6;
+  --hr: #f7a3bd;
   display: flex;
   flex-direction: column;
 }
@@ -3612,15 +3413,15 @@ button.link {
 }
 
 .trace-legend .sleep::before {
-  background: rgb(125 122 255 / 60%);
+  background: rgb(185 165 245 / 60%);
 }
 
 .trace-legend .workout::before {
-  background: rgb(100 210 255 / 60%);
+  background: rgb(255 201 143 / 60%);
 }
 
 .trace-legend .walk::before {
-  background: rgb(102 212 207 / 60%);
+  background: rgb(143 220 195 / 60%);
 }
 
 .trace-legend .not-worn::before {
@@ -3690,15 +3491,15 @@ button.link {
 }
 
 .trace-span.sleep {
-  background: rgb(125 122 255 / 16%);
+  background: rgb(185 165 245 / 16%);
 }
 
 .trace-span.workout {
-  background: rgb(100 210 255 / 16%);
+  background: rgb(255 201 143 / 16%);
 }
 
 .trace-span.walk {
-  background: rgb(102 212 207 / 14%);
+  background: rgb(143 220 195 / 14%);
 }
 
 .trace-span.not-worn {
@@ -3732,11 +3533,11 @@ button.link {
 }
 
 .trace-line.temp {
-  stroke: #ac8e68;
+  stroke: #9cc8ff;
 }
 
 .trace-bars {
-  fill: #64d2ff;
+  fill: #8fdcc3;
 }
 
 /* Inside the plot, so the phone keeps the full width; a backing keeps them over the line. */
@@ -3804,15 +3605,14 @@ button.link {
 
 .habits {
   display: grid;
-  grid-template: "head head" auto "week histories" 1fr / 400px minmax(0, 1fr);
-  gap: 0 20px;
+  grid-template: "head head" auto "week histories" 1fr / 390px minmax(0, 1fr);
+  gap: 0 14px;
   align-items: start;
-  padding: 0 32px 32px;
 }
 
 /* A picked habit's settings go beside the histories, which move below when there's no room. */
 .habits.open {
-  grid-template: "head head head" auto "week histories panel" 1fr / 400px minmax(0, 1fr) 340px;
+  grid-template: "head head head" auto "week histories panel" 1fr / 390px minmax(0, 1fr) 340px;
 }
 
 @media (max-width: 1399px) {
@@ -3821,42 +3621,27 @@ button.link {
         0,
         1fr
       );
-    row-gap: 20px;
+    row-gap: 14px;
   }
 
   .habits.open > .page-head {
-    margin-bottom: 4px;
+    margin-bottom: -14px;
   }
 }
 
 .habits > .page-head {
   grid-area: head;
-  margin-inline: 0;
-}
-
-.page-head p {
-  margin: 4px 0 0;
-  font-size: var(--type-body);
-}
-
-.habit-new {
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--bg);
-  font-size: var(--type-body);
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .habit-card {
   margin: 0;
-  padding: 20px 24px 24px;
+  padding: 18px 20px;
   min-width: 0;
 }
 
 .habit-card h2 {
   margin: 0;
+  color: var(--text);
   font-size: var(--type-headline);
   font-weight: 600;
 }
@@ -3869,8 +3654,8 @@ button.link {
 .habit-histories {
   grid-area: histories;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
 }
 
 .habit-week-head,
@@ -3965,7 +3750,7 @@ button.link {
 }
 
 .habit-title {
-  font-size: var(--type-headline);
+  font-size: var(--type-body);
   font-weight: 600;
 }
 
@@ -3995,7 +3780,8 @@ button.link {
    drops the oldest weeks instead of scrolling. */
 .habit-months {
   display: flex;
-  justify-content: flex-end;
+  /* From the newest week back: the weeks the grid drops wrap to a second line, out of sight. */
+  flex-flow: row-reverse wrap;
   gap: 3px;
   padding-right: 2px;
   height: 18px;
@@ -4015,7 +3801,7 @@ button.link {
 }
 
 .habit-streak-n {
-  font-size: var(--type-large);
+  font-size: var(--type-title);
   font-weight: 700;
   color: var(--text);
 }
@@ -4034,8 +3820,9 @@ button.link {
   display: flex;
   justify-content: flex-end;
   gap: 3px;
-  align-self: center;
-  margin: 0;
+  /* Whole weeks only: a week is 15px, and what doesn't fit falls off the left. */
+  width: calc(round(down, 100% - 1px, 15px) + 1px);
+  margin: 0 0 0 auto;
   padding: 2px;
   border: 0;
   min-width: 0;
@@ -4263,7 +4050,7 @@ button.habit-cell {
   padding: 0 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--text);
+  background: var(--accent);
   color: var(--bg);
   font-size: var(--type-body);
   font-weight: 600;
@@ -4338,22 +4125,10 @@ button.habit-cell {
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
-  padding: calc(20px + env(safe-area-inset-top)) 12px 24px;
 }
 
 .habits.phone > .page-head {
-  margin: 0 8px 4px;
-  padding: 0;
-}
-
-.habits.phone .habit-new {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: var(--type-title);
+  margin-bottom: -12px;
 }
 
 .habits.phone .habit-card {
@@ -4371,6 +4146,7 @@ button.habit-cell {
 }
 
 .habits.phone .habit-panel {
+  margin-top: calc(20px + env(safe-area-inset-top));
   padding: 20px 16px 24px;
 }
 
@@ -4393,77 +4169,107 @@ button.habit-cell {
 }
 
 /* Today's habits, under the focus row: quiet chips that fill with the habit's colour when done. */
-.habit-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 16px var(--gutter);
-  border-bottom: 1px solid var(--line-2);
-}
-
-.habit-chips-head {
-  margin-right: 8px;
-  color: var(--text-2);
-  font-size: var(--type-footnote);
-  text-decoration: none;
-}
-
-.habit-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 14px 0 10px;
-  border: 1px solid var(--line-3);
-  border-radius: 16px;
-  background: var(--fill);
-  font-size: var(--type-footnote);
-  cursor: pointer;
-}
-
-.habit-chip-dot {
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--habit-color);
-  border-radius: 50%;
-}
-
-.habit-chip.done {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--habit-color) 22%, var(--fill));
-  color: var(--text);
-}
-
-.habit-chip.done .habit-chip-dot {
-  background: var(--habit-color);
-}
-
-@media (max-width: 899px) {
-  .habit-chip {
-    height: 44px;
-    border-radius: 22px;
-  }
-}
 
 /* ---- Lifting (docs/lifting.md) ---- */
 
-.lifting {
-  --lift: #40c8e0;
-  --lift-2: #35a6ba;
-  --lift-3: #2b8798;
-  --lift-est: #7fa9b3;
-  --good: #30d158;
-  display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: 0 20px;
-  align-items: start;
-  padding: 0 32px 32px;
+.lifting,
+.lifting-page {
+  --lift: #8fdcc3;
+  --lift-2: #b9a5f5;
+  --lift-3: #ffc98f;
+  --lift-est: var(--accent);
+  --good: #8fdcc3;
 }
 
-/* The log screen has its title inside the first panel. */
-.lifting:not(:has(> .page-head)) {
-  padding-top: 32px;
+.lifting-page .panels {
+  align-items: start;
+}
+
+.lift-list nav {
+  margin: 0 -10px 14px;
+}
+
+.lift-group {
+  margin: 12px 10px 4px;
+  color: var(--accent);
+  font-size: var(--type-footnote);
+  font-weight: 400;
+}
+
+.lift-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lift-link[aria-current="page"] {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.lift-link[aria-current="page"] .line-value {
+  color: inherit;
+}
+
+.lift-panels {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lift-now {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+
+.lift-now p {
+  margin: 0 0 8px;
+}
+
+.lift-label {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  color: var(--text);
+  font-size: var(--type-body);
+  font-weight: 600;
+}
+
+.lift-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+}
+
+.lift-estimate {
+  margin-top: 20px;
+}
+
+.lift-estimate svg {
+  height: 130px;
+}
+
+.lift-note {
+  margin: 12px 0 0;
+  font-size: var(--type-footnote);
+}
+
+.lifting {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 0 14px;
+  align-items: start;
 }
 
 .lift-index {
@@ -4566,11 +4372,6 @@ button.habit-cell {
   font-size: var(--type-footnote);
 }
 
-.lift-next-sets {
-  font-size: var(--type-display);
-  font-weight: 700;
-}
-
 .lift-next-why {
   color: var(--text-2);
 }
@@ -4618,49 +4419,7 @@ button.habit-cell {
   font: inherit;
 }
 
-.lift-last {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--type-footnote);
-}
-
-.lift-chip {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: var(--fill);
-  font-size: var(--type-body);
-}
-
-.lift-chip.warm {
-  color: var(--text-3);
-}
-
 .lift-facts {
-  margin-left: auto;
-}
-
-.lift-hr {
-  color: var(--text-2);
-}
-
-.lift-progress-head {
-  display: flex;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.lift-progress-title {
-  margin: 0;
-  font-size: var(--type-headline);
-  font-weight: 600;
-}
-
-.lift-progress-head .segmented {
   margin-left: auto;
 }
 
@@ -4819,16 +4578,20 @@ button.habit-cell {
   gap: 22px;
 }
 
-.lifting.phone .lift-charts {
+.lifting-page.phone .panels {
+  align-items: stretch;
+}
+
+.lifting-page.phone .lift-now,
+.lifting-page.phone .lift-charts {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.lifting.phone .lift-facts,
 .lifting.phone .lift-path {
   margin-left: 0;
 }
 
-.lifting.phone .lift-records {
+.lifting-page.phone .lift-records {
   gap: 14px 24px;
 }
 
@@ -4837,10 +4600,10 @@ button.habit-cell {
 }
 
 /* The last session shows rest and peak HR; on the phone the table keeps to sets and change. */
-.lifting.phone .lift-history th:nth-child(4),
-.lifting.phone .lift-history td:nth-child(4),
-.lifting.phone .lift-history th:nth-child(5),
-.lifting.phone .lift-history td:nth-child(5) {
+.lifting-page.phone .lift-history th:nth-child(4),
+.lifting-page.phone .lift-history td:nth-child(4),
+.lifting-page.phone .lift-history th:nth-child(5),
+.lifting-page.phone .lift-history td:nth-child(5) {
   display: none;
 }
 
@@ -4852,17 +4615,6 @@ button.habit-cell {
   align-items: center;
   gap: 10px;
   margin: 0 10px 14px;
-}
-
-.lift-log-link {
-  margin-left: auto;
-  padding: 6px 14px;
-  border-radius: 8px;
-  background: var(--text);
-  color: var(--bg);
-  font-size: var(--type-body);
-  font-weight: 500;
-  text-decoration: none;
 }
 
 .lift-date {

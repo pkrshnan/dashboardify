@@ -1,11 +1,9 @@
-// The sidebar on desktop and the floating tab bar on the phone, drawn from the module list
-// (web/modules/nav.ts has the rules). Under 1200 px the sidebar is an icon rail; each name stays
-// as the link's accessible name and tooltip.
+// The sidebar on desktop and the tab bar on the phone, drawn from the module list
+// (web/modules/nav.ts has the rules). Names only, no icons.
 
 import { href, parseAddress } from "../lib/router";
 import { pagePath, phoneTabs, sidebarGroups } from "../modules/nav";
 import type { Module } from "../modules/types";
-import { Icon } from "./icons";
 
 interface Props {
   modules: Module[];
@@ -40,8 +38,7 @@ function NavLink({ module, current }: { module: Module; current: boolean }) {
       aria-current={current ? "page" : undefined}
       title={`${module.title} (g ${module.key})`}
     >
-      <Icon name={module.icon} />
-      <span class="sidebar-name">{module.title}</span>
+      {module.title}
     </a>
   );
 }
@@ -69,8 +66,7 @@ export function TabBar({ modules, current, more }: Props & { more: Module }) {
             }
           }}
         >
-          <Icon name={m.icon} size={22} />
-          <span>{m.title}</span>
+          {m.title}
         </a>
       ))}
     </nav>

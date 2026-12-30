@@ -22,6 +22,8 @@ import {
   type Token,
   Unauthorized,
 } from "../api";
+import { PageHead } from "../components/page-head";
+import { Panel } from "../components/panel";
 import { PickMenu } from "../components/pick-menu";
 import {
   doneItems,
@@ -38,6 +40,7 @@ import {
   withMove,
   withTicks,
 } from "../lib/lists";
+import { countWord, tasksWords } from "../lib/page-words";
 import { href } from "../lib/router";
 import { navigate } from "../lib/use-route";
 import { useApp } from "./context";
@@ -46,7 +49,6 @@ import type { LoadedHome, Module, PageProps } from "./types";
 export const lists: Module = {
   id: "lists",
   title: "Lists",
-  icon: "lists",
   path: "/lists/:list?",
   key: "l",
   nav: { group: 2, phone: "tab" },
@@ -60,6 +62,8 @@ function ListsPage({ params, home }: PageProps) {
   // Tasks waits for the home view, which the shell loads for every page.
   const tasks = home ? taskList(home.view) : null;
   const slug = params.list ?? (isPhone ? undefined : TASKS_SLUG);
+  const open = slug === TASKS_SLUG ? tasks : all?.find((list) => list.slug === slug);
+  const head = <PageHead name="Lists" title={listWords(open ?? tasks)} />;
   const screen = (back: boolean) =>
     slug === TASKS_SLUG ? (
       home && <TaskScreen home={home} back={back} />
@@ -68,17 +72,34 @@ function ListsPage({ params, home }: PageProps) {
     );
   if (isPhone) {
     return (
-      <main class="lists phone">
+      <main class="page lists phone">
+        {head}
         {slug ? screen(true) : <ListIndex pinned={tasks} all={all} onCreated={reload} />}
       </main>
     );
   }
   return (
-    <main class="lists">
-      <ListIndex pinned={tasks} all={all} current={slug} onCreated={reload} />
-      {slug && screen(false)}
+    <main class="page">
+      {head}
+      <div class="panels lists">
+        <ListIndex pinned={tasks} all={all} current={slug} onCreated={reload} />
+        {slug && screen(false)}
+      </div>
     </main>
   );
+}
+
+/** "Three tasks left.", or "Seven left on Shopping." for a list. */
+function listWords(list: ListView | null): string {
+  if (!list) {
+    return "Lists";
+  }
+  if (list.slug === TASKS_SLUG) {
+    return tasksWords(list.openCount);
+  }
+  return list.openCount === 0
+    ? `${list.title}: all done.`
+    : `${countWord(list.openCount)} left on ${list.title}.`;
 }
 
 /** Every list's title and what's left, reloaded after a change to one of them. */
@@ -119,11 +140,8 @@ function ListIndex(props: {
     </a>
   );
   return (
-    <>
-      <header class="page-head">
-        <h1>Lists</h1>
-      </header>
-      <nav class="list-index" aria-label="Lists">
+    <Panel title="Your lists" class="list-index">
+      <nav aria-label="Lists">
         {pinned && (
           <>
             {link(pinned)}
@@ -133,9 +151,9 @@ function ListIndex(props: {
         {all?.length === 0 && <p class="muted">No lists yet.</p>}
         {/* A note that would take Tasks' address is shadowed by it. */}
         {all?.filter((list) => list.slug !== TASKS_SLUG).map(link)}
-        <NewList onCreated={props.onCreated} />
       </nav>
-    </>
+      <NewList onCreated={props.onCreated} />
+    </Panel>
   );
 }
 
@@ -146,8 +164,8 @@ function NewList({ onCreated }: { onCreated: () => void }) {
   const [error, setError] = useState<string | null>(null);
   if (!open) {
     return (
-      <button type="button" class="list-new" onClick={() => setOpen(true)}>
-        + New list
+      <button type="button" class="soft-button" onClick={() => setOpen(true)}>
+        New list
       </button>
     );
   }
@@ -260,7 +278,7 @@ function ListBody(props: {
   const left = open.reduce((count, section) => count + section.items.length, 0);
   const done = doneItems(list);
   return (
-    <section ref={props.root} class="list" aria-label={list.title}>
+    <section ref={props.root} class="panel span-2 list" aria-label={list.title}>
       {props.back && (
         <a class="list-back" href={href("/lists")}>
           ‹ Lists
@@ -268,7 +286,7 @@ function ListBody(props: {
       )}
       <header class="list-head">
         <h2>{list.title}</h2>
-        <span class="muted">{leftLabel(left)}</span>
+        <span class="list-left">{leftLabel(left)}</span>
         {list.path && <span class="list-path">{list.path}</span>}
       </header>
       {props.add}
@@ -591,6 +609,7 @@ function AddItems(props: {
           onInput={(e) => setText(e.currentTarget.value)}
         />
         <SectionPick sections={props.sections} value={section} onChange={setSection} />
+        <AddButton />
       </div>
       {section === NEW_SECTION && (
         <input
@@ -604,10 +623,6 @@ function AddItems(props: {
         />
       )}
       {error && <p class="list-error">{error}</p>}
-      {/* With two boxes, Return submits only if the form has a submit button. */}
-      <button type="submit" class="visually-hidden" tabIndex={-1}>
-        Add
-      </button>
     </form>
   );
 }
@@ -647,9 +662,18 @@ function AddTask({ onAdded }: { onAdded: () => Promise<void> }) {
           value={text}
           onInput={(e) => setText(e.currentTarget.value)}
         />
+        <AddButton />
       </div>
       {error && <p class="list-error">{error}</p>}
     </form>
+  );
+}
+
+function AddButton() {
+  return (
+    <button type="submit" class="main-button">
+      Add
+    </button>
   );
 }
 
@@ -721,7 +745,11 @@ function ItemRow(props: {
       >
         <span class="ring" aria-hidden="true" />
         <span class="list-text">{item.text}</span>
-        {item.note && <span class="list-note">{item.note}</span>}
+        {item.note && (
+          <span class={`list-note${/^\d+d late$/.test(item.note) ? " late" : ""}`}>
+            {item.note}
+          </span>
+        )}
       </button>
     </div>
   );

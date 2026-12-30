@@ -15,6 +15,7 @@ import {
   stepsReading,
   tempRange,
   valueAt,
+  ZONE_COLORS,
   zoneOf,
   zonePaths,
 } from "../../web/lib/day-trace";
@@ -32,15 +33,15 @@ describe("zones", () => {
     const paths = zonePaths({ bucketMin: 1, values: [90, 92, null, 150, 150] }, 200, y);
 
     expect(paths).toEqual([
-      { d: "M0.5 10L1.5 8", color: "#6E4A5C" },
-      { d: "M3.5 -50L4.5 -50", color: "#FF7EB6" },
+      { d: "M0.5 10L1.5 8", color: ZONE_COLORS[0] ?? "" },
+      { d: "M3.5 -50L4.5 -50", color: ZONE_COLORS[3] ?? "" },
     ]);
   });
 
   test("without a max HR, one line in the heart colour", () => {
     const paths = zonePaths({ bucketMin: 1, values: [60, 70] }, null, y);
 
-    expect(paths).toEqual([{ d: "M0.5 40L1.5 30", color: "#FF7EB6" }]);
+    expect(paths).toEqual([{ d: "M0.5 40L1.5 30", color: ZONE_COLORS[2] ?? "" }]);
   });
 });
 
@@ -141,7 +142,7 @@ describe("reading a minute", () => {
       value: "150",
       unit: "bpm · zone 3",
       note: "10:00 · Volleyball",
-      color: "#FF7EB6",
+      color: ZONE_COLORS[3] ?? "",
     });
     expect(heartRateReading(trace, 601, clock)).toMatchObject({ value: "–", unit: "bpm" });
   });
@@ -151,7 +152,7 @@ describe("reading a minute", () => {
       value: "70",
       unit: "bpm",
       note: "at 10:02 · 70–150 today",
-      color: "#6E4A5C",
+      color: ZONE_COLORS[0] ?? "",
     });
   });
 

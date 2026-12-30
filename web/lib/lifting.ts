@@ -77,6 +77,51 @@ export function workingText(sets: WorkSetView[], unit: string): string {
     .join(" · ");
 }
 
+const WHY: Record<string, string> = {
+  "more-reps": "One more rep on each set, until every set reaches the top of the range.",
+  "add-weight": "You hit the top of the range on every set, so go up.",
+  stuck: "Three sessions without more reps, so drop back and build up again.",
+  break: "It's been a while, so repeat your last session.",
+};
+
+/** The next session's weight, or its reps for bodyweight, and why it's suggested. */
+export function nextTarget(
+  exercise: Pick<ExerciseView, "next" | "unit">,
+): { value: string; note: string; why: string } | null {
+  const sets = exercise.next?.sets.filter((s) => !s.warmUp) ?? [];
+  const [first] = sets;
+  if (!(exercise.next && first)) {
+    return null;
+  }
+  const why = WHY[exercise.next.reason] ?? "";
+  if (first.weight === null) {
+    return { value: `${sets.map((s) => s.reps).join(", ")} reps`, note: "", why };
+  }
+  const same = sets.every((s) => s.reps === first.reps);
+  const reps = same
+    ? `${first.reps} reps, ${sets.length} sets`
+    : `${sets.map((s) => s.reps).join(", ")} reps`;
+  return { value: `${round(first.weight)} ${exercise.unit}`, note: reps, why };
+}
+
+export interface SetLine {
+  /** "Set 1", or "Warm-up 1". */
+  name: string;
+  /** "205 lb × 6" */
+  text: string;
+  warmUp: boolean;
+}
+
+export function setLines(sets: WorkSetView[], unit: string): SetLine[] {
+  let warmUps = 0;
+  let working = 0;
+  return sets.map(({ weight, reps, warmUp }) => ({
+    name: warmUp ? `Warm-up ${++warmUps}` : `Set ${++working}`,
+    text: weight === null ? `${reps} reps` : `${round(weight)} ${unit} × ${reps}`,
+    warmUp,
+  }));
+}
+
 export function progressLabel(progress: SessionView["progress"]): string {
   const labels = { weight: "↑ weight", reps: "↑ reps", same: "=", down: "↓", "": "" };
   return labels[progress];
@@ -147,6 +192,43 @@ export function weightChart(sessions: SessionView[], plot = PLOT): WeightChart |
       label: String(round(w)),
     })),
     months: monthTicks(weighted, x),
+  };
+}
+
+export interface EstimateChart {
+  line: string;
+  area: string;
+  latest: string;
+  labels: string[];
+  first: number;
+  last: number;
+}
+
+/** The estimated one-rep max over a 600 × 100 box; null under two sessions with a weight. */
+export function estimateChart(sessions: SessionView[]): EstimateChart | null {
+  const known = sessions.filter((s) => s.est1rm !== null);
+  const [first] = known;
+  const last = known.at(-1);
+  if (!(first && last) || known.length < 2) {
+    return null;
+  }
+  const values = known.map((s) => s.est1rm ?? 0);
+  const plot = { width: 600, height: 100, left: 0, bottom: 4 };
+  const y = scale(Math.min(...values), Math.max(...values), plot);
+  const from = Date.parse(first.date);
+  const span = Date.parse(last.date) - from;
+  const points = known.map(
+    (s) => `${fix(((Date.parse(s.date) - from) / span) * 600)},${fix(y(s.est1rm ?? 0))}`,
+  );
+  const middle = known[Math.floor(known.length / 2)];
+  const dates = [first.date, middle?.date ?? first.date, last.date].map(dayMonth);
+  return {
+    line: `M${points.join("L")}`,
+    area: `M${points.join("L")}L600,100L0,100Z`,
+    latest: `M${points.at(-1)}h0`,
+    labels: [...new Set(dates)],
+    first: Math.round(values[0] ?? 0),
+    last: Math.round(values.at(-1) ?? 0),
   };
 }
 

@@ -4,7 +4,6 @@
 
 import type { JSX } from "preact";
 import type { HomeView } from "../../src/home/types";
-import type { IconName } from "../components/icons";
 import type { Now } from "../lib/clock";
 import type { Address } from "../lib/router";
 
@@ -27,7 +26,8 @@ export interface Module {
   /** Stable: used in addresses and, later, recency and command ids. */
   id: string;
   title: string;
-  icon: IconName;
+  /** What the page is for, under its name on More. */
+  about?: string;
   /** "/", "/activity", "/settings/:section?" (see matchPath). */
   path: string;
   /** `g` then this letter goes to the page. */
@@ -37,6 +37,8 @@ export interface Module {
    * the page has an address but no nav entry, like More.
    */
   nav?: { group: 1 | 2 | 3 | 4 | "bottom"; phone: "tab" | "more" };
+  /** A page without a nav entry can sit under one that has: that entry stays lit. */
+  under?: string;
   /** The page waits for the home view before it shows. */
   needsHome: boolean;
   /** Today's scene is a full picture with the road in it; other pages have a strip. */

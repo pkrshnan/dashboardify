@@ -1,27 +1,28 @@
-// The Health page: a day stepper under the title, then what is live (the night's stages and the
-// day since, web/components/day-trace.tsx), then recovery and strain, and the heart, sleep and
-// vitals trends. The trend rows are home's (web/components/health.tsx), given the page's width. The day
-// is the address's `?night=`, today without it; the range is `?range=`. Every row is as of that
-// day, so stepping back reads as if that day were today.
+// The Health page (docs/scenery.md): recovery and strain, sleep with the night's stages, heart,
+// vitals, then the day by the minute (web/components/day-trace.tsx), each group under its heading.
+// The day is the address's `?night=`, today without it; the range is `?range=`. Everything is as of
+// that day, so stepping back reads as if that day were today.
 
 import { useEffect, useState } from "preact/hooks";
-import type { HealthGroup, HomeView, MetricTrend } from "../../src/home/types";
+import type { MetricTrend } from "../../src/home/types";
 import { fetchHome, type Token, Unauthorized } from "../api";
 import { DayTrace } from "../components/day-trace";
-import { HealthStatus, Metric, RANGES } from "../components/health";
-import { Night } from "../components/night";
+import { RANGES, StrapStatus, TrendPanel } from "../components/health";
+import { Night, NightSummary, useNight } from "../components/night";
+import { PageHead } from "../components/page-head";
+import { Group } from "../components/panel";
 import { Segmented } from "../components/segmented";
-import type { Range } from "../lib/chart";
+import { type Range, rangeLabel } from "../lib/chart";
 import { addDays, shortDate } from "../lib/format";
 import { nightDate } from "../lib/night";
+import { healthDetail, healthWords } from "../lib/page-words";
 import { setQuery } from "../lib/use-route";
 import { useApp } from "./context";
-import type { Module, PageProps } from "./types";
+import type { LoadedHome, Module, PageProps } from "./types";
 
 export const health: Module = {
   id: "health",
   title: "Health",
-  icon: "health",
   path: "/health",
   key: "h",
   nav: { group: 3, phone: "tab" },
@@ -29,92 +30,74 @@ export const health: Module = {
   view: HealthPage,
 };
 
-/** How well you have recovered and how hard you pushed: their own section, out of their groups. */
-const TOP = ["recovery", "strain"];
-
-const SECTIONS: { title: string; group: HealthGroup }[] = [
-  { title: "Heart", group: "heart" },
-  { title: "Sleep", group: "sleep" },
-  { title: "Vitals", group: "vitals" },
-];
-
 function HealthPage({ route, home }: PageProps) {
+  // The shell shows a module with needsHome only once the home view is loaded.
+  return home ? <HealthPanels home={home} query={route.query} /> : null;
+}
+
+function HealthPanels({ home, query }: { home: LoadedHome; query: Record<string, string> }) {
   const { token, isPhone, onUnauthorized } = useApp();
-  if (!home) {
-    return null;
-  }
   const { view } = home;
-  const range = healthRange(route.query.range);
-  const night = nightDate(route.query.night, view.date);
-  const metrics = useTrendsAsOf(token, night, view.health, view.date, onUnauthorized);
-  const rows = (metrics: MetricTrend[]) => (
-    <div class="health-rows">
-      {metrics.map((m) => (
-        <Metric key={m.key} metric={m} range={range} isPhone={isPhone} />
-      ))}
-    </div>
-  );
-  const top = TOP.flatMap((key) => metrics.filter((m) => m.key === key));
+  const range = healthRange(query.range);
+  const date = nightDate(query.night, view.date);
+  const metrics = useTrendsAsOf(token, date, view.health, view.date, onUnauthorized);
+  const night = useNight(token, date, onUnauthorized);
+  const shared = { range, today: view.date };
+  const trend = (key: string, span?: 2) => {
+    const metric = metrics.find((m) => m.key === key);
+    return metric && <TrendPanel {...shared} metric={metric} span={span} />;
+  };
   return (
-    <main class="health-page">
-      <PageHead date={night} range={range} view={view} />
-      <section class="section">
-        <Night
-          token={token}
-          date={night}
-          timeZone={view.timeZone}
-          onUnauthorized={onUnauthorized}
+    <main class="page health-page">
+      <PageHead name="Health" title={healthWords(metrics)} detail={healthDetail(metrics)}>
+        <DayStep date={date} today={view.date} />
+        <Segmented
+          label="Trend range"
+          segments={RANGES}
+          value={range}
+          onChange={(r) => setQuery({ range: r === "1m" ? "" : r })}
         />
+        <div class="health-status">
+          <p>{rangeLabel(date, range)}</p>
+          {view.healthSync && <StrapStatus sync={view.healthSync} timeZone={view.timeZone} />}
+        </div>
+      </PageHead>
+      <Group title="Recovery and strain">
+        {trend("recovery", 2)}
+        {trend("strain")}
+      </Group>
+      <Group title="Sleep">
+        <NightSummary night={night} title={date === view.date ? "Last night" : "That night"} />
+        <Night night={night} date={date} timeZone={view.timeZone} />
+        <div class="span-3 panel-row">
+          {trend("sleepScore")}
+          {trend("asleep")}
+          {trend("deep")}
+          {trend("rem")}
+        </div>
+      </Group>
+      <Group title="Heart">
+        {trend("hrv")}
+        {trend("restingHr")}
+        {trend("vo2max")}
+      </Group>
+      <Group title="Vitals" class="panel-row">
+        {metrics
+          .filter((m) => m.group === "vitals")
+          .map((m) => (
+            <TrendPanel key={m.key} {...shared} metric={m} />
+          ))}
+      </Group>
+      <Group title="Through the day" class="panel">
         <DayTrace
           token={token}
-          date={night}
+          date={date}
           timeZone={view.timeZone}
           isPhone={isPhone}
           onUnauthorized={onUnauthorized}
         />
-      </section>
-      <section class="section">
-        <div class="section-head">
-          <h2>Recovery and strain</h2>
-        </div>
-        {rows(top)}
-      </section>
-      {SECTIONS.map(({ title, group }) => (
-        <section key={group} class="section">
-          <div class="section-head">
-            <h2>{title}</h2>
-          </div>
-          {rows(metrics.filter((m) => m.group === group && !TOP.includes(m.key)))}
-        </section>
-      ))}
+      </Group>
     </main>
-  );
-}
-
-/** The title, the sync labels as of the night's day, and the trend range. */
-function PageHead(props: { date: string; range: Range; view: HomeView }) {
-  const { view } = props;
-  return (
-    <header class="section-head page-head">
-      <div class="activity-title">
-        <h1>Health</h1>
-        <DayStep date={props.date} today={view.date} />
-      </div>
-      <div class="activity-range">
-        <HealthStatus
-          date={props.date}
-          range={props.range}
-          sync={view.healthSync}
-          timeZone={view.timeZone}
-        />
-        <Segmented
-          label="Trend range"
-          segments={RANGES}
-          value={props.range}
-          onChange={(r) => setQuery({ range: r === "1m" ? "" : r })}
-        />
-      </div>
-    </header>
   );
 }
 

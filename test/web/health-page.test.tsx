@@ -82,29 +82,24 @@ function showPage(query: Record<string, string> = {}, isPhone = false) {
   return { ...shown, show: (next: Record<string, string>) => shown.rerender(page(next, isPhone)) };
 }
 
-const names = (el: Element) =>
-  [...el.querySelectorAll(".metric-name")].map((n) => n.textContent ?? "");
-
 describe("Health page", () => {
-  test("the night and the day since head the page, then recovery and strain, heart, sleep and vitals", () => {
+  test("the numbers are grouped under headings, sleep with its night", () => {
     const page = showPage();
+    const groups = page.getAllByRole("heading", { level: 2 }).map((h) => {
+      const within = h.closest(".group")?.querySelectorAll(".panel-title h3") ?? [];
+      return [h.textContent, [...within].map((n) => n.textContent)];
+    });
 
-    const sections = [...page.container.querySelectorAll("main > section")];
-
-    expect(page.getByRole("heading", { level: 1 }).textContent).toBe("Health");
-    expect(sections.map((s) => s.querySelector("h2")?.textContent)).toEqual([
-      undefined,
-      "Recovery and strain",
-      "Heart",
-      "Sleep",
-      "Vitals",
-    ]);
-    expect(sections.map(names)).toEqual([
-      [],
-      ["Recovery", "Strain"],
-      ["HRV", "Resting HR", "VO2max"],
-      ["Sleep score", "Time asleep", "Deep sleep", "REM sleep"],
-      ["Breathing rate", "Skin temperature"],
+    expect(page.getByRole("heading", { level: 1 }).textContent).toBe("About your usual.");
+    expect(groups).toEqual([
+      ["Recovery and strain", ["Recovery", "Strain"]],
+      [
+        "Sleep",
+        ["Last night", "Night, 11–12 Nov", "Sleep score", "Time asleep", "Deep sleep", "REM sleep"],
+      ],
+      ["Heart", ["HRV", "Resting HR", "VO2max"]],
+      ["Vitals", ["Breathing rate", "Skin temperature"]],
+      ["Through the day", []],
     ]);
   });
 
@@ -118,61 +113,55 @@ describe("Health page", () => {
   test("the stepper at the top names the day and steps a day each way, not past today", async () => {
     window.location.hash = "#/health?night=2026-11-09";
     const page = showPage({ night: "2026-11-09" });
-    await page.findByText("No night recorded.");
+    await page.findAllByText("No night recorded.");
 
     expect(page.getByText("Mon 9 Nov")).toBeTruthy();
     fireEvent.click(page.getByRole("button", { name: "Day before" }));
     expect(window.location.hash).toBe("#/health?night=2026-11-08");
 
     page.show({});
-    expect(page.getByText("Today")).toBeTruthy();
+    expect(page.getAllByText("Today")).toBeTruthy();
     expect(page.getByRole("button", { name: "Day after" }).hasAttribute("disabled")).toBe(true);
   });
 
   test("shows last night without a night in the address", async () => {
     const page = showPage();
 
-    expect(await page.findByText("No night recorded.")).toBeTruthy();
+    expect(await page.findAllByText("No night recorded.")).toHaveLength(2);
     expect(page.getByText("Night, 11–12 Nov")).toBeTruthy();
-    expect(asked).toEqual([`/v1/days/${TODAY}/night`, `/v1/days/${TODAY}/trace`]);
+    expect(asked.sort()).toEqual([`/v1/days/${TODAY}/night`, `/v1/days/${TODAY}/trace`]);
   });
 
   test("shows the night the address names", async () => {
     const page = showPage({ night: "2026-11-09" });
 
-    await page.findByText("No night recorded.");
+    await page.findAllByText("No night recorded.");
 
     expect(page.getByText("Night, 8–9 Nov")).toBeTruthy();
     expect(asked).toContain("/v1/days/2026-11-09/night");
   });
 
-  test("the rows are as of last night without asking again", async () => {
+  test("the trends are as of last night without asking again", async () => {
     const page = showPage();
 
-    await page.findByText("No night recorded.");
+    await page.findAllByText("No night recorded.");
 
     expect(asked.filter((url) => url.startsWith("/v1/home"))).toEqual([]);
     expect(page.getByText(/ – 12 Nov/)).toBeTruthy();
   });
 
-  test("the rows are as of the night shown, and follow it when it changes", async () => {
+  test("the trends are as of the night shown, and follow it when it changes", async () => {
     const page = showPage({ night: "2026-11-09" });
 
-    expect(await page.findByText("49")).toBeTruthy();
+    expect(await page.findByText("49 ms")).toBeTruthy();
     expect(asked).toContain("/v1/home?asOfDate.year=2026&asOfDate.month=11&asOfDate.day=9");
     expect(page.getByText("11 Oct – 9 Nov")).toBeTruthy();
 
     page.show({ night: "2026-11-08" });
 
-    expect(await page.findByText("48")).toBeTruthy();
+    expect(await page.findByText("48 ms")).toBeTruthy();
     expect(asked).toContain("/v1/home?asOfDate.year=2026&asOfDate.month=11&asOfDate.day=8");
     expect(page.getByText("10 Oct – 8 Nov")).toBeTruthy();
-  });
-
-  test("the rows are plain, since the night is already showing", () => {
-    const page = showPage();
-
-    expect(page.container.querySelector("button.metric")).toBeNull();
   });
 
   test("the range comes from the address, a month without it", () => {

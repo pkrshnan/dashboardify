@@ -101,11 +101,13 @@ describe("Lifting page", () => {
     await waitFor(() => expect(page.getByText("Next time")).toBeTruthy());
     expect(page.getByText("Thu 12 Nov")).toBeTruthy();
     expect(page.getByText("Sun 8 Nov")).toBeTruthy();
-    expect(page.getAllByText("80 lb, 3x11")).toHaveLength(1);
-    expect(page.getByText("est. 1RM 107 lb · rest 2:05 · peak 141 bpm")).toBeTruthy();
-    expect(page.getByText("HR on Activity ›").getAttribute("href")).toBe(
-      "#/activity?day=2026-11-08",
-    );
+    expect(page.getByText("Next time, more reps on the chest press.")).toBeTruthy();
+    expect(page.getByText("11 reps, 3 sets")).toBeTruthy();
+    expect(page.getByText("Warm-up 1").nextSibling?.textContent).toBe("60 lb × 10");
+    expect(page.getByText("Set 3").nextSibling?.textContent).toBe("80 lb × 10");
+    expect(page.getByText("rest 2:05 · peak 141 bpm")).toBeTruthy();
+    expect(page.getByRole("img", { name: "Estimated one-rep max, from 106 to 107" })).toBeTruthy();
+    expect(page.getByText("HR on Activity").getAttribute("href")).toBe("#/activity?day=2026-11-08");
     expect(page.getByText("best est. 1RM")).toBeTruthy();
     expect(page.getByRole("img", { name: /Top weight/ })).toBeTruthy();
   });

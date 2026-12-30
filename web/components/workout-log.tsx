@@ -34,6 +34,7 @@ import {
   weightStep,
 } from "../lib/workout-log";
 import { useApp } from "../modules/context";
+import { PageHead } from "./page-head";
 
 interface Undo {
   label: string;
@@ -78,7 +79,7 @@ export function WorkoutLog(props: { date: string }) {
   };
   const shared = { ...props, exercises, drafts, active, actions, error: log.error };
   return (
-    <main class={isPhone ? "lifting phone log" : "lifting log"}>
+    <main class={isPhone ? "lifting phone log" : "page lifting-page"}>
       {isPhone ? <PhoneLog {...shared} /> : <DesktopLog {...shared} />}
       {undo && <UndoToast undo={undo} onDone={() => setUndo(null)} />}
     </main>
@@ -166,45 +167,46 @@ function DesktopLog(props: LogProps) {
   const { drafts, active, actions } = props;
   return (
     <>
-      <nav class="lift-index" aria-label="Today's workout">
-        <a class="lift-back side" href={href("/lifting")}>
+      <PageHead name="Lifting" title="Log today's workout.">
+        <a class="soft-button" href={href("/lifting")}>
           ‹ Lifting
         </a>
-        <div class="lift-index-head">
-          <h1 class="lift-title">Today</h1>
-        </div>
-        <span class="lift-date muted">{weekdayLabel(props.date)}</span>
-        {drafts.map((d) => (
-          <div key={d.slug} class="lift-today">
-            <button
-              type="button"
-              class="lift-row"
-              aria-current={d.slug === active?.slug ? "true" : undefined}
-              onClick={() => actions.select(d.slug)}
-            >
-              <span class="lift-name">{d.title}</span>
-              <span class="lift-sets">{workingText(toSave(d.sets), d.unit)}</span>
-            </button>
-            <button
-              type="button"
-              class="lift-x"
-              aria-label={`Remove ${d.title} from today`}
-              onClick={() => actions.removeExercise(d)}
-            >
-              ×
-            </button>
-          </div>
-        ))}
-        <AddExercise {...props} />
-      </nav>
-      <section class="lift-screen">
-        {props.error && <p class="lift-error">{props.error}</p>}
-        {active ? (
-          <Editor {...props} draft={active} />
-        ) : (
-          <p class="muted">Add an exercise to start.</p>
-        )}
-      </section>
+      </PageHead>
+      <div class="lifting log">
+        <nav class="lift-index" aria-label="Today's workout">
+          <span class="lift-date muted">{weekdayLabel(props.date)}</span>
+          {drafts.map((d) => (
+            <div key={d.slug} class="lift-today">
+              <button
+                type="button"
+                class="lift-row"
+                aria-current={d.slug === active?.slug ? "true" : undefined}
+                onClick={() => actions.select(d.slug)}
+              >
+                <span class="lift-name">{d.title}</span>
+                <span class="lift-sets">{workingText(toSave(d.sets), d.unit)}</span>
+              </button>
+              <button
+                type="button"
+                class="lift-x"
+                aria-label={`Remove ${d.title} from today`}
+                onClick={() => actions.removeExercise(d)}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <AddExercise {...props} />
+        </nav>
+        <section class="lift-screen">
+          {props.error && <p class="lift-error">{props.error}</p>}
+          {active ? (
+            <Editor {...props} draft={active} />
+          ) : (
+            <p class="muted">Add an exercise to start.</p>
+          )}
+        </section>
+      </div>
     </>
   );
 }

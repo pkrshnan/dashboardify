@@ -1,5 +1,5 @@
-// The event panel: tap an event on the Day view to see it, then Edit or Delete. Repeating events
-// and read-only calendars open read-only, with why. Saves and deletes send the etag, so a change
+// The event panel: tap an event on Today or in the week to see it, then Edit or Delete.
+// Repeating events and read-only calendars open read-only, with why. Saves and deletes send the etag, so a change
 // made in Apple Calendar meanwhile is refused rather than overwritten.
 
 import { useEffect, useState } from "preact/hooks";

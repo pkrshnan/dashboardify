@@ -15,20 +15,21 @@ export const STATUS = {
   warn: "#FF9F0A",
 };
 
+/** Paper colours, light enough that a block in one carries the page's dark ground as text. */
 export const CATEGORY: Record<Category, string> = {
-  work: "#3395FF",
-  fitness: "#40C8E0",
-  personal: "#BF5AF2",
-  relationships: "#FF375F",
-  family: "#7F7DF5",
-  focus: "#8E8E93",
+  work: "#B9A5F5",
+  fitness: "#8FDCC3",
+  personal: "#FFC98F",
+  relationships: "#F7A3BD",
+  family: "#9CC8FF",
+  focus: "#C9C4D2",
 };
 
 export const HEALTH: Record<HealthGroup, string> = {
-  heart: "#FF7EB6",
-  sleep: "#7D7AFF",
-  activity: "#64D2FF",
-  vitals: "#AC8E68",
+  heart: "#F7A3BD",
+  sleep: "#B9A5F5",
+  activity: "#8FDCC3",
+  vitals: "#9CC8FF",
 };
 
 export function toneColor(tone: Tone): string {

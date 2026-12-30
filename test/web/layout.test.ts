@@ -1,70 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import type { AgendaEvent, MetricTrend, Reminder } from "../../src/home/types";
-import { chartShape, rangeLabel, rollingMeans, weeklyMeans } from "../../web/lib/chart";
+import type { MetricTrend } from "../../src/home/types";
+import {
+  chartDates,
+  chartShape,
+  rangeLabel,
+  rollingMeans,
+  usualText,
+  weeklyMeans,
+} from "../../web/lib/chart";
 import { nowIn } from "../../web/lib/clock";
 import { dateSpan, longDate, startsIn } from "../../web/lib/format";
-import { assignLanes, hourRange, layoutBlocks, layoutPills } from "../../web/lib/timeline";
+import { assignLanes } from "../../web/lib/lanes";
 
-function ev(startMin: number, endMin: number, title = "e"): AgendaEvent {
-  return {
-    title,
-    start: "",
-    end: "",
-    startMin,
-    endMin,
-    detail: "",
-    category: "work",
-    url: null,
-    mapsUrl: null,
-    event: null,
-    calendar: null,
-    writable: false,
-    allDay: false,
-  };
-}
-
-function rem(minutes: number, id = String(minutes)): Reminder {
-  return { id, text: id, time: "", minutes, done: false };
-}
-
-describe("timeline", () => {
-  test("runs from an hour before now to 22:00, or later when needed", () => {
-    expect(hourRange(9 * 60 + 12, [], [])).toEqual({ startHour: 8, endHour: 22, viewHour: 8 });
-    expect(hourRange(9 * 60, [ev(21 * 60, 23 * 60)], [])).toEqual({
-      startHour: 8,
-      endHour: 23,
-      viewHour: 8,
-    });
-    expect(hourRange(30, [], [])).toEqual({ startHour: 0, endHour: 22, viewHour: 0 });
-  });
-
-  test("late in the day it still shows eight hours, ending at the last one", () => {
-    expect(hourRange(19 * 60 + 40, [], [])).toEqual({ startHour: 14, endHour: 22, viewHour: 14 });
-    expect(hourRange(23 * 60 + 30, [], [])).toEqual({ startHour: 15, endHour: 23, viewHour: 15 });
-  });
-
-  test("starts earlier, above the view, when something is in the hours before it", () => {
-    const early = [ev(6 * 60 + 30, 7 * 60)];
-    const pill = [{ id: "r", text: "Pills", time: "05:45", minutes: 5 * 60 + 45, done: false }];
-    expect(hourRange(14 * 60, early, [])).toEqual({ startHour: 6, endHour: 22, viewHour: 13 });
-    expect(hourRange(14 * 60, early, pill)).toEqual({ startHour: 5, endHour: 22, viewHour: 13 });
-  });
-
-  test("blocks: position, past, next, and one-line for short events", () => {
-    const range = { startHour: 8, endHour: 22, viewHour: 8 };
-    const blocks = layoutBlocks(
-      [ev(7 * 60, 8 * 60 + 30), ev(10 * 60, 10 * 60 + 15), ev(14 * 60, 15 * 60)],
-      range,
-      52,
-      9 * 60,
-    );
-    expect(blocks.map((b) => [b.top, b.past, b.next, b.oneLine])).toEqual([
-      [0, true, false, true],
-      [104, false, true, true],
-      [312, false, false, false],
-    ]);
-  });
-
+describe("lanes", () => {
   test("overlapping events share the width", () => {
     const spans = [
       { start: 600, end: 660 },
@@ -75,35 +23,6 @@ describe("timeline", () => {
       { lane: 0, lanes: 2 },
       { lane: 1, lanes: 2 },
       { lane: 0, lanes: 1 },
-    ]);
-  });
-
-  test("back-to-back short events stretched to the minimum height don't cover each other", () => {
-    const range = { startHour: 8, endHour: 22, viewHour: 8 };
-    const blocks = layoutBlocks([ev(600, 615), ev(615, 630), ev(630, 645)], range, 52, 0);
-    expect(blocks.map((b) => [b.lane, b.lanes])).toEqual([
-      [0, 2],
-      [1, 2],
-      [0, 2],
-    ]);
-    const hourLong = layoutBlocks([ev(600, 660), ev(660, 720)], range, 52, 0);
-    expect(hourLong.map((b) => [b.lane, b.lanes])).toEqual([
-      [0, 1],
-      [0, 1],
-    ]);
-  });
-
-  test("reminder pills are pushed apart so they never overlap", () => {
-    const pills = layoutPills(
-      [rem(600), rem(605), rem(900)],
-      { startHour: 8, endHour: 22, viewHour: 8 },
-      52,
-      32,
-    );
-    expect(pills.map((p) => [Math.round(p.lineTop), p.top])).toEqual([
-      [104, 104],
-      [108, 140],
-      [364, 364],
     ]);
   });
 });
@@ -137,31 +56,37 @@ describe("chart", () => {
     expect(rollingMeans([null, null], 2)).toEqual([null, null]);
   });
 
-  test("the band is baseline ± 1 SD inside a fixed baseline ± 3 SD range", () => {
-    const shape = chartShape(metric(Array(40).fill(50), { mean: 50, sd: 5 }), "2w");
-    // ±3 SD maps onto y 96…4, so ±1 SD is the middle third.
-    expect(shape.band?.y).toBeCloseTo(4 + 92 / 3);
-    expect(shape.band?.height).toBeCloseTo(92 / 3);
-    expect(shape.dots.match(/M/g)).toHaveLength(14);
+  test("the band is baseline ± 1 SD, scaled with the data", () => {
+    const values = [...Array(38).fill(50), 40, 60];
+
+    const shape = chartShape(metric(values, { mean: 50, sd: 5 }), "2w");
+
+    // 40 to 60 maps onto y 94…6, so 45 to 55 is the middle half.
+    expect(shape.band?.y).toBeCloseTo(28);
+    expect(shape.band?.height).toBeCloseTo(44);
     expect(shape.line.startsWith("M0.0,50.0")).toBe(true);
+    expect(shape.latest).toBe("M600,6.0h0");
   });
 
-  test("1Y has weekly means and no dots, and the line breaks over gaps", () => {
+  test("a flat line without a usual range sits inside the chart, not at infinity", () => {
+    const shape = chartShape(metric(Array(40).fill(50), null), "2w");
+
+    expect(shape.band).toBeNull();
+    expect(shape.line).toStartWith("M0.0,94.0");
+  });
+
+  test("the line and its area break over gaps", () => {
     const values: (number | null)[] = Array(371).fill(50);
     values.fill(null, 100, 120);
+
     const shape = chartShape(metric(values, null), "1y");
-    expect(shape.dots).toBe("");
-    expect(shape.line.match(/M/g)?.length).toBe(2);
+
+    expect(shape.line.match(/M/g)).toHaveLength(2);
+    expect(shape.area.match(/Z/g)).toHaveLength(2);
   });
 
-  test("every chart ends in a solid dot at today's value", () => {
-    const values = [...Array(39).fill(50), 65];
-
-    const shape = chartShape(metric(values, { mean: 50, sd: 5 }), "1y");
-
-    // 65 is baseline + 3 SD, the top of the range.
-    expect(shape.latest).toBe("M600,4.0h0");
-    expect(chartShape(metric([...values, null], null), "2w").latest).toBe("");
+  test("no dot when the latest day has no data", () => {
+    expect(chartShape(metric([...Array(39).fill(50), null], null), "2w").latest).toBe("");
   });
 
   test("a running total for today is a dot, but stays out of the line", () => {
@@ -169,10 +94,25 @@ describe("chart", () => {
 
     const shape = chartShape(metric(values, { mean: 50, sd: 5 }, true), "2w");
 
-    expect(shape.dots.match(/M/g)).toHaveLength(14);
     expect(shape.line.match(/[ML]/g)).toHaveLength(13);
-    expect(shape.line).not.toContain("96.0");
-    expect(shape.latest).toBe("M600,96.0h0");
+    expect(shape.line).not.toContain("94.0");
+    expect(shape.latest).toBe("M600,94.0h0");
+  });
+
+  test("the dates under a chart: first, middle and last", () => {
+    expect(chartDates("2026-11-03", "1m", "2026-11-03")).toEqual(["5 Oct", "19 Oct", "Today"]);
+    expect(chartDates("2026-11-02", "2w", "2026-11-03").at(-1)).toBe("2 Nov");
+  });
+
+  test("what's usual is written as the value is", () => {
+    const shown = (value: string | null, mean: number) =>
+      usualText({ ...metric([], { mean, sd: 1 }), value });
+
+    expect(shown("52", 57.6)).toBe("58");
+    expect(shown("33.7", 33.41)).toBe("33.4");
+    expect(shown("3,809", 8739.2)).toBe("8,739");
+    expect(shown("7h 12m", 418)).toBe("6h 58m");
+    expect(usualText(metric([], null))).toBeNull();
   });
 
   test("range label", () => {

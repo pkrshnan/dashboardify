@@ -1,6 +1,6 @@
 // Calendar events and tasks, sorted into the home screen's places. Each item has one home
-// (docs/design/README.md): anything with a time today is on the timeline only, and anything
-// without a time is in the task list only.
+// (docs/design/README.md): an event today is on the road, a timed task in the
+// reminders, and anything without a time in the task list only.
 
 import type { FoundTask } from "../vault/task-store";
 import type { CalendarEvent } from "./calendar";
@@ -56,7 +56,7 @@ export function buildDays(
 
 /**
  * A timed event from one local midnight to another as an all-day one. Free/busy feeds such as
- * Google's send an all-day "Busy" block this way, which would otherwise fill the timeline and be
+ * Google's send an all-day "Busy" block this way, which would otherwise fill the day and be
  * "on now" all day.
  */
 function wholeDays(e: CalendarEvent, timeZone: string): CalendarEvent {
@@ -121,7 +121,7 @@ export function nextEvent(today: DayAgenda | undefined, nowMin: number): NextEve
   };
 }
 
-/** Open tasks for the task list, leaving out today's timed ones (they're on the timeline). */
+/** Open tasks for the task list, leaving out today's timed ones (they're in its reminders). */
 export function groupTasks(tasks: FoundTask[], today: string): TaskGroup[] {
   const groups = new Map<TaskGroupName, { sortKey: string; item: TaskItem }[]>();
   for (const t of tasks) {

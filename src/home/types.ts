@@ -111,7 +111,7 @@ export interface NextEvent {
   calendarName?: string;
 }
 
-/** A task with a time: drawn on the timeline, never in the task list. */
+/** A task with a time: shown in Today's reminders, never in the task list. */
 export interface Reminder {
   id: string;
   text: string;
@@ -128,7 +128,7 @@ export interface DayAgenda {
   dated: string[];
   /** Untimed tasks due that day and ticked off: struck through in the week view. */
   datedDone: string[];
-  /** All-day events that day: a row above the Day timeline, and markers in the Week view. */
+  /** All-day events that day: in Today's reminders, and above the hours in the week. */
   allDay: AgendaEvent[];
 }
 
