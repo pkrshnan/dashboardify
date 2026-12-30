@@ -30,7 +30,7 @@ Read the one for the area you change.
 | [vault-format.md](docs/vault-format.md) | What the server writes into notes |
 | [calendar.md](docs/calendar.md) | CalDAV, ICS links, cache and sync, capture |
 | [strava.md](docs/strava.md) | Plan ST1–ST6: Strava runs, splitting walk-run-walk |
-| [readwise.md](docs/readwise.md) | Plan RW1–RW4: Readwise reading minutes and highlights for auto habits |
+| [readwise.md](docs/readwise.md) | Plan RW1–RW4: Readwise Books reading minutes and highlights for auto habits |
 | [lifting.md](docs/lifting.md) | Plan LF1–LF7: logging with next-time suggestions, exercise notes, overload charts |
 | [notifications.md](docs/notifications.md) | Plan NT1–NT7: Web Push reminders for events and tasks |
 | [day-trace.md](docs/day-trace.md) | Plan DT1–DT4: a day of heart rate, steps and skin temperature on the Health page |
