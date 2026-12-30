@@ -14,6 +14,8 @@ export interface HomeView {
   generatedAt: string;
   /** One plain sentence: judgement and the next action. */
   sentence: string;
+  /** The words at the top of Today. */
+  headline: Headline;
   next: NextEvent | null;
   /** Seven days from today, for the Day and Week views. */
   days: DayAgenda[];
@@ -27,6 +29,13 @@ export interface HomeView {
   captureHints: CaptureHints | null;
   /** Habits due today or done (docs/habits.md), as chips on Today. */
   habits: HomeHabit[];
+}
+
+export interface Headline {
+  /** "Take it easy today." */
+  title: string;
+  /** Why, and anything overdue; may be empty. */
+  detail: string;
 }
 
 export interface HomeHabit {

@@ -39,5 +39,7 @@ export interface Module {
   nav?: { group: 1 | 2 | 3 | 4 | "bottom"; phone: "tab" | "more" };
   /** The page waits for the home view before it shows. */
   needsHome: boolean;
+  /** Today's scene is a full picture with the road in it; other pages have a strip. */
+  scenery?: "tall";
   view: (props: PageProps) => JSX.Element | null;
 }

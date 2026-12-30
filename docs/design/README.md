@@ -16,10 +16,13 @@ https://claude.ai/artifact/Dm3mFqJPttBWpS9VxeYPUD. `home-desktop.dc.html` (1440 
 
 ## Home screen, top to bottom
 
-1. **Focus.** Date, time and one sentence that judges and names the next action without
-   repeating numbers. Recovery, sleep score, HRV and resting HR with their change. The next event,
-   with Join for a call and Map for a located place. Pages are in the sidebar on desktop and the
-   tab bar on the phone ([navigation.md](../navigation.md)).
+1. **Focus**, over the painted scene ([scenery.md](../scenery.md)). The day in a few words with a
+   line of detail; recovery, sleep, HRV and RHR in one small row, top right on desktop and under
+   the words on the phone. Then today's timed events as stops on a road: across the scene on
+   desktop (at most eight, then "5 more", which goes to the calendar), down the left side on the
+   phone. The next event is the largest, with Join for a call and Map for a located place; past
+   ones are dim. Tapping a calendar event opens the event panel. Pages are in the sidebar on
+   desktop and the tab bar on the phone ([navigation.md](../navigation.md)).
    Under it, today's habits as chips: an outlined dot in the habit's colour, filled with the chip
    tinted once done ([Habits page](#habits-page)).
 2. **Calendar and tasks.** Day/Week toggle; "Calendar synced 09:10" (orange past 15 min or on an
@@ -175,8 +178,7 @@ No explanatory labels.
 | family | `#7F7DF5` | | | |
 | focus | `#8E8E93` | | | |
 
-Recovery's band colour shows only in the focus row, always beside its number. The sentence has no
-colour.
+The numbers at the top of Today have no colour; their change and colour are in the health trends.
 
 **Controls:** segmented controls on `fill` with a `control` selected segment; dropdowns are
 `PickMenu` (a `fill` pill and a menu with a tick by the current choice), never a bare `<select>`; checkboxes are
@@ -196,10 +198,10 @@ zooming into text boxes under 16 px; pinch zoom still works.
 | headline | 17 | 16 | group headings, units beside big numbers |
 | title | 22 | 18 | section headings, the next event, dialogs |
 | large | 28 | 30 | page titles |
-| display | 34 | 22 | the sentence, health and activity numbers |
-| hero | 64 | 44 | the focus numbers |
+| display | 34 | 22 | health and activity numbers |
+| hero | 48 | 30 | the words at the top of Today |
 
-Weight 600 for hero, 700 for large and display. Formats: "3 Nov", 24-hour times, "7h 12m",
+Weight 700 for hero, large and display. Formats: "3 Nov", 24-hour times, "7h 12m",
 "3d late".
 
 **iPhone:** the page should feel like an installed app. Taps don't flash grey or double-tap zoom;

@@ -38,14 +38,6 @@ export function toneColor(tone: Tone): string {
   return tone === "bad" ? STATUS.bad : TEXT_3;
 }
 
-/** Recovery 67–100 green, 34–66 yellow, 0–33 red. */
-export function recoveryColor(pct: number): string {
-  if (pct >= 67) {
-    return STATUS.good;
-  }
-  return pct >= 34 ? STATUS.caution : STATUS.bad;
-}
-
 /** A hex colour with an alpha byte, e.g. alpha("#3395FF", 0.15). */
 export function alpha(hex: string, amount: number): string {
   const byte = Math.round(Math.min(1, Math.max(0, amount)) * 255);

@@ -1,81 +1,64 @@
-// Focus: date and time, the day's sentence, four snapshot numbers, and the next event, with Join
-// for a call and Map for a located place.
+// The top of Today (docs/scenery.md): the day in a few words, four numbers in one small row, and
+// the road with the day's events, over the painted scene.
 
-import type { HomeView, MetricTrend, NextEvent } from "../../src/home/types";
+import type { HomeView } from "../../src/home/types";
 import type { Now } from "../lib/clock";
-import { recoveryColor, TEXT, toneColor } from "../lib/colors";
-import { longDate, startsIn } from "../lib/format";
+import { Road } from "./road";
 
-const FOCUS_KEYS = ["recovery", "sleepScore", "hrv", "restingHr"];
+/** The row's labels, shorter than the health trends' names. */
+const NUMBERS: [string, string][] = [
+  ["recovery", "Recovery"],
+  ["sleepScore", "Sleep"],
+  ["hrv", "HRV"],
+  ["restingHr", "RHR"],
+];
 
-export function Focus({ view, now }: { view: HomeView; now: Now }) {
-  const numbers = FOCUS_KEYS.map((key) => view.health.find((m) => m.key === key)).filter(
-    (m): m is MetricTrend => m !== undefined,
-  );
-  const nextIn = view.next ? minutesUntil(view.next, view, now) : 0;
+export function Focus(props: {
+  view: HomeView;
+  now: Now;
+  isPhone: boolean;
+  onOpenEvent: (event: string) => void;
+  onMore: () => void;
+}) {
+  const { view, now } = props;
   return (
     <section class="focus">
-      <div class="focus-main">
-        <header class="focus-date">
-          <span>{longDate(view.date)}</span>
-          <span>{now.time}</span>
-        </header>
-        <p class="sentence">{view.sentence}</p>
-        <div class="numbers">
-          {numbers.map((m) => (
-            <FocusNumber key={m.key} metric={m} />
-          ))}
+      <header class="focus-head">
+        <div>
+          <h1 class="focus-title">{view.headline.title}</h1>
+          {view.headline.detail && <p class="focus-detail">{view.headline.detail}</p>}
         </div>
-      </div>
-      {view.next && <Next event={view.next} inMin={nextIn} />}
+        <Numbers view={view} />
+      </header>
+      <Road
+        events={view.days[0]?.events ?? []}
+        nowMin={now.minutes}
+        isPhone={props.isPhone}
+        onOpen={props.onOpenEvent}
+        onMore={props.onMore}
+      />
     </section>
   );
 }
 
-function FocusNumber({ metric }: { metric: MetricTrend }) {
-  const color = metric.key === "recovery" && metric.raw !== null ? recoveryColor(metric.raw) : TEXT;
+function Numbers({ view }: { view: HomeView }) {
   return (
-    <div>
-      <div class="number-value" style={{ color }}>
-        {metric.value ?? "–"}
-        {metric.unit && metric.value && <span class="unit">{metric.unit}</span>}
-      </div>
-      <div class="number-name">
-        <span>{metric.name}</span>
-        {metric.delta && <span style={{ color: toneColor(metric.tone) }}>{metric.delta}</span>}
-      </div>
-    </div>
+    <dl class="numbers">
+      {NUMBERS.map(([key, label]) => {
+        const metric = view.health.find((m) => m.key === key);
+        const unit = metric?.value && metric.unit === "%" ? "%" : "";
+        return (
+          metric && (
+            <div key={key}>
+              <dt>{label}</dt>
+              <dd>
+                {metric.value ?? "–"}
+                {unit}
+              </dd>
+            </div>
+          )
+        );
+      })}
+    </dl>
   );
-}
-
-function Next({ event, inMin }: { event: NextEvent; inMin: number }) {
-  const detail = [event.start, startsIn(inMin), event.detail].filter((p) => p !== "").join(" · ");
-  return (
-    <aside class="next">
-      <div class="next-label">{inMin <= 0 ? "Now" : "Next"}</div>
-      <div class="next-row">
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div class="next-title ell">{event.title}</div>
-          <div class="next-detail ell">{detail}</div>
-        </div>
-        {event.mapsUrl && (
-          <a class="pill-button" href={event.mapsUrl} target="_blank" rel="noreferrer">
-            Map
-          </a>
-        )}
-        {event.url && (
-          <a class="pill-button" href={event.url} target="_blank" rel="noreferrer">
-            Join
-          </a>
-        )}
-      </div>
-    </aside>
-  );
-}
-
-/** Recount "in N min" from the live clock, not the moment the data was fetched. */
-function minutesUntil(event: NextEvent, view: HomeView, now: Now): number {
-  const fetched = new Date(view.generatedAt).getTime();
-  const elapsed = Math.floor((Date.now() - fetched) / 60_000);
-  return now.date === view.date ? event.inMin - elapsed : event.inMin;
 }

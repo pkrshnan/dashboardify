@@ -193,7 +193,7 @@ function evening(): Art {
       ...glints,
       ...boat(500, 392),
       { d: "M1118 500l8-166h22l8 166z", fill: PAPER },
-      { d: "M1121.500 432l2-42h27l2 42z", fill: "#FFB77A" },
+      { d: "M1121.5 432l2-42h27l2 42z", fill: "#FFB77A" },
       { d: "M1126 332v-20h22v20zM1122 312l15-16 15 16z", fill: "#FFC77A" },
     ],
   };
