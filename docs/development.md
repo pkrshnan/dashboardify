@@ -10,8 +10,8 @@ folders and never touch your vault (the `vault` symlink is git-ignored). Convent
 `bun run demo` serves the app on port 8788 with temporary notes, a year of health history and
 nights with sleep stages, an Activity page with three months of sessions, and calendars on the
 fake iCloud server (`test/calendar/fake-caldav.ts`: Personal, Work, Fitness and a read-only
-shared calendar, synced every 30 seconds), so capture, Undo and Settings all work. `DEMO_TIME=09:12` pins the clock for
-screenshots.
+shared calendar, synced every 30 seconds), so capture, Undo and Settings all work. `DEMO_TIME=09:12` starts
+the server and the page at that time, so it also picks the scene.
 
 **On a PR:** the `demo` label runs the demo from that branch on GitHub Actions and comments a
 temporary public `trycloudflare.com` URL and token. It stays up 30 minutes and restarts on each
@@ -24,8 +24,8 @@ saves nothing.
 ### Design pictures
 
 The pictures in [design/README.md](design/README.md) are the demo at 1440 by 900 and 390 by 844,
-at twice the size: the full page for Day and Week, the first screen for the rest. The browser's
-clock picks the scene, so set it to the same time as `DEMO_TIME` (09:12, 13:42, 18:10, 22:00).
+at twice the size, and 720 by 900 for half a laptop's screen: the first screen of each page. `DEMO_TIME`
+picks the scene (09:12, 13:42, 18:10, 22:00).
 Take them again when a page changes its look.
 
 ## Health primer
