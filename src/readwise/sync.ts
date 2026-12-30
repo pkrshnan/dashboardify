@@ -1,7 +1,6 @@
-// Keeps readwise-cache.db in step with Readwise every 30 minutes (docs/readwise.md). Books says
-// how long you read each day. Reader only says how far through each document you are, so a pass
-// counts the progress made since the last one as words read, on the day the document was last
-// opened. Highlights are kept by id, so edits and deletions move or drop them.
+// Keeps readwise-cache.db in step with Readwise every 30 minutes (docs/readwise.md): how long
+// Books says you read each day, and highlights kept by id, so edits and deletions move or drop
+// them.
 
 import { localDate } from "../vault/time";
 import type { ReadwiseAccounts } from "./account";
@@ -9,7 +8,6 @@ import type { ReadingCache } from "./cache";
 import {
   type Highlight,
   MAX_DAYS,
-  type ReaderDocument,
   ReadwiseAuthFailed,
   type ReadwiseClient,
   ReadwiseUnavailable,
@@ -21,18 +19,13 @@ const MAX_BACKOFF_MS = 6 * 60 * 60_000;
 const OVERLAP_MS = 10 * 60_000;
 /** How far back Books is read on the first pass: the habit history's 400 days. */
 const FIRST_DAYS = 400;
-/** Reader's first pass learns where you are in documents touched this recently. */
-const FIRST_READER_MS = 30 * 86_400_000;
 /** Later passes re-read the last few days, for sessions logged late. */
 const RECENT_DAYS = 3;
-
-/** Reading, not watching or a highlight's own entry. */
-const READ_CATEGORIES = new Set(["article", "email", "rss", "pdf", "epub"]);
 
 export interface SyncDeps {
   accounts: ReadwiseAccounts;
   cache: ReadingCache;
-  client: Pick<ReadwiseClient, "booksDays" | "documents" | "highlights">;
+  client: Pick<ReadwiseClient, "booksDays" | "highlights">;
   timeZone: string;
   now?: () => number;
   log?: (message: string) => void;
@@ -83,7 +76,6 @@ export class ReadwiseSync {
     try {
       const started = this.now();
       await this.books();
-      await this.reader(started);
       await this.highlights(started);
       this.deps.accounts.synced();
       this.backoff = undefined;
@@ -128,43 +120,6 @@ export class ReadwiseSync {
     cache.setCursor("books", today.toString());
   }
 
-  private async reader(started: number): Promise<void> {
-    const { cache, client } = this.deps;
-    const after = cache.cursor("reader");
-    // The whole library can be thousands of documents at 20 requests a minute, so the first pass
-    // reads only the last month's.
-    const from = after ? since(after) : new Date(started - FIRST_READER_MS).toISOString();
-    for (const doc of (await client.documents(from)).filter(isRead)) {
-      this.readerProgress(doc, after, started);
-    }
-    cache.setCursor("reader", new Date(started).toISOString());
-  }
-
-  private readerProgress(doc: ReaderDocument, after: string | undefined, started: number): void {
-    const { cache } = this.deps;
-    const progress = doc.reading_progress ?? 0;
-    const before = after ? this.baseline(doc, cache.progress(doc.id), after) : undefined;
-    // Reading back from the top counts nothing.
-    if (before !== undefined && progress > before && doc.word_count) {
-      const words = Math.round((progress - before) * doc.word_count);
-      const opened = doc.last_opened_at ? Date.parse(doc.last_opened_at) : started;
-      cache.addReaderWords(localDate(new Date(opened), this.deps.timeZone), words);
-    }
-    cache.setProgress(doc.id, progress);
-  }
-
-  /**
-   * Where a document was at the last pass. One not seen before counts from the start if it was
-   * first opened since then; otherwise its progress is unknown and this pass only records it.
-   */
-  private baseline(doc: ReaderDocument, seen: number | undefined, after: string) {
-    if (seen !== undefined) {
-      return seen;
-    }
-    const opened = doc.first_opened_at ? Date.parse(doc.first_opened_at) : Number.NaN;
-    return opened > Date.parse(after) - OVERLAP_MS ? 0 : undefined;
-  }
-
   private async highlights(started: number): Promise<void> {
     const { cache, client } = this.deps;
     const after = cache.cursor("highlights");
@@ -184,10 +139,6 @@ export class ReadwiseSync {
   private today(): string {
     return localDate(new Date(this.now()), this.deps.timeZone);
   }
-}
-
-function isRead(doc: ReaderDocument): boolean {
-  return doc.parent_id === null && READ_CATEGORIES.has(doc.category);
 }
 
 function since(cursor: string): string {

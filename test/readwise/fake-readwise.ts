@@ -1,11 +1,7 @@
-// Readwise's three APIs in memory: the auth check, Books' sessions by day, Reader's document list
-// and the highlight export, with cursor pages of `pageSize` and the `updatedAfter` filter.
+// Readwise in memory: the auth check, Books' sessions by day and the highlight export, with
+// cursor pages of `pageSize` and the `updatedAfter` filter.
 
-import type { BooksDay, ReaderDocument } from "../../src/readwise/client";
-
-export interface FakeDocument extends ReaderDocument {
-  updated_at: string;
-}
+import type { BooksDay } from "../../src/readwise/client";
 
 export interface FakeHighlight {
   id: number;
@@ -25,7 +21,6 @@ export class FakeReadwise {
   /** False for an account without Readwise Books: sessions answer 403. */
   hasBooks = true;
   booksDays: BooksDay[] = [];
-  documents: FakeDocument[] = [];
   highlights: FakeHighlight[] = [];
   pageSize = 100;
 
@@ -46,8 +41,6 @@ export class FakeReadwise {
         return this.hasBooks
           ? Response.json({ results: this.days(url.searchParams) })
           : Response.json({ error: "forbidden" }, { status: 403 });
-      case "/api/v3/list/":
-        return Response.json(this.page(this.changed(this.documents, url), url));
       case "/api/v2/export/":
         return Response.json(
           this.page(

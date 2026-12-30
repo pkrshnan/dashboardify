@@ -10,8 +10,7 @@ web app, controlled by voice through Siri. Parts marked *planned* aren't built
   settings live in `settings.db` outside the vault, because they hold secrets that must never
   sync; `bun run settings export` gives a readable copy.
 - **Derived data is disposable.** `calendar-cache.db`, `strava-cache.db`, `readwise-cache.db` and
-  `health-derived/` are rebuilt from iCloud, Strava, Readwise and `health-raw/` when deleted
-  (Reader minutes already counted are lost).
+  `health-derived/` are rebuilt from iCloud, Strava, Readwise and `health-raw/` when deleted.
 - **The server only edits what it owns** in a note ([vault-format.md](vault-format.md)).
 - **Apple is a source, not a dependency.** The server runs on Linux; Apple-only data arrives
   through Shortcuts.
