@@ -56,11 +56,11 @@ describe("nav rules", () => {
     expect(more).toEqual([]);
   });
 
-  test("Activity, Lifting and Guitar go under More, with Settings", () => {
+  test("Books, Activity, Lifting and Guitar go under More, with Settings", () => {
     const { tabs, more } = phoneTabs(MODULES);
 
     expect(tabs.map((m) => m.id)).toEqual(["today", "lists", "habits", "health"]);
-    expect(more.map((m) => m.id)).toEqual(["activity", "lifting", "guitar", "settings"]);
+    expect(more.map((m) => m.id)).toEqual(["books", "activity", "lifting", "guitar", "settings"]);
   });
 
   test("past five pages, the tab pages stay and the rest go under More", () => {
@@ -80,6 +80,7 @@ describe("Sidebar", () => {
       "#/",
       "#/lists",
       "#/habits",
+      "#/books",
       "#/health",
       "#/activity",
       "#/lifting",
@@ -90,13 +91,14 @@ describe("Sidebar", () => {
       null,
       null,
       null,
+      null,
       "page",
       null,
       null,
       null,
       null,
     ]);
-    expect(links[3]?.getAttribute("title")).toBe("Health (g h)");
+    expect(links[4]?.getAttribute("title")).toBe("Health (g h)");
   });
 });
 

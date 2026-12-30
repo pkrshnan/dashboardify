@@ -1,0 +1,186 @@
+// Books, at `#/books/<year>` (docs/readwise.md#books-page): the year's finished books against its
+// goal, what you are reading now, and time read by month, from Readwise Books through the server.
+// Books are marked finished, and the goal set, in the Books app.
+
+import type { ComponentChildren } from "preact";
+import { useEffect, useState } from "preact/hooks";
+import { type BookView, fetchReadingYear, type ReadingYearView, Unauthorized } from "../api";
+import { PageHead } from "../components/page-head";
+import { Big, Panel } from "../components/panel";
+import { duration } from "../lib/activity";
+import { dayMonth } from "../lib/format";
+import { booksWords } from "../lib/page-words";
+import { href } from "../lib/router";
+import { useApp } from "./context";
+import type { Module, PageProps } from "./types";
+
+export const books: Module = {
+  id: "books",
+  title: "Books",
+  about: "Books read this year",
+  path: "/books/:year?",
+  key: "r",
+  nav: { group: 2, phone: "more" },
+  needsHome: true,
+  view: BooksPage,
+};
+
+const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
+function BooksPage({ params, home }: PageProps) {
+  const thisYear = Number(home?.view.date.slice(0, 4) ?? 0);
+  const year = shownYear(params.year, thisYear);
+  const shown = useReadingYear(year);
+  if (!home || shown === undefined) {
+    return null;
+  }
+  if (shown === null) {
+    return (
+      <main class="page books-page">
+        <PageHead name="Books" title="Readwise isn't connected." />
+      </main>
+    );
+  }
+  const month = monthsSoFar(year, home.view.date);
+  return (
+    <main class="page books-page">
+      <PageHead name="Books" title={booksWords(shown.finished.length, shown.goal, year)}>
+        <a class="soft-button" href={href(`/books/${year - 1}`)}>
+          {year - 1}
+        </a>
+        {year <= thisYear && (
+          <a class="soft-button" href={href(`/books/${year + 1}`)}>
+            {year + 1}
+          </a>
+        )}
+      </PageHead>
+      <div class="panels">
+        <Finished year={shown} />
+        <div class="book-side">
+          {year === thisYear && <ReadingNow books={shown.reading} />}
+          <TimeRead year={shown} months={month} />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/** The address's year, or this one; never more than a year ahead. */
+export function shownYear(value: string | undefined, thisYear: number): number {
+  const year = Number(value);
+  return /^\d{4}$/.test(value ?? "") && year <= thisYear + 1 ? year : thisYear;
+}
+
+/** Months of `year` up to today's; later ones are grey, so next year's all are. */
+export function monthsSoFar(year: number, today: string): number {
+  const thisYear = Number(today.slice(0, 4));
+  if (year !== thisYear) {
+    return year < thisYear ? 12 : 0;
+  }
+  return Number(today.slice(5, 7));
+}
+
+/** Undefined while loading, null while Readwise isn't connected. */
+function useReadingYear(year: number): ReadingYearView | null | undefined {
+  const { token, onUnauthorized } = useApp();
+  const [shown, setShown] = useState<ReadingYearView | null | undefined>(undefined);
+  useEffect(() => {
+    if (!year) {
+      return;
+    }
+    fetchReadingYear(token, year)
+      .then(setShown)
+      .catch((error) => {
+        if (error instanceof Unauthorized) {
+          onUnauthorized(error.setup);
+        }
+      });
+  }, [token, year, onUnauthorized]);
+  return shown && shown.year !== year ? undefined : shown;
+}
+
+function Finished({ year }: { year: ReadingYearView }) {
+  const count = year.finished.length;
+  return (
+    <Panel title="Finished" span={2}>
+      <Big value={String(count)}>{year.goal > 0 && `of ${year.goal}`}</Big>
+      {year.goal > 0 && <Meter share={count / year.goal} />}
+      <ul class="book-list">
+        {year.finished.map((book) => (
+          <BookRow key={`${book.title}-${book.finished}`} book={book}>
+            <span class="book-when">{book.finished && dayMonth(book.finished)}</span>
+          </BookRow>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+function ReadingNow({ books }: { books: BookView[] }) {
+  return (
+    <Panel title="Reading now">
+      {books.length === 0 && <p class="muted">Nothing on the go.</p>}
+      <ul class="book-list">
+        {books.map((book) => (
+          <BookRow key={book.title} book={book}>
+            <span class="book-when">{Math.round(book.progress * 100)}%</span>
+            <Meter share={book.progress} />
+          </BookRow>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+function TimeRead(props: { year: ReadingYearView; months: number }) {
+  const { monthMinutes, readingDays } = props.year;
+  const total = monthMinutes.reduce((sum, m) => sum + m, 0);
+  const most = Math.max(1, ...monthMinutes);
+  return (
+    <Panel title="Time read">
+      <Big value={duration(total)}>
+        {readingDays} {readingDays === 1 ? "day" : "days"}
+      </Big>
+      <div class="book-months">
+        {monthMinutes.map((minutes, i) => (
+          <div key={MONTHS[i] + String(i)} class="book-month" title={duration(minutes)}>
+            <span class="book-month-track">
+              <span
+                class={i < props.months ? "book-month-bar" : "book-month-bar later"}
+                style={{ height: `${Math.round((minutes / most) * 100)}%` }}
+              />
+            </span>
+            <span class="book-month-name">{MONTHS[i]}</span>
+          </div>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+function BookRow(props: { book: BookView; children: ComponentChildren }) {
+  const { book } = props;
+  return (
+    <li class="book-row">
+      {book.cover ? (
+        <img class="book-cover" src={book.cover} alt="" loading="lazy" />
+      ) : (
+        <span class="book-cover" />
+      )}
+      <span class="book-text">
+        <span class="book-title ell">{book.title}</span>
+        {book.author && <span class="book-author ell">{book.author}</span>}
+      </span>
+      {props.children}
+    </li>
+  );
+}
+
+/** A bar filled to `share`, at most full. */
+function Meter({ share }: { share: number }) {
+  return (
+    <span class="book-meter">
+      <span style={{ width: `${Math.round(Math.min(1, share) * 100)}%` }} />
+    </span>
+  );
+}

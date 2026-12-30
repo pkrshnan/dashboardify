@@ -2,6 +2,7 @@
 
 import { matchPath } from "../lib/router";
 import { activity } from "./activity";
+import { books } from "./books";
 import { guitar } from "./guitar";
 import { habits } from "./habits";
 import { health } from "./health";
@@ -17,6 +18,7 @@ export const MODULES: Module[] = [
   today,
   lists,
   habits,
+  books,
   health,
   activity,
   lifting,

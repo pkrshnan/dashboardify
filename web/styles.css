@@ -4179,6 +4179,129 @@ button.habit-cell {
 
 /* Today's habits, under the focus row: quiet chips that fill with the habit's colour when done. */
 
+/* ---- Books (docs/readwise.md#books-page) ---- */
+
+/* Reading now and Time read, stacked beside the finished list. */
+.book-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.book-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line-2);
+}
+
+.book-row:first-child {
+  border-top: 0;
+}
+
+.book-row > .book-meter {
+  grid-column: 2 / -1;
+  margin-top: 6px;
+}
+
+.book-cover {
+  grid-row: span 2;
+  width: 36px;
+  height: 54px;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--fill);
+}
+
+.book-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.book-title {
+  font-size: var(--type-body);
+}
+
+.book-author,
+.book-when {
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+}
+
+.book-when {
+  font-variant-numeric: tabular-nums;
+}
+
+.book-meter {
+  display: block;
+  height: 6px;
+  margin: 0 0 14px;
+  border-radius: 3px;
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.book-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.book-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  height: 120px;
+}
+
+.book-month {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  min-height: 0;
+}
+
+.book-month-track {
+  display: flex;
+  align-items: flex-end;
+  min-height: 0;
+}
+
+.book-month-bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.book-month-bar.later {
+  background: var(--line-2);
+}
+
+.book-month-name {
+  color: var(--text-3);
+  font-size: var(--type-caption);
+  text-align: center;
+}
+
+/* On the phone, what you are reading now comes before the long list. */
+@media (max-width: 639px), (max-height: 500px) and (pointer: coarse) {
+  .books-page .book-side {
+    order: -1;
+  }
+}
+
 /* ---- Lifting (docs/lifting.md) ---- */
 
 .lifting,
