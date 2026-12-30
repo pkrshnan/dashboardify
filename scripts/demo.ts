@@ -5,6 +5,7 @@
 // calendar against the in-memory iCloud the tests use, so the capture box can add, show and undo
 // real events.
 
+import { createECDH } from "node:crypto";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -19,6 +20,8 @@ import { RawStore } from "../src/health/raw-store";
 import type { Category } from "../src/home/types";
 import type { WorkSet } from "../src/lifting/history";
 import { LiftingStore } from "../src/lifting/lifting-store";
+import { Notifier } from "../src/notifications/notifier";
+import { PushStore } from "../src/notifications/push-store";
 import { Photon } from "../src/places/photon";
 import { CalendarAccountService, type ConnectCalDav } from "../src/server/api/calendar-accounts";
 import { createApp } from "../src/server/app";
@@ -124,6 +127,7 @@ const app = createApp(config, {
     devices,
     calendars,
     places: demoPlaces(),
+    notifier: demoNotifier(),
   },
 });
 // DEMO_DEV=0 serves the app without hot reload. Bun's dev server refuses hosts other than
@@ -135,6 +139,24 @@ Bun.serve({
   development: process.env.DEMO_DEV !== "0",
 });
 console.log(`demo on http://localhost:${config.port}, token ${TOKEN}`);
+
+/**
+ * Reminders that go nowhere: the push service is faked, so the demo never posts to Apple's. One
+ * made-up phone already gets them, so Settings › Notifications has a list to show.
+ */
+function demoNotifier(): Notifier {
+  const store = new PushStore(settings);
+  const ecdh = createECDH("prime256v1");
+  ecdh.generateKeys();
+  store.subscribe("demo", {
+    endpoint: "https://web.push.apple.com/demo-phone",
+    p256dh: ecdh.getPublicKey().toString("base64url"),
+    auth: Buffer.from("demo-auth-secret").toString("base64url"),
+    displayName: "iPhone",
+    subject: "https://dash.example.ts.net",
+  });
+  return new Notifier(store, () => Promise.resolve(new Response(null, { status: 201 })));
+}
 
 /**
  * Place search from a few London places, so the demo works offline. DEMO_PLACES=photon asks the

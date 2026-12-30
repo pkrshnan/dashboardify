@@ -1396,3 +1396,88 @@ export async function removeLoggedExercise(
   const path = `/v1/days/${date}/lifting/exercises/${slug}?etag=${encodeURIComponent(etag)}`;
   return workoutLogView(await call<WorkoutLogJson>(token, path, { method: "DELETE" }));
 }
+
+/** When reminders go, for every device; `publicKey` is what a browser subscribes with. */
+export interface NotificationSettingsView {
+  eventOffsetMinutes: number[];
+  taskReminders: boolean;
+  publicKey: string;
+}
+
+/** A browser that gets reminders. Its endpoint and keys are never returned. */
+export interface PushSubscriptionView {
+  /** "pushSubscriptions/{id}" */
+  name: string;
+  displayName: string;
+  /** `devices/<id>` or `tailnet:<login>`. */
+  device: string;
+  createTime: string;
+}
+
+function notifications<T>(token: Token, method: string, body: Json): Promise<T> {
+  return call<T>(token, `/dashboardify.v1.NotificationService/${method}`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+function notificationSettingsView(json: Partial<NotificationSettingsView>) {
+  return {
+    eventOffsetMinutes: json.eventOffsetMinutes ?? [],
+    taskReminders: json.taskReminders ?? false,
+    publicKey: json.publicKey ?? "",
+  };
+}
+
+export async function getNotificationSettings(token: Token): Promise<NotificationSettingsView> {
+  return notificationSettingsView(
+    await notifications(token, "GetNotificationSettings", { name: "notificationSettings" }),
+  );
+}
+
+/** Changes the given fields only; empty offsets turn event reminders off. */
+export async function updateNotificationSettings(
+  token: Token,
+  change: Partial<Pick<NotificationSettingsView, "eventOffsetMinutes" | "taskReminders">>,
+): Promise<NotificationSettingsView> {
+  return notificationSettingsView(
+    await notifications(token, "UpdateNotificationSettings", {
+      notificationSettings: { name: "notificationSettings", ...change },
+      updateMask: Object.keys(change).join(","),
+    }),
+  );
+}
+
+export async function listPushSubscriptions(token: Token): Promise<PushSubscriptionView[]> {
+  const { pushSubscriptions } = await notifications<{
+    pushSubscriptions?: Partial<PushSubscriptionView>[];
+  }>(token, "ListPushSubscriptions", {});
+  return (pushSubscriptions ?? []).map((s) => ({
+    name: s.name ?? "",
+    displayName: s.displayName ?? "",
+    device: s.device ?? "",
+    createTime: s.createTime ?? "",
+  }));
+}
+
+/** Adds this browser for the signed-in device; the same endpoint again replaces its keys. */
+export function createPushSubscription(
+  token: Token,
+  subscription: { endpoint: string; p256dh: string; auth: string; displayName: string },
+): Promise<PushSubscriptionView> {
+  return notifications(token, "CreatePushSubscription", { pushSubscription: subscription });
+}
+
+export function deletePushSubscription(token: Token, name: string): Promise<unknown> {
+  return notifications(token, "DeletePushSubscription", { name });
+}
+
+/** Sends "Notifications work" to the signed-in device's browsers. */
+export async function testNotification(token: Token): Promise<{ sent: number; failed: number }> {
+  const result = await notifications<{ sent?: number; failed?: number }>(
+    token,
+    "TestNotification",
+    {},
+  );
+  return { sent: result.sent ?? 0, failed: result.failed ?? 0 };
+}

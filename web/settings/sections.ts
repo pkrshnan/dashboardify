@@ -9,6 +9,7 @@ export const SECTIONS: SettingsSection[] = [
   { id: "general", title: "General" },
   { id: "devices", title: "Devices" },
   { id: "calendars", title: "Calendars" },
+  { id: "notifications", title: "Notifications" },
 ];
 
 /** The address's section ("general"), or undefined for the list (phone) or an unknown one. */

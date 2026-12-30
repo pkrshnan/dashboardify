@@ -6,6 +6,7 @@ import { href } from "../lib/router";
 import { Calendars } from "./calendars";
 import { Devices } from "./devices";
 import { General } from "./general";
+import { Notifications } from "./notifications";
 import { SECTIONS } from "./sections";
 
 /** What every section gets: the token, and what to do when the server says it's no good. */
@@ -18,6 +19,7 @@ const VIEWS: Record<string, (props: SectionProps) => preact.JSX.Element> = {
   general: General,
   devices: Devices,
   calendars: Calendars,
+  notifications: Notifications,
 };
 
 interface Props extends SectionProps {

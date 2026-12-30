@@ -202,7 +202,8 @@ function LoginChips(props: { logins: string[]; onChange: (logins: string[]) => P
   );
 }
 
-function Row({
+/** A labelled row of a settings group; the other sections use it too. */
+export function Row({
   label,
   id,
   children,
@@ -219,6 +220,6 @@ function Row({
   );
 }
 
-function ErrorNote({ error }: { error: string | undefined }) {
+export function ErrorNote({ error }: { error: string | undefined }) {
   return error ? <span class="settings-note bad">{error}</span> : null;
 }

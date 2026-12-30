@@ -42,7 +42,8 @@ Apple Reminders.
 | Tasks | Full API (create, edit, delete, complete with recurrence, reopen, search) and Siri. On screen: a grouped list you can tick on Today, Day timeline reminders, and Tasks pinned at the top of Lists, where you can tick, untick and add. |
 | Capture | One box: a line becomes an event or a reminder, with the calendar guessed and the place looked up; Undo; Siri "Add to command center" |
 | Calendar | iCloud sync every 2 min, ICS links every 15; Day and Week, all-day row, overlap layout; event panel edits and deletes from Day or Week; Week shows locations; agenda block in the daily note |
-| Settings | `settings.db`, hashed devices, sealed secrets, setup code, `bun run settings`, Settings page (General, Devices, Calendars) |
+| Settings | `settings.db`, hashed devices, sealed secrets, setup code, `bun run settings`, Settings page (General, Devices, Calendars, Notifications) |
+| Notifications | Web Push reminders before timed events and at a task's due time, to the home screen app with it closed; on and off per device in Settings |
 | Health | Sleep, sleep score, sleep stages, resting HR, HRV, breathing, skin temperature, strain, zones, training load, steps, calories, VO2max, recovery, workouts, walks, lifting sets, battery; daily summary in the note; recovery tuning |
 | Activity page | Workouts and walks by week, month and 3 months; detail with HR and sets; reviews |
 | Health page | A day stepper, then the night's stages and the day since, then recovery and strain, heart, sleep and vitals; home's sleep rows link to the night |
@@ -69,7 +70,7 @@ Apple Reminders.
 | 14 | Fields: task and habit details as `key: value` sub-bullets, not emoji | Built: [fields.md](fields.md) |
 | 15 | Lifting: log from the control centre with a suggestion for next time, look up an exercise, one note per exercise, weight and reps charts | Planned: [lifting.md](lifting.md) |
 | 16 | Day trace: heart rate, steps and skin temperature over a day on the Health page | Built: [day-trace.md](day-trace.md) |
-| 17 | Notifications: Web Push reminders 1 hour and 10 minutes before events, and at a task's due time | Building: NT1–NT6 done, so reminders send and show; NT7, the Settings section, waits for its artboard ([notifications.md](notifications.md)) |
+| 17 | Notifications: Web Push reminders 1 hour and 10 minutes before events, and at a task's due time | Built: [notifications.md](notifications.md); turn it on in Settings › Notifications |
 
 ## Open questions
 
