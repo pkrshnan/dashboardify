@@ -21,7 +21,7 @@ Status: built.
 - Gym <!-- id:gym -->
 	- schedule: 4 a week
 	- auto: lifting ≥ 1
-	- colour: BF5AF2
+	- colour: 8FE3C8
 	- since: 2026-11-12
 - Read <!-- id:read -->
 	- schedule: daily

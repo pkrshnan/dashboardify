@@ -34,14 +34,22 @@ export type HabitFields = Omit<Habit, "id" | "line">;
 
 /** The palette the page offers (docs/design/README.md); a new habit takes the next unused. */
 export const HABIT_COLORS = [
-  "#BF5AF2",
-  "#40C8E0",
-  "#64D2FF",
-  "#7D7AFF",
-  "#FF7EB6",
-  "#66D4CF",
-  "#AC8E68",
+  "#8FE3C8",
+  "#FFB77A",
+  "#C9A6FF",
+  "#FF9FB8",
+  "#9CC8FF",
+  "#F5E08C",
+  "#B5D67A",
 ];
+
+/** The palette before the scenery redesign, in the same order. */
+const OLD_COLORS = ["#BF5AF2", "#40C8E0", "#64D2FF", "#7D7AFF", "#FF7EB6", "#66D4CF", "#AC8E68"];
+
+/** A note may still name an old palette colour: it reads as the one that took its place. */
+function currentColor(color: string): string {
+  return HABIT_COLORS[OLD_COLORS.indexOf(color)] ?? color;
+}
 
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -104,7 +112,7 @@ function readHabitFields(habit: Habit, fields: Fields): void {
   }
   const colour = fields.colour ? HEX.exec(fields.colour)?.[1] : undefined;
   if (colour) {
-    habit.color = `#${colour.toUpperCase()}`;
+    habit.color = currentColor(`#${colour.toUpperCase()}`);
   }
   if (fields.since && isIsoDate(fields.since)) {
     habit.since = fields.since;

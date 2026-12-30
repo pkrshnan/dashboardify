@@ -28,7 +28,7 @@ So habits never write `- [ ]` lines, never appear in Tasks, and Tasks aren't con
 | --- | --- |
 | Definitions | One note, `Habits.md` at the vault root. Each habit is a plain `- ` line (never a checkbox), `Name <!-- id:… -->`, with its details as sub-bullets ([fields.md](fields.md)). Other lines are left alone. |
 | Ids | Written by the server when the page creates a habit, so renaming it in Obsidian keeps its history. A hand-typed line without one is named by its slug. |
-| Colour | `colour: 40C8E0`, one of seven from the design palette; without one, the next unused |
+| Colour | `colour: FFB77A`, one of seven from the design palette; without one, the next unused |
 | Start | `since: YYYY-MM-DD`, written when the page creates a habit, so earlier days aren't misses. A tick before it moves the start back; without one, its first tick. |
 | Schedules | `daily`, `N a week` (Monday–Sunday weeks), or weekdays (`Mon Wed Fri`). No "every N days". |
 | Done | The daily note's `habits:` frontmatter, a list of ids: `habits: [meditate, floss]`. A plain list shows as chips in Obsidian's Properties. The server owns only this key. |
@@ -51,7 +51,7 @@ So habits never write `- [ ]` lines, never appear in Tasks, and Tasks aren't con
 - Lift <!-- id:lift -->
 	- schedule: 3 a week
 	- auto: lifting
-	- colour: 40C8E0
+	- colour: FFB77A
 - Lights out <!-- id:lights-out -->
 	- schedule: Sun Mon Tue Wed Thu
 	- auto: lights_out ≤ 23:30
