@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CalendarAccounts } from "../../src/calendar/accounts";
+import { ReadwiseAccounts } from "../../src/readwise/account";
 import { DeviceStore } from "../../src/settings/devices";
 import { loadKey } from "../../src/settings/key";
 import { SecretBox } from "../../src/settings/secret-box";
@@ -194,5 +195,46 @@ describe("bun run settings strava", () => {
 
     expect(stdout).toContain("Re-sealed 3 secrets");
     expect(credentials).toMatchObject({ clientSecret: "app-secret", refreshToken: "refresh" });
+  });
+});
+
+describe("bun run settings readwise", () => {
+  test("status and disconnect say when nothing is connected", async () => {
+    const status = await settings("readwise", "status");
+    const disconnect = await settings("readwise", "disconnect");
+
+    expect(status.stdout).toContain("Readwise isn't connected");
+    expect(disconnect.code).toBe(1);
+  });
+
+  test("status once connected; connect refuses a second; disconnect forgets it", async () => {
+    const store = await open();
+    new ReadwiseAccounts(store).create("rw-token");
+    store.close();
+
+    const status = await settings("readwise", "status");
+    const connect = await settings("readwise", "connect");
+    const disconnect = await settings("readwise", "disconnect");
+    const after = await settings("readwise", "status");
+
+    expect(status.stdout).toBe("Readwise, working, not synced yet\n");
+    expect(connect.code).toBe(1);
+    expect(connect.stderr).toContain("already connected");
+    expect(disconnect.stdout).toBe("Disconnected Readwise.\n");
+    expect(after.stdout).toContain("isn't connected");
+  });
+
+  test("rotate-key re-seals the Readwise token", async () => {
+    const store = await open();
+    new ReadwiseAccounts(store).create("rw-token");
+    store.close();
+
+    const { stdout } = await settings("rotate-key");
+    const reopened = await open();
+    const token = new ReadwiseAccounts(reopened).token();
+    reopened.close();
+
+    expect(stdout).toContain("Re-sealed 1 secret");
+    expect(token).toBe("rw-token");
   });
 });

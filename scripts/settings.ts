@@ -10,10 +10,15 @@
 //   strava connect        asks for your Strava API app, then the address Strava sends you to
 //   strava disconnect     revokes the app's access and forgets the account
 //   strava status         who is connected and whether it is working
+//   readwise connect      asks for your Readwise access token and checks it
+//   readwise disconnect   forgets the token
+//   readwise status       whether it is working and when it last synced
 
 import { join, resolve } from "node:path";
 import "../src/calendar/accounts";
 import "../src/settings/core";
+import { ReadwiseAccounts } from "../src/readwise/account";
+import { ReadwiseAuthFailed, ReadwiseClient, ReadwiseUnavailable } from "../src/readwise/client";
 import { DeviceStore } from "../src/settings/devices";
 import { exportToml } from "../src/settings/export";
 import { loadKey } from "../src/settings/key";
@@ -65,9 +70,15 @@ async function run(store: SettingsStore, key: Uint8Array): Promise<number> {
       return stravaDisconnect(store);
     case "strava status":
       return stravaStatus(store);
+    case "readwise connect":
+      return readwiseConnect(store);
+    case "readwise disconnect":
+      return readwiseDisconnect(store);
+    case "readwise status":
+      return readwiseStatus(store);
     default:
       console.error(
-        "Usage: bun run settings export [--out file] | devices add <name> | devices list | devices revoke <id> | key show | rotate-key | strava connect | strava disconnect | strava status",
+        "Usage: bun run settings export [--out file] | devices add <name> | devices list | devices revoke <id> | key show | rotate-key | strava connect | strava disconnect | strava status | readwise connect | readwise disconnect | readwise status",
       );
       return 2;
   }
@@ -192,6 +203,54 @@ async function stravaErrors(fn: () => Promise<void>): Promise<number> {
     }
     throw error;
   }
+}
+
+async function readwiseConnect(store: SettingsStore): Promise<number> {
+  const accounts = new ReadwiseAccounts(store);
+  if (accounts.get()) {
+    console.error("Readwise is already connected. Disconnect it first.");
+    return 1;
+  }
+  console.log("Copy your access token from https://readwise.io/access_token.");
+  const token = prompt("Token:")?.trim() ?? "";
+  if (!token) {
+    console.error("The token is needed.");
+    return 2;
+  }
+  try {
+    await new ReadwiseClient(accounts).check(token);
+  } catch (error) {
+    if (error instanceof ReadwiseAuthFailed || error instanceof ReadwiseUnavailable) {
+      console.error(error.message);
+      return 1;
+    }
+    throw error;
+  }
+  accounts.create(token);
+  console.log("Connected Readwise.");
+  return 0;
+}
+
+function readwiseDisconnect(store: SettingsStore): number {
+  if (!new ReadwiseAccounts(store).delete()) {
+    console.error("Readwise isn't connected.");
+    return 1;
+  }
+  // The token stays valid on Readwise's side; a new one at readwise.io/access_token revokes it.
+  console.log("Disconnected Readwise.");
+  return 0;
+}
+
+function readwiseStatus(store: SettingsStore): number {
+  const account = new ReadwiseAccounts(store).get();
+  if (!account) {
+    console.log("Readwise isn't connected. Run: bun run settings readwise connect");
+    return 0;
+  }
+  const synced = account.lastSyncTime ? `last synced ${account.lastSyncTime}` : "not synced yet";
+  const state = account.status === "ok" ? "working" : `${account.status}: ${account.statusDetail}`;
+  console.log(`Readwise, ${state}, ${synced}`);
+  return 0;
 }
 
 process.exit(await main());
