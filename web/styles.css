@@ -3357,20 +3357,20 @@ button.event-name {
   font-size: var(--type-footnote);
 }
 
-/* The Health page's day, under its title: Today or "Sun 15 Nov", between a step each way. */
-.day-step {
+/* The Health page's day or the Books page's year, between a step each way. */
+.stepper {
   display: flex;
   align-items: center;
 }
 
-.day-step button {
+.stepper button {
   display: grid;
   place-items: center;
   min-width: 44px;
   min-height: 44px;
 }
 
-.day-step svg {
+.stepper svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -3378,12 +3378,12 @@ button.event-name {
   stroke-linejoin: round;
 }
 
-.day-step button:disabled {
+.stepper button:disabled {
   color: var(--text-3);
   cursor: default;
 }
 
-.day-step span {
+.stepper span {
   min-width: 96px;
   text-align: center;
 }

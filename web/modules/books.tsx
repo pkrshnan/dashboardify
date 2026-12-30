@@ -7,10 +7,12 @@ import { useEffect, useState } from "preact/hooks";
 import { type BookView, fetchReadingYear, type ReadingYearView, Unauthorized } from "../api";
 import { PageHead } from "../components/page-head";
 import { Big, Panel } from "../components/panel";
+import { Stepper } from "../components/stepper";
 import { duration } from "../lib/activity";
 import { dayMonth } from "../lib/format";
 import { booksWords } from "../lib/page-words";
 import { href } from "../lib/router";
+import { navigate } from "../lib/use-route";
 import { useApp } from "./context";
 import type { Module, PageProps } from "./types";
 
@@ -41,23 +43,23 @@ function BooksPage({ params, home }: PageProps) {
       </main>
     );
   }
-  const month = monthsSoFar(year, home.view.date);
+  // The year before stays while the next one loads, so stepping doesn't blank the page.
+  const month = monthsSoFar(shown.year, home.view.date);
   return (
     <main class="page books-page">
-      <PageHead name="Books" title={booksWords(shown.finished.length, shown.goal, year)}>
-        <a class="soft-button" href={href(`/books/${year - 1}`)}>
-          {year - 1}
-        </a>
-        {year <= thisYear && (
-          <a class="soft-button" href={href(`/books/${year + 1}`)}>
-            {year + 1}
-          </a>
-        )}
+      <PageHead name="Books" title={booksWords(shown.finished.length, shown.goal, shown.year)}>
+        <Stepper
+          label={String(year)}
+          before="Year before"
+          after="Year after"
+          onBefore={() => toYear(year - 1)}
+          onAfter={year < thisYear ? () => toYear(year + 1) : undefined}
+        />
       </PageHead>
       <div class="panels">
         <Finished year={shown} />
         <div class="book-side">
-          {year === thisYear && <ReadingNow books={shown.reading} />}
+          {shown.year === thisYear && <ReadingNow books={shown.reading} />}
           <BooksByMonth year={shown} months={month} />
         </div>
       </div>
@@ -65,19 +67,21 @@ function BooksPage({ params, home }: PageProps) {
   );
 }
 
-/** The address's year, or this one; never more than a year ahead. */
-export function shownYear(value: string | undefined, thisYear: number): number {
-  const year = Number(value);
-  return /^\d{4}$/.test(value ?? "") && year <= thisYear + 1 ? year : thisYear;
+/** Replaces the history entry, so Back leaves the page. */
+function toYear(year: number): void {
+  navigate(href(`/books/${year}`), { replace: true });
 }
 
-/** Months of `year` up to today's; later ones are grey, so next year's all are. */
+/** The address's year, or this one; never a year to come. */
+export function shownYear(value: string | undefined, thisYear: number): number {
+  const year = Number(value);
+  return /^\d{4}$/.test(value ?? "") && year <= thisYear ? year : thisYear;
+}
+
+/** Months of `year` up to today's; later ones are grey. */
 export function monthsSoFar(year: number, today: string): number {
   const thisYear = Number(today.slice(0, 4));
-  if (year !== thisYear) {
-    return year < thisYear ? 12 : 0;
-  }
-  return Number(today.slice(5, 7));
+  return year < thisYear ? 12 : Number(today.slice(5, 7));
 }
 
 /** How many of `books` were finished in each month, January first. */
@@ -92,7 +96,7 @@ export function finishedByMonth(books: Pick<BookView, "finished">[]): number[] {
   return counts;
 }
 
-/** Undefined while loading, null while Readwise isn't connected. */
+/** The last year loaded: undefined before the first, null while Readwise isn't connected. */
 function useReadingYear(year: number): ReadingYearView | null | undefined {
   const { token, onUnauthorized } = useApp();
   const [shown, setShown] = useState<ReadingYearView | null | undefined>(undefined);
@@ -100,15 +104,20 @@ function useReadingYear(year: number): ReadingYearView | null | undefined {
     if (!year) {
       return;
     }
+    // A quick second step makes the first one's answer stale.
+    let current = true;
     fetchReadingYear(token, year)
-      .then(setShown)
+      .then((loaded) => current && setShown(loaded))
       .catch((error) => {
         if (error instanceof Unauthorized) {
           onUnauthorized(error.setup);
         }
       });
+    return () => {
+      current = false;
+    };
   }, [token, year, onUnauthorized]);
-  return shown && shown.year !== year ? undefined : shown;
+  return shown;
 }
 
 function Finished({ year }: { year: ReadingYearView }) {

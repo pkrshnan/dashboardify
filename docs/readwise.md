@@ -62,7 +62,8 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 
 `#/books/<year>`, this year without one; sidebar group 2 after Habits, More on the phone, keys
 `g r`. The words at the top: "9 of 24 books in 2026." with a goal, "9 books in 2026." without, and
-"No books yet in 2027." before the first. ‹ and › step a year.
+"No books yet in 2027." before the first. "‹ 2026 ›" beside them steps a year each way, never past
+this one, and replaces the history entry, so Back leaves the page.
 
 - **Finished** (two columns): the count in large type with "of 24", a bar filled to the share of
   the goal, then a row per book, latest first: cover, title, author, and the day finished ("3 Nov").
