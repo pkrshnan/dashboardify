@@ -41,7 +41,7 @@ to ask a model about your reading, later, through Ask (roadmap #10).
 | Cache | `$DATA_PATH/readwise-cache.db`: `days (date, books_seconds, update_ms)`, `highlights (id, date)`, `books (id, title, author, status, progress, started, finished, cover_url)`, `goals (year, books)` and the passes' `cursors`. Disposable; deleting it means a resync. |
 | Facts | `FactReader` keys its per-day cache on the day row's `update_ms` alongside the files' mtimes. Today and the Habits page read facts on request, so a sync shows on the next load. |
 | Shelf | Each pass asks for books changed since the last, all of them on the first. A `deleted` book is dropped. A book counts for the year of its local `finished_reading_at` while its status is `finished`. |
-| Goal | This year's `target_books_read` each pass, and next year's too in December, so 2027's goal shows once you set it. None set: the page shows the count alone. |
+| Goal | This year's `target_books_read` each pass. Readwise answers 400 for a year still to come, so 2027's goal shows from the first pass on 1 Jan. None set: the page shows the count alone. |
 | Day | Local dates from `vault.timeZone`; Books' dates are already local to the session. |
 | Tests | `test/readwise/fake-readwise.ts` for both APIs; no network. |
 
