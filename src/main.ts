@@ -15,6 +15,10 @@ import { Notifier } from "./notifications/notifier";
 import { PushStore } from "./notifications/push-store";
 import { ReminderScheduler } from "./notifications/scheduler";
 import { PHOTON_URL, Photon } from "./places/photon";
+import { ReadwiseAccounts } from "./readwise/account";
+import { ReadingCache } from "./readwise/cache";
+import { ReadwiseClient } from "./readwise/client";
+import { ReadwiseSync } from "./readwise/sync";
 import { connectICloud } from "./server/api/calendar-accounts";
 import { createApp } from "./server/app";
 import { type Config, loadStartup } from "./server/config";
@@ -58,6 +62,17 @@ function startStrava(
         scheduler.touchDate(date);
       }
     },
+  }).start();
+}
+
+/** Readwise is polled into readwise-cache.db; the habit facts read it on request. */
+function startReadwise(store: SettingsStore, config: Config, cache: ReadingCache): void {
+  const accounts = new ReadwiseAccounts(store);
+  new ReadwiseSync({
+    accounts,
+    cache,
+    client: new ReadwiseClient(accounts),
+    timeZone: config.timeZone,
   }).start();
 }
 
@@ -105,6 +120,8 @@ if (import.meta.main) {
   );
   const scheduler = startHealthSummaries(config, summary);
   startStrava(opened.store, config, runs, scheduler);
+  const reading = await ReadingCache.open(config.dataPath);
+  startReadwise(opened.store, config, reading);
   // Lifting/<Title>.md follows the daily notes' Workouts.
   new ExerciseNotes({
     vault,
