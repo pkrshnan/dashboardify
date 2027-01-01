@@ -45,6 +45,7 @@ at 9" use `VoiceService/AddTask` or Captures.
 | GET | `/v1/days/{YYYY-MM-DD}` | The daily note: path, frontmatter, body (unset if absent) |
 | GET, PATCH | `/v1/days/{YYYY-MM-DD}/checkin` | `feel` (1–5), `rpe` (0–10), `tags` (PATCH replaces them) |
 | POST, GET | `/v1/days/{YYYY-MM-DD}/journalEntries` | Append under Journal (`text` up to 20,000 characters, optional `entryTime` in that day), or list oldest first |
+| PATCH, DELETE | `/v1/days/{YYYY-MM-DD}/journalEntries/{entry}` | Change its `text`, or remove it; a stale `etag` is `409` |
 | POST | `/v1/messages?messageId=…` | Store `sender`, `text`, `receiveTime`; a repeated `messageId` is `409` |
 | GET | `/v1/messages` | Newest first; filters on `sender` and `receive_time` |
 

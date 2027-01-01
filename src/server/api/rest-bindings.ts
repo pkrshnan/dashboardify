@@ -60,6 +60,17 @@ export const restBindings: Record<string, RestBinding> = {
     path: "/days/:day/journalEntries",
     resource: { field: "parent", prefix: "days/" },
   },
+  updateJournalEntry: {
+    method: "PATCH",
+    path: "/days/:day/journalEntries/:child",
+    bodyField: "journalEntry",
+    resource: { field: "journalEntry.name", prefix: "days/", nested: "journalEntries" },
+  },
+  deleteJournalEntry: {
+    method: "DELETE",
+    path: "/days/:day/journalEntries/:child",
+    resource: { field: "name", prefix: "days/", nested: "journalEntries" },
+  },
   createMessage: { method: "POST", path: "/messages", bodyField: "message" },
   listMessages: { method: "GET", path: "/messages" },
   getStream: {

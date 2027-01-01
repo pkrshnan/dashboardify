@@ -75,6 +75,12 @@ export interface ApiRequests {
     journalEntry: { text: string; entryTime?: string };
     requestId?: string;
   };
+  updateJournalEntry: {
+    journalEntry: { name: string; text?: string };
+    updateMask?: string;
+    etag?: string;
+  };
+  deleteJournalEntry: { name: string; etag?: string };
   createMessage: {
     message: { sender: string; text: string; receiveTime: string };
     messageId?: string;
