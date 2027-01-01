@@ -30,7 +30,7 @@ Apple Reminders.
 | Health | Raw data off the Whoop strap through healthstrap, metrics computed here ([health-metrics.md](health-metrics.md)) |
 | Runs | From the Strava API, polled; you record only the running part ([strava.md](strava.md)) |
 | Design | Painted scenes by time of day under solid panels, dark mode only for now ([design/README.md](design/README.md)) |
-| Delivery | Small stacked PRs, each passing `bun run check` with tests and doc updates. A feature first gets a plan doc with a numbered PR list; UI waits for approved artboards. |
+| Delivery | Small stacked PRs, each passing `bun run check` with tests and doc updates, and showing proof that it works ([pull-requests.md](pull-requests.md)). A feature first gets a plan doc with a numbered PR list; UI waits for approved artboards. |
 
 ## Built
 
