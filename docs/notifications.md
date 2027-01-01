@@ -45,6 +45,9 @@ mail and messages, a relay like ntfy.
   keys are `INPUT_ONLY`; a listed one shows its device, browser and create time.
 - `TestNotification`: sends "Notifications work" to the caller's subscriptions now.
 
+`bun run settings notify <title> [body]` sends one from the server's shell to every subscription.
+The home server uses it to say a deploy failed.
+
 ## Settings page
 
 `#/settings/notifications`, in `web/settings/notifications.tsx`, with the browser side in

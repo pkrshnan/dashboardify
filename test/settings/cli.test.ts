@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CalendarAccounts } from "../../src/calendar/accounts";
+import { PushStore } from "../../src/notifications/push-store";
 import { ReadwiseAccounts } from "../../src/readwise/account";
 import { ReadingCache } from "../../src/readwise/cache";
 import { DeviceStore } from "../../src/settings/devices";
@@ -256,5 +257,42 @@ describe("bun run settings readwise", () => {
 
     expect(stdout).toContain("Re-sealed 1 secret");
     expect(token).toBe("rw-token");
+  });
+});
+
+describe("bun run settings notify", () => {
+  test("says so and fails when no browser gets notifications", async () => {
+    const { code, stderr } = await settings("notify", "dashboardify wasn't deployed");
+
+    expect(code).toBe(1);
+    expect(stderr).toContain("No browser has notifications on");
+  });
+
+  test("needs a title", async () => {
+    expect((await settings("notify")).code).toBe(2);
+  });
+
+  test("rotate-key re-seals the push secrets, so notifying still works after it", async () => {
+    const store = await open();
+    const device = new DeviceStore(store).add("iPhone").device.id;
+    const push = new PushStore(store);
+    const { privateKey } = push.keys();
+    const endpoint = "https://web.push.apple.com/secret";
+    push.subscribe(device, {
+      endpoint,
+      p256dh: "p",
+      auth: "a",
+      displayName: "iPhone",
+      subject: "https://dash.example.ts.net",
+    });
+    store.close();
+
+    await settings("rotate-key");
+    const reopened = await open();
+    const after = new PushStore(reopened);
+
+    expect(after.keys().privateKey).toBe(privateKey);
+    expect(after.targets()[0]?.endpoint).toBe(endpoint);
+    reopened.close();
   });
 });

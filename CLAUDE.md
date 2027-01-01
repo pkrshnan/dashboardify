@@ -12,7 +12,7 @@ bun run format          # Biome fixes and import order
 bun run demo            # localhost:8788 with made-up data; DEMO_TIME=09:12 pins the clock
 bun run proto:generate  # after editing proto/; src/gen/ is checked in
 bun run proof …         # pictures of the demo for a PR, before and after
-bun run settings …      # devices, export, key, rotate-key
+bun run settings …      # devices, export, key, rotate-key, notify
 ```
 
 ## Docs
