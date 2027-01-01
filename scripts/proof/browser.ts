@@ -23,6 +23,11 @@ export interface Shot {
 }
 
 const PAUSE_MS = 800;
+const CHROME_FAKE_MIC = ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"];
+const FIREFOX_FAKE_MIC = {
+  "media.navigator.streams.fake": true,
+  "media.navigator.permission.disabled": true,
+};
 
 export function openBrowser(): Promise<Browser> {
   const path = process.env.PROOF_BROWSER ?? Bun.which("firefox");
@@ -30,7 +35,13 @@ export function openBrowser(): Promise<Browser> {
     throw new Error("Needs Firefox, or PROOF_BROWSER set to the path of a Firefox or Chrome");
   }
   const browser = /chrom/i.test(path) ? "chrome" : "firefox";
-  return puppeteer.launch({ browser, executablePath: path, headless: true });
+  return puppeteer.launch({
+    browser,
+    executablePath: path,
+    headless: true,
+    args: browser === "chrome" ? CHROME_FAKE_MIC : [],
+    extraPrefsFirefox: FIREFOX_FAKE_MIC,
+  });
 }
 
 export async function shoot(browser: Browser, demo: Demo, shot: Shot): Promise<void> {

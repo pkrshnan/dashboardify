@@ -5332,6 +5332,10 @@ input.journal-tag {
     padding-bottom: 96px;
   }
 
+  .journal-page:has(.journal-composer.recording) {
+    padding-bottom: 250px;
+  }
+
   .journal-composer {
     position: fixed;
     inset: auto 0 calc(55px + env(safe-area-inset-bottom));
@@ -5344,4 +5348,65 @@ input.journal-tag {
   body:has(.journal-page textarea:focus) .journal-composer {
     bottom: 0;
   }
+}
+
+.record-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.record-button span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.record-button.on {
+  width: 72px;
+  height: 72px;
+  background: #ff453a;
+}
+
+.record-button.on span {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: var(--text);
+}
+
+.journal-composer.recording {
+  flex-direction: column;
+  align-items: center;
+}
+
+.journal-composer.recording p {
+  margin: 0;
+}
+
+.record-time {
+  font-size: var(--type-display);
+  font-weight: 700;
+}
+
+.journal-audio {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.journal-original {
+  margin: 10px 0 0;
+  color: var(--text-2);
+  white-space: pre-wrap;
+}
+
+.journal-entry p:first-child {
+  margin-top: 0;
 }

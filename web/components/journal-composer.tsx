@@ -12,6 +12,7 @@ interface Draft {
 export function Composer(props: {
   day: string;
   add: (text: string, requestId: string) => Promise<boolean>;
+  onRecord: (() => void) | undefined;
 }) {
   const [draft, setDraft] = useState(() => readDraft(props.day));
   const [failed, setFailed] = useState(false);
@@ -51,6 +52,11 @@ export function Composer(props: {
       {draft.text.trim() !== "" && (
         <button type="button" class="pill-button primary" disabled={busy} onClick={send}>
           {failed ? "Retry" : "Add"}
+        </button>
+      )}
+      {props.onRecord && draft.text.trim() === "" && (
+        <button type="button" class="record-button" aria-label="Record" onClick={props.onRecord}>
+          <span />
         </button>
       )}
     </div>
