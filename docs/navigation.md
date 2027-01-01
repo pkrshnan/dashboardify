@@ -135,7 +135,7 @@ Home screen tokens ([design/README.md](design/README.md#look)).
 | --- | --- | --- | --- | --- |
 | N1 | Router and addresses | | `web/lib/router.ts`, `useRoute`, `navigate`; old hashes redirect; Day/Week and Activity range in the query. No visual change. | Address ↔ route table, old hashes, unknown → Today, `#token=` untouched |
 | N2 | Modules and context | N1 | `web/modules/{types,index,today,activity,settings}.tsx`, `AppContext`; Settings sections from modules. No visual change. | Registry uniqueness; Settings still lists its sections |
-| N3 | Command bar: go to | N2, artboards | `command-bar.tsx`, `web/lib/command-search.ts` (fuse.js, recency), `⌘K` and `/`; a phone search button until N8 | Ranking table; keys component test |
+| N3 | Command bar: go to | N2, artboards | `command-bar.tsx`, `command-search.ts` in `web/lib/` (fuse.js, recency), `⌘K` and `/`; a phone search button until N8 | Ranking table; keys component test |
 | N4 | Commands, toast, shortcuts | N3 | Command args, the first commands, the Add row, `toast.tsx`, `g` keys and `?` | Arg mode; Add row matches capture; Undo calls the reverse; keys skip text fields |
 | N5 | SearchService | | `search.proto`, `src/search/` providers, `api/search.ts`, REST binding, api.md | Each kind, `kinds`, page cap, cross-kind order, empty vault, no calendar |
 | N6 | Things and panels by address | N4, N5 | Results in the bar; `?event=`, `?workout=` over any page; Tab actions, `⌘ Return` | Panels follow the address and Back; late results don't move the selection |

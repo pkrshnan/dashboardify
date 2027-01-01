@@ -1,6 +1,7 @@
 import type { MetricTrend } from "../../src/home/types";
 import { addDays, monday } from "../lib/activity";
 import { usualText } from "../lib/chart";
+import { HEALTH } from "../lib/colors";
 import { weekday } from "../lib/format";
 import { valueText } from "./health";
 import { Big, Panel } from "./panel";
@@ -15,7 +16,7 @@ export function TodayPanels({ metrics, today }: { metrics: MetricTrend[]; today:
   return (
     <>
       {strain && <WeekBars title="Strain today" metric={strain} color="var(--accent)" />}
-      {steps && <WeekBars title="Steps today" metric={steps} color="#8FDCC3" />}
+      {steps && <WeekBars title="Steps today" metric={steps} color={HEALTH.activity} />}
       {zone2 && <Zone2 metric={zone2} today={today} />}
     </>
   );
