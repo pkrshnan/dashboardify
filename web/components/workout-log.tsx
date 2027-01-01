@@ -29,6 +29,7 @@ import {
 } from "../lib/workout-log";
 import { useApp } from "../modules/context";
 import { PageHead } from "./page-head";
+import { SwipeAction } from "./swipe";
 
 interface Undo {
   label: string;
@@ -37,7 +38,6 @@ interface Undo {
 
 const UNDO_MS = 8000;
 const LONG_PRESS_MS = 500;
-const SWIPE_OPEN = 74;
 
 export function WorkoutLog(props: { date: string }) {
   const { isPhone } = useApp();
@@ -503,7 +503,13 @@ function SetRow(props: {
       )}
     </div>
   );
-  return isPhone ? <SwipeToDelete onDelete={props.onRemove}>{row}</SwipeToDelete> : row;
+  return isPhone ? (
+    <SwipeAction label="Delete" danger onAction={props.onRemove}>
+      {row}
+    </SwipeAction>
+  ) : (
+    row
+  );
 }
 
 function Stepper(props: {
@@ -546,43 +552,6 @@ function Stepper(props: {
       >
         +
       </button>
-    </div>
-  );
-}
-
-function SwipeToDelete(props: { onDelete: () => void; children: preact.ComponentChildren }) {
-  const [offset, setOffset] = useState(0);
-  const start = useRef<number | null>(null);
-  const settle = () => {
-    if (offset <= -2 * SWIPE_OPEN) {
-      props.onDelete();
-      setOffset(0);
-    } else {
-      setOffset(offset < -SWIPE_OPEN / 2 ? -SWIPE_OPEN : 0);
-    }
-    start.current = null;
-  };
-  return (
-    <div class="lift-swipe">
-      <button type="button" class="lift-delete" onClick={props.onDelete}>
-        Delete
-      </button>
-      <div
-        class="lift-swipe-row"
-        style={{ transform: `translateX(${offset}px)` }}
-        onPointerDown={(e) => {
-          start.current = e.clientX - offset;
-        }}
-        onPointerMove={(e) => {
-          if (start.current !== null) {
-            setOffset(Math.min(0, e.clientX - start.current));
-          }
-        }}
-        onPointerUp={settle}
-        onPointerCancel={settle}
-      >
-        {props.children}
-      </div>
     </div>
   );
 }

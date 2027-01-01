@@ -1,8 +1,11 @@
 import type { ComponentChildren } from "preact";
+import { useState } from "preact/hooks";
 import type { DayAgenda, HomeHabit, TaskGroup } from "../../src/home/types";
+import type { TaskState } from "../../src/vault/tasks";
 import { href } from "../lib/router";
 import { EventName } from "./event-open";
 import { Panel } from "./panel";
+import { WontDo } from "./wont-do";
 
 const SHOWN = 3;
 
@@ -25,8 +28,9 @@ export function Tally({ groups, habits }: { groups: TaskGroup[]; habits: HomeHab
 }
 
 interface Tick {
-  ticked: Map<string, boolean>;
+  ticked: Map<string, TaskState>;
   complete: (id: string) => void;
+  cancel: (id: string) => void;
   reopen: (id: string) => void;
 }
 
@@ -35,6 +39,7 @@ export function TodayTasks({ groups, ticks }: { groups: TaskGroup[]; ticks: Tick
     g.tasks.map((task) => ({ ...task, late: g.name === "Overdue" })),
   );
   const more = all.length - SHOWN;
+  const wontDo = useWontDo(ticks);
   return (
     <Panel title="Tasks" class="today-list" aside={<More to="/lists/tasks">All tasks</More>}>
       {all.length === 0 && <p class="muted">No tasks left.</p>}
@@ -44,10 +49,12 @@ export function TodayTasks({ groups, ticks }: { groups: TaskGroup[]; ticks: Tick
           text={task.text}
           note={task.meta}
           late={task.late}
-          done={ticks.ticked.get(task.id) ?? false}
+          done={ticks.ticked.get(task.id) === "done"}
           onTick={(done) => (done ? ticks.complete : ticks.reopen)(task.id)}
+          onWontDo={() => wontDo.drop(task)}
         />
       ))}
+      {wontDo.undoRow}
       {more > 0 && <More to="/lists/tasks">{more} more</More>}
     </Panel>
   );
@@ -61,6 +68,7 @@ export function TodayReminders(props: {
   const { day, ticks } = props;
   const allDay = day?.allDay ?? [];
   const reminders = day?.reminders ?? [];
+  const wontDo = useWontDo(ticks);
   return (
     <Panel title="Reminders" class="today-list">
       {allDay.length + reminders.length === 0 && <p class="muted">None today.</p>}
@@ -79,10 +87,37 @@ export function TodayReminders(props: {
           note={r.time}
           done={r.done}
           onTick={(done) => (done ? ticks.complete : ticks.reopen)(r.id)}
+          onWontDo={() => wontDo.drop(r)}
         />
       ))}
+      {wontDo.undoRow}
     </Panel>
   );
+}
+
+function useWontDo(ticks: Tick) {
+  const [dropped, setDropped] = useState<{ id: string; text: string } | null>(null);
+  const drop = (task: { id: string; text: string }) => {
+    setDropped({ id: task.id, text: task.text });
+    ticks.cancel(task.id);
+  };
+  const undo = (id: string) => {
+    setDropped(null);
+    ticks.reopen(id);
+  };
+  const undoRow = (
+    <div aria-live="polite">
+      {dropped && (
+        <div class="tick-row wont-do-undo">
+          <span class="ell">Won't do: {dropped.text}</span>
+          <button type="button" class="link" onClick={() => undo(dropped.id)}>
+            Undo
+          </button>
+        </div>
+      )}
+    </div>
+  );
+  return { drop, undoRow };
 }
 
 export function TodayHabits(props: {
@@ -131,8 +166,9 @@ function TickRow(props: {
   late?: boolean;
   done: boolean;
   onTick: (done: boolean) => void;
+  onWontDo: () => void;
 }) {
-  return (
+  const row = (
     <label class={`tick-row${props.done ? " done" : ""}`}>
       <input
         type="checkbox"
@@ -143,5 +179,16 @@ function TickRow(props: {
       <span class="ell">{props.text}</span>
       <span class={`tick-note${props.late ? " late" : ""}`}>{props.note}</span>
     </label>
+  );
+  return (
+    <div class="tick-line">
+      {props.done ? (
+        row
+      ) : (
+        <WontDo text={props.text} onWontDo={props.onWontDo}>
+          {row}
+        </WontDo>
+      )}
+    </div>
   );
 }

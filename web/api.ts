@@ -241,6 +241,13 @@ export function completeTask(token: Token, id: string): Promise<unknown> {
   });
 }
 
+export function cancelTask(token: Token, id: string): Promise<unknown> {
+  return call(token, `/v1/tasks/${encodeURIComponent(id)}:cancel`, {
+    method: "POST",
+    body: "{}",
+  });
+}
+
 export function reopenTask(token: Token, id: string): Promise<unknown> {
   return call(token, `/v1/tasks/${encodeURIComponent(id)}:reopen`, {
     method: "POST",
@@ -886,6 +893,7 @@ export interface ListItemView {
   text: string;
   note: string;
   done: boolean;
+  cancelled?: boolean;
   section: string;
 }
 

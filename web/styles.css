@@ -902,6 +902,129 @@ label.tick-row {
   text-decoration: line-through;
 }
 
+.tick-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tick-line .tick-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.wont-do-undo {
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+}
+
+.wont-do-undo .link {
+  flex: none;
+  margin: 0 -8px 0 auto;
+}
+
+.wont-do {
+  position: absolute;
+  right: -6px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.wont-do svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.tick-line:hover .wont-do,
+.list-row:hover .wont-do,
+.wont-do:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tick-line .swipe,
+  .list-row .swipe {
+    transition: padding-right 120ms;
+  }
+
+  .tick-line:hover .swipe,
+  .list-row:hover .swipe {
+    padding-right: 34px;
+  }
+}
+
+:is(.tick-line, .list-row):has(.wont-do:focus-visible) .swipe {
+  padding-right: 34px;
+}
+
+.wont-do:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+@media (hover: none) {
+  .wont-do:not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.swipe {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.swipe.open {
+  clip-path: inset(0 calc(-1 * var(--swipe-bleed, 20px)));
+}
+
+.swipe.open .swipe-row {
+  background: var(--panel);
+  box-shadow: 12px 0 0 var(--panel);
+}
+
+.swipe-row {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.swipe.settled .swipe-row {
+  transition: transform 160ms ease-out;
+}
+
+.swipe-action {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  bottom: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-footnote);
+}
+
+.swipe-action.danger {
+  background: var(--bad);
+  font-size: var(--type-body);
+}
+
 .today-habit {
   width: 100%;
   padding: 0;
@@ -3044,17 +3167,32 @@ button.event-name {
   pointer-events: none;
 }
 
-.list-item.done {
+.list-item.done,
+.list-item.cancelled {
   color: var(--text-3);
 }
 
-.list-item.done .list-text {
+.list-item.done .list-text,
+.list-item.cancelled .list-text {
   text-decoration: line-through;
 }
 
 .list-item.done .ring {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.list-item.cancelled .ring {
+  display: grid;
+  place-items: center;
+  border-color: var(--text-3);
+}
+
+.list-item.cancelled .ring::after {
+  content: "";
+  width: 8px;
+  height: 2px;
+  background: var(--text-3);
 }
 
 .list-note {
@@ -4617,6 +4755,7 @@ button.habit-cell {
 }
 
 .lifting.phone .lift-screen {
+  --swipe-bleed: 16px;
   padding: 20px 16px 24px;
   gap: 22px;
 }
@@ -4916,29 +5055,6 @@ button.lift-row {
 
 .lift-menu .danger {
   color: var(--bad);
-}
-
-.lift-swipe {
-  position: relative;
-  overflow: hidden;
-}
-
-.lift-delete {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 74px;
-  border: 0;
-  background: var(--bad);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--type-body);
-}
-
-.lift-swipe-row {
-  position: relative;
-  touch-action: pan-y;
 }
 
 .lifting.phone .lift-set {

@@ -1,4 +1,5 @@
 import type { HomeView, TaskGroupName } from "../../src/home/types";
+import type { TaskState } from "../../src/vault/tasks";
 import type { ListItemView, ListView } from "../api";
 
 export interface Section {
@@ -6,24 +7,39 @@ export interface Section {
   items: ListItemView[];
 }
 
-export function withTicks(list: ListView, ticked: Map<string, boolean>): ListView {
+export function isOpen(item: ListItemView): boolean {
+  return !(item.done || item.cancelled);
+}
+
+export function withState(item: ListItemView, state: TaskState): ListItemView {
+  return { ...item, done: state === "done", cancelled: state === "cancelled" };
+}
+
+export function withTicks(list: ListView, ticked: Map<string, TaskState>): ListView {
   return {
     ...list,
     sections: list.sections.map((section) => ({
       ...section,
-      items: section.items.map((item) => ({ ...item, done: ticked.get(item.name) ?? item.done })),
+      items: section.items.map((item) => {
+        const state = ticked.get(item.name);
+        return state ? withState(item, state) : item;
+      }),
     })),
   };
 }
 
 export function openSections(list: ListView): Section[] {
   return list.sections
-    .map((section) => ({ ...section, items: section.items.filter((item) => !item.done) }))
+    .map((section) => ({ ...section, items: section.items.filter(isOpen) }))
     .filter((section) => section.items.length > 0);
 }
 
 export function doneItems(list: ListView): ListItemView[] {
   return list.sections.flatMap((section) => section.items.filter((item) => item.done));
+}
+
+export function cancelledItems(list: ListView): ListItemView[] {
+  return list.sections.flatMap((section) => section.items.filter((item) => item.cancelled));
 }
 
 export function leftLabel(count: number): string {
@@ -37,7 +53,7 @@ export function sectionTitles(list: ListView): string[] {
 export function dropSections(list: ListView): Section[] {
   const open = list.sections.map((section) => ({
     ...section,
-    items: section.items.filter((item) => !item.done),
+    items: section.items.filter(isOpen),
   }));
   return open[0]?.title === "" ? open : [{ title: "", items: [] }, ...open];
 }
@@ -90,7 +106,7 @@ export const TASKS_SLUG = "tasks";
 
 const TASK_GROUPS: TaskGroupName[] = ["Overdue", "Today", "This week", "Later", "Someday"];
 
-export function taskList(view: HomeView, done: ListItemView[] = []): ListView {
+export function taskList(view: HomeView, closed: ListItemView[] = []): ListView {
   const items = new Map(TASK_GROUPS.map((group) => [group, [] as ListItemView[]]));
   const reminders = view.days.find((day) => day.date === view.date)?.reminders ?? [];
   for (const r of [...reminders].sort((a, b) => a.minutes - b.minutes)) {
@@ -106,9 +122,9 @@ export function taskList(view: HomeView, done: ListItemView[] = []): ListView {
     }
   }
   const shown = new Set([...items.values()].flat().map((item) => item.name));
-  for (const item of done) {
+  for (const item of closed) {
     if (!shown.has(item.name)) {
-      items.get(item.section as TaskGroupName)?.push({ ...item, done: true });
+      items.get(item.section as TaskGroupName)?.push(item);
     }
   }
   const sections = TASK_GROUPS.map((title) => ({ title, items: items.get(title) ?? [] }));
@@ -116,7 +132,7 @@ export function taskList(view: HomeView, done: ListItemView[] = []): ListView {
     slug: TASKS_SLUG,
     title: "Tasks",
     path: "",
-    openCount: sections.flatMap((s) => s.items).filter((item) => !item.done).length,
+    openCount: sections.flatMap((s) => s.items).filter(isOpen).length,
     sections: sections.filter((s) => s.items.length > 0),
     etag: "",
   };

@@ -1,7 +1,9 @@
 import { useRef, useState } from "preact/hooks";
 import type { CaptureHints } from "../../src/home/calendar";
 import type { CalendarSyncView, HomeHabit, HomeView } from "../../src/home/types";
+import type { TaskState } from "../../src/vault/tasks";
 import {
+  cancelTask,
   capture,
   completeTask,
   deleteEvent,
@@ -56,7 +58,7 @@ function HomeScreen({ home, query }: { home: LoadedHome; query: Record<string, s
         onOpenEvent={openEvent}
         onMore={() => navigate(href("/week"))}
       />
-      {isPhone && <Tally groups={view.tasks} habits={habits.shown} />}
+      {isPhone && <Tally groups={shown.tasks} habits={habits.shown} />}
       <div class="today-capture">
         <HomeCapture
           token={token}
@@ -72,7 +74,7 @@ function HomeScreen({ home, query }: { home: LoadedHome; query: Record<string, s
         )}
       </div>
       <div class="today-lists">
-        <TodayTasks groups={view.tasks} ticks={ticks} />
+        <TodayTasks groups={shown.tasks} ticks={ticks} />
         <TodayReminders day={shown.days[0]} ticks={ticks} onOpen={openEvent} />
         <TodayHabits habits={habits.shown} onTick={habits.tick} />
         {isPhone && tomorrow && <Tomorrow day={tomorrow} onOpen={openEvent} />}
@@ -160,11 +162,11 @@ function HomeCapture(props: {
 }
 
 function useTicks(token: Token, load: () => Promise<void>) {
-  const [ticked, setTicked] = useState(new Map<string, boolean>());
+  const [ticked, setTicked] = useState(new Map<string, TaskState>());
   const queue = useRef(new Map<string, Promise<void>>());
-  const send = (id: string, done: boolean) => {
-    setTicked((t) => new Map(t).set(id, done));
-    const request = () => (done ? completeTask(token, id) : reopenTask(token, id));
+  const send = (id: string, state: TaskState) => {
+    setTicked((t) => new Map(t).set(id, state));
+    const request = () => SEND[state](token, id);
     const last = queue.current.get(id) ?? Promise.resolve();
     const next: Promise<void> = last
       .then(request, request)
@@ -184,15 +186,25 @@ function useTicks(token: Token, load: () => Promise<void>) {
   };
   return {
     ticked,
-    complete: (id: string) => send(id, true),
-    reopen: (id: string) => send(id, false),
+    complete: (id: string) => send(id, "done"),
+    cancel: (id: string) => send(id, "cancelled"),
+    reopen: (id: string) => send(id, "open"),
   };
 }
 
-function withTicked(view: HomeView, ticked: Map<string, boolean>): HomeView {
+const SEND = { open: reopenTask, done: completeTask, cancelled: cancelTask };
+
+function withTicked(view: HomeView, ticked: Map<string, TaskState>): HomeView {
+  const stays = (task: { id: string }) => ticked.get(task.id) !== "cancelled";
   const days = view.days.map((d) => ({
     ...d,
-    reminders: d.reminders.map((r) => ({ ...r, done: ticked.get(r.id) ?? r.done })),
+    reminders: d.reminders.filter(stays).map((r) => {
+      const state = ticked.get(r.id);
+      return { ...r, done: state ? state === "done" : r.done };
+    }),
   }));
-  return { ...view, days };
+  const tasks = view.tasks
+    .map((group) => ({ ...group, tasks: group.tasks.filter(stays) }))
+    .filter((group) => group.tasks.length > 0);
+  return { ...view, days, tasks };
 }

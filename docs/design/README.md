@@ -49,8 +49,10 @@ window: a page that is hides the phone's tab bar.
    once. Under it, only when the calendars are over 15 min behind or an account has an error, a
    line says so.
 4. **Tasks, Reminders and Habits**, a panel each. Tasks: what is late or due, then "3 more".
-   Reminders: today's all-day events and timed tasks. Habits: a row each, with a ring in the
-   habit's colour that fills when done, and "ticks itself" for those that do.
+   Reminders: today's all-day events and timed tasks. Hovering a task shows "Won't do" right of
+   it, and a touch screen swipes it left instead: the task leaves, and a line names it with Undo. Habits: a
+   row each, with a ring in the habit's colour that fills when done, and "ticks itself" for those
+   that do.
 5. **This week** on desktop: the [week](#week) from today. On the phone, **Tomorrow**: its events,
    each with a bar in its calendar's colour, then its reminders, outlined, and "See the day".
 
@@ -67,7 +69,8 @@ no week.
 - A time today → the road for an event, Reminders for a task. No time → Tasks only. All-day events
   are not tasks.
 - Overdue items: Tasks, plus at most one mention in the words at the top of Today.
-- The week shows tasks but can't tick them. Done ones stay, struck through.
+- The week shows tasks but can't tick them. Done ones stay, struck through; ones you won't do
+  leave.
 
 ## Health numbers
 
@@ -206,6 +209,10 @@ The numbers at the top of Today have no colour; their change and colour are on t
 `PickMenu` (a `fill` pill and a menu with a tick by the current choice), never a bare `<select>`; checkboxes are
 1.5 px `control` rings that fill when done; touch targets 44 px on the phone; task rows are the
 hit area.
+
+**Row actions:** with a mouse, a button shows inside the row while it's hovered, and the note moves
+left to make room (34 px), as macOS does. On touch the row swipes left: it slides to the panel's edge
+and the action is a rounded button 12 px from it, as on iOS (`SwipeAction`).
 
 **Type:** Atkinson Hyperlegible Next, bundled in `web/fonts/` so every device matches, with tabular
 figures. Every size is a `--type-*` token in `web/styles.css` (a test rejects raw pixels); the
