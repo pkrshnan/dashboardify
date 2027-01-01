@@ -1511,3 +1511,63 @@ function bookView(b: BookJson): BookView {
     cover: b.coverUri || null,
   };
 }
+
+export interface JournalEntryView {
+  name: string;
+  text: string;
+  entryTime: string;
+  etag: string;
+}
+
+export interface CheckinView {
+  feel?: number;
+  rpe?: number;
+  tags: string[];
+}
+
+export async function fetchJournalEntries(token: Token, day: string): Promise<JournalEntryView[]> {
+  const body = await call<{ journalEntries?: JournalEntryView[] }>(
+    token,
+    `/v1/days/${day}/journalEntries?pageSize=500`,
+  );
+  return body.journalEntries ?? [];
+}
+
+export function createJournalEntry(
+  token: Token,
+  day: string,
+  text: string,
+  requestId: string,
+): Promise<JournalEntryView> {
+  return call(token, `/v1/days/${day}/journalEntries?requestId=${encodeURIComponent(requestId)}`, {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
+}
+
+export function updateJournalEntry(
+  token: Token,
+  entry: JournalEntryView,
+  text: string,
+): Promise<JournalEntryView> {
+  return call(token, `/v1/${entry.name}?etag=${entry.etag}`, {
+    method: "PATCH",
+    body: JSON.stringify({ text }),
+  });
+}
+
+export async function deleteJournalEntry(token: Token, entry: JournalEntryView): Promise<void> {
+  await call(token, `/v1/${entry.name}?etag=${entry.etag}`, { method: "DELETE" });
+}
+
+export async function fetchCheckin(token: Token, day: string): Promise<CheckinView> {
+  const body = await call<Partial<CheckinView>>(token, `/v1/days/${day}/checkin`);
+  return { ...body, tags: body.tags ?? [] };
+}
+
+export async function updateCheckin(token: Token, day: string, checkin: CheckinView) {
+  await call(token, `/v1/days/${day}/checkin`, {
+    method: "PATCH",
+    body: JSON.stringify(checkin),
+  });
+}

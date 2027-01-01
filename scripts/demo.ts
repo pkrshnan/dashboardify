@@ -88,6 +88,7 @@ await writeDemoDays({
 });
 await writeHabits(new Vault(config.vaultPath, TIME_ZONE));
 await writeLifting(new Vault(config.vaultPath, TIME_ZONE));
+await writeJournal(new Vault(config.vaultPath, TIME_ZONE));
 const syncAt = now().getTime() - Number(process.env.DEMO_SYNC_MIN ?? 12) * 60_000;
 await Bun.write(
   join(config.healthRawPath, "sync.json"),
@@ -234,6 +235,22 @@ async function writeLifting(vault: Vault): Promise<void> {
       working(70, [8 + Math.floor(i / 4), 8 + Math.floor((i + 2) / 4)]),
     );
     await lifting.putExercise(date, "Pull-up", "lb", working(null, [6 + Math.floor(i / 4), 6]));
+  }
+}
+
+async function writeJournal(vault: Vault): Promise<void> {
+  const entries: [number, number, string][] = [
+    [-1, 8, "Slept badly, but the run helped."],
+    [-1, 21.5, "Long day. The review went fine."],
+    [0, 7.9, "Gym felt heavy today. Only three sets of bench, which is less than last week."],
+    [
+      0,
+      8.75,
+      "Priya moved the review to Friday.\n\nThe migration isn't done, so today goes to that.",
+    ],
+  ];
+  for (const [offset, hour, text] of entries) {
+    await vault.appendJournal(new Date(at(offset, hour)), text);
   }
 }
 
