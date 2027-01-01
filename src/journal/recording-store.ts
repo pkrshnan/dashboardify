@@ -53,6 +53,10 @@ export class RecordingStore {
     }
   }
 
+  async days(): Promise<string[]> {
+    return (await names(this.root)).filter((name) => /^\d{4}-\d{2}-\d{2}$/.test(name)).sort();
+  }
+
   async list(day: string): Promise<Recording[]> {
     const ids = await names(join(this.root, day));
     const found = await Promise.all(ids.map((id) => this.get(day, id)));

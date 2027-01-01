@@ -51,6 +51,16 @@ describe("recordings API", () => {
     ]);
   });
 
+  test("queues a failed recording again", async () => {
+    await api.call(`${recording}/clips`, "POST", clip(1));
+    const file = Bun.file(`${api.dir}/data/journal/2026-11-03/abc123/recording.json`);
+    await Bun.write(file, JSON.stringify({ ...(await file.json()), state: "failed" }));
+
+    const retried = await api.call(`${recording}:retry`, "POST", {});
+
+    expect(retried.body.state).toBe("STATE_TRANSCRIBING");
+  });
+
   test("deletes the audio", async () => {
     await api.call(`${recording}/clips`, "POST", clip(1));
 

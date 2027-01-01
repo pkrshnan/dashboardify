@@ -11,6 +11,7 @@ import { CalendarSync } from "../src/calendar/sync";
 import { DerivedStore } from "../src/health/derived-store";
 import { RawStore } from "../src/health/raw-store";
 import type { Category } from "../src/home/types";
+import { startJournal } from "../src/journal/start";
 import type { WorkSet } from "../src/lifting/history";
 import { LiftingStore } from "../src/lifting/lifting-store";
 import { Notifier } from "../src/notifications/notifier";
@@ -107,7 +108,13 @@ const settings = await SettingsStore.open(
 const devices = new DeviceStore(settings);
 devices.add("Demo", TOKEN);
 const calendars = await demoCalendars();
+const journal = startJournal(
+  new Vault(config.vaultPath, config.timeZone),
+  config.dataPath,
+  async () => "Made-up words from the demo, which has no speech server.",
+);
 const app = createApp(config, {
+  journal,
   devices,
   now,
   recompute: activity.recompute,

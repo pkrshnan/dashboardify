@@ -47,7 +47,8 @@ at 9" use `VoiceService/AddTask` or Captures.
 | POST, GET | `/v1/days/{YYYY-MM-DD}/journalEntries` | Append under Journal (`text` up to 20,000 characters, optional `entryTime` in that day), or list oldest first |
 | PATCH, DELETE | `/v1/days/{YYYY-MM-DD}/journalEntries/{entry}` | Change its `text`, or remove it; a stale `etag` is `409` |
 | POST | `/v1/days/{YYYY-MM-DD}/recordings/{id}/clips` | Store clip `number` (`audio` base64, `mimeType`, optional `startTime`); the first makes the recording, a repeat changes nothing |
-| POST | `/v1/days/{YYYY-MM-DD}/recordings/{id}:finish` | No more clips |
+| POST | `/v1/days/{YYYY-MM-DD}/recordings/{id}:finish` | No more clips: transcribe it. Also happens after 10 minutes without one |
+| POST | `/v1/days/{YYYY-MM-DD}/recordings/{id}:retry` | Transcribe a failed one again |
 | GET | `/v1/days/{YYYY-MM-DD}/recordings`, `…/{id}` | State, start time, clip numbers, raw transcript |
 | GET | `/v1/days/{YYYY-MM-DD}/recordings/{id}:readClip?number=1` | One clip's audio |
 | DELETE | `/v1/days/{YYYY-MM-DD}/recordings/{id}` | Delete the audio, transcript and entry; deleting the entry does the same |

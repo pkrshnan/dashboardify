@@ -81,6 +81,11 @@ export const restBindings: Record<string, RestBinding> = {
     path: "/days/:day/recordings/:child{[a-z0-9]+:finish}",
     resource: { field: "name", prefix: "days/", nested: "recordings" },
   },
+  retryRecording: {
+    method: "POST",
+    path: "/days/:day/recordings/:child{[a-z0-9]+:retry}",
+    resource: { field: "name", prefix: "days/", nested: "recordings" },
+  },
   listRecordings: {
     method: "GET",
     path: "/days/:day/recordings",

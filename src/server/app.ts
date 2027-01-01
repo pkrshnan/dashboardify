@@ -15,7 +15,7 @@ import type { ActivityDeps } from "./api/activity";
 import type { ReadingDeps } from "./api/reading";
 import { type AuthEnv, bearerAuth } from "./auth";
 import type { Config } from "./config";
-import { type SettingsDeps, v1Services } from "./routes/v1";
+import { type JournalDeps, type SettingsDeps, v1Services } from "./routes/v1";
 import { v1Transport } from "./routes/v1-transport";
 import { webRoutes } from "./routes/web";
 import type { TailnetAuth } from "./tailnet";
@@ -30,6 +30,7 @@ export interface AppDeps {
   calendar?: CalendarSource;
   readwise?: { accounts: ReadingDeps["accounts"]; cache: ReadingCache };
   recompute?: (date: string) => Promise<unknown>;
+  journal?: JournalDeps;
   now?: () => Date;
 }
 
@@ -53,7 +54,7 @@ export function createApp(config: Config, deps: AppDeps): Hono<AuthEnv> {
   app.get("/healthz", (c) => c.json({ ok: true }));
   const v1 = v1Transport(
     v1Services(vault, tasks, raw, home, activity, deps.now, deps.onSamples, deps.settings, {
-      recordings: new RecordingStore(join(config.dataPath, "journal")),
+      journal: deps.journal ?? { store: new RecordingStore(join(config.dataPath, "journal")) },
       readwise: deps.readwise && {
         ...deps.readwise,
         timeZone: config.timeZone,
