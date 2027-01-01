@@ -16,12 +16,12 @@ import { week } from "./week";
 export const MODULES: Module[] = [
   today,
   lists,
+  journal,
   habits,
   books,
   health,
   activity,
   lifting,
-  journal,
   guitar,
   settings,
 ];

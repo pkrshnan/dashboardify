@@ -7,7 +7,7 @@ https://claude.ai/artifact/XuhyWehLi6CPS3yFr4paUU. It is still the reference for
 built (command bar, search, panels); colours and type now come from [scenery.md](scenery.md).
 
 Status: N1, N2 and N8 built: the sidebar and tab bar list Today, Lists, Habits,
-Health, Activity, Lifting, Guitar and Settings, by name with no icons. Past five pages, the phone keeps Today, Lists, Habits and Health as
+Health, Activity, Lifting, Guitar and Settings, by name with no icons. Past five pages, the phone keeps Today, Lists, Journal and Health as
 tabs and More (`#/more`) takes the rest. Next, N3–N7.
 
 ## Where it started
@@ -37,7 +37,7 @@ for that later), typed sentences through a model (that's Ask, which will appear 
 | Modules | `web/modules/<id>.tsx`, listed in order in `web/modules/index.ts`. The shell never names a module. |
 | Context | `AppContext` holds the token, time zone, phone flag, `navigate`, `openPanel`, `toast`, `reloadHome` |
 | Desktop | A quiet sidebar, groups separated by space, Settings at the bottom; slimmer in a narrower window |
-| Phone | A tab bar: Today, Lists, Habits, Health, More. Tasks is pinned in Lists. |
+| Phone | A tab bar: Today, Lists, Journal, Health, More. Tasks is pinned in Lists. |
 | Command bar | `⌘K` / `Ctrl K` or `/`; the Search tab on the phone. Go, find, do and add in one box. |
 | Search | Pages, sections and commands searched in the browser with `fuse.js`; things from a new `SearchService`. Ask's index later becomes one more provider. |
 | Fall-through | Text matching nothing becomes an Add row through the capture parser |
@@ -55,10 +55,10 @@ The nav lists only pages that exist.
 | Calendar | `#/calendar/<date>` | `g c` | 2 | More | Planned |
 | Tasks | `#/lists/tasks`, pinned in Lists | | 2 | In Lists | Built ([lists.md](lists.md#web)) |
 | Lists | `#/lists/<list>` | `g l` | 2 | Tab | Built ([lists.md](lists.md)) |
-| Habits | `#/habits/<habit>` | `g b` | 2 | Tab | Built ([habits.md](habits.md)) |
+| Habits | `#/habits/<habit>` | `g b` | 2 | More | Built ([habits.md](habits.md)) |
 | Health | `#/health` (`?night=`, `?range=`) | `g h` | 3 | Tab | Built: recovery, the night and sleep trends, heart, vitals. Next: what moved recovery |
 | Activity | `#/activity` (`?range=month`) | `g a` | 3 | More | Built: workouts, walks, lifting; strain, steps, zone 2 |
-| Journal | `#/journal/<date>` | `g j` | 4 | More | Built ([journal.md](journal.md)) |
+| Journal | `#/journal/<date>` | `g j` | 4 | Tab | Built ([journal.md](journal.md)) |
 | Guitar | `#/guitar`, which opens `/ear/` | `g e` | 4 | More | Built: a separate app, [eartraining](https://github.com/pkrshnan/eartraining), at the same address. It ticks the habit with id `guitar` |
 | Settings | `#/settings/<section>` | `g s` | bottom | More | Built |
 

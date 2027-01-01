@@ -45,7 +45,7 @@ export const journal: Module = {
   about: "Today's entries and check-in",
   path: "/journal/:date?",
   key: "j",
-  nav: { group: 4, phone: "more" },
+  nav: { group: 4, phone: "tab" },
   needsHome: true,
   view: JournalPage,
 };
