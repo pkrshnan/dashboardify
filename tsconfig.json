@@ -13,5 +13,5 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },
-  "include": ["src", "test", "web", "scripts"]
+  "include": ["src", "test", "web", "scripts", "lint"]
 }

@@ -4,10 +4,12 @@ import { afterAll, afterEach, beforeAll } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { cleanup } from "@testing-library/preact";
 import type { AgendaEvent, DayAgenda, Reminder } from "../../src/home/types";
+import { blockNetwork } from "../no-network";
 
 export function useDom(): void {
   beforeAll(() => {
     GlobalRegistrator.register();
+    blockNetwork();
   });
   afterEach(() => {
     cleanup();

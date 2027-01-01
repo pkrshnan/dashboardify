@@ -1,10 +1,33 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "ignoreUnknown": true, "includes": ["**", "!**/*.md", "!src/gen"] },
-  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
-  "javascript": { "formatter": { "quoteStyle": "double" } },
-  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": ["**", "!**/*.md", "!src/gen"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
@@ -12,19 +35,33 @@
       "complexity": {
         "noExcessiveCognitiveComplexity": {
           "level": "error",
-          "options": { "maxAllowedComplexity": 10 }
+          "options": {
+            "maxAllowedComplexity": 10
+          }
         },
         "noExcessiveLinesPerFunction": {
           "level": "error",
-          "options": { "maxLines": 40, "skipBlankLines": true }
+          "options": {
+            "maxLines": 40,
+            "skipBlankLines": true
+          }
         },
         "noUselessStringConcat": "error",
-        "useSimplifiedLogicExpression": "error"
+        "useSimplifiedLogicExpression": "error",
+        "noUselessStringRaw": "error"
       },
       "correctness": {
         "noUnusedVariables": "error",
         "noUnusedImports": "error",
-        "noUnusedFunctionParameters": "error"
+        "noUnusedFunctionParameters": "error",
+        "noRestrictedElements": {
+          "level": "error",
+          "options": {
+            "elements": {
+              "select": "The browser draws a <select>'s menu in its own font and colours. Use PickMenu (web/components/pick-menu.tsx)."
+            }
+          }
+        }
       },
       "suspicious": {
         "noEmptyBlockStatements": "error"
@@ -45,10 +82,17 @@
         "useImportType": "error",
         "useShorthandFunctionType": "error",
         "useTemplate": "error",
-        "useConsistentArrayType": { "level": "error", "options": { "syntax": "shorthand" } },
+        "useConsistentArrayType": {
+          "level": "error",
+          "options": {
+            "syntax": "shorthand"
+          }
+        },
         "useFilenamingConvention": {
           "level": "error",
-          "options": { "filenameCases": ["kebab-case"] }
+          "options": {
+            "filenameCases": ["kebab-case"]
+          }
         },
         "useNamingConvention": {
           "level": "error",
@@ -56,11 +100,15 @@
             "strictCase": false,
             "conventions": [
               {
-                "selector": { "kind": "objectLiteralProperty" },
+                "selector": {
+                  "kind": "objectLiteralProperty"
+                },
                 "formats": ["camelCase", "snake_case", "CONSTANT_CASE"]
               },
               {
-                "selector": { "kind": "typeProperty" },
+                "selector": {
+                  "kind": "typeProperty"
+                },
                 "formats": ["camelCase", "snake_case", "CONSTANT_CASE"]
               }
             ]
@@ -72,7 +120,138 @@
   "overrides": [
     {
       "includes": ["test/**"],
-      "linter": { "rules": { "complexity": { "noExcessiveLinesPerFunction": "off" } } }
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/**", "!src/main.ts", "!src/server/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/web/**", "**/test/**", "**/scripts/**"],
+                    "message": "src/ is the server and shared code. It can't depend on the web app, tests or scripts."
+                  },
+                  {
+                    "group": ["**/gen/**"],
+                    "message": "Generated protobuf types stay at the API edge. Use the area's own types."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/server/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/web/**", "**/test/**", "**/scripts/**"],
+                    "message": "src/ is the server and shared code. It can't depend on the web app, tests or scripts."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["web/lib/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/gen/**"],
+                    "message": "Generated protobuf types stay at the API edge. Use the area's own types."
+                  },
+                  {
+                    "group": ["**/components/**", "**/modules/**", "**/settings/**"],
+                    "message": "web/lib/ holds rules without a DOM. Components import it, never the other way round."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["web/components/**", "web/modules/**", "web/settings/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/gen/**"],
+                    "message": "Generated protobuf types stay at the API edge. Use the area's own types."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["web/**", "!web/api.ts", "!web/public/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "web/api.ts is the web app's only client. Add a function there."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["web/styles.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["web/settings/{controls,links,new-events,notifications}.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noRestrictedElements": "off"
+          }
+        }
+      }
     }
   ]
 }

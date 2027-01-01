@@ -14,6 +14,7 @@ import {
 import {
   type AgendaEvent as AgendaEventMessage,
   type HealthSync,
+  type Home,
   HomeSchema,
 } from "../src/gen/dashboardify/v1/home_pb";
 import type { AgendaEvent, Headline, HealthSyncView, HomeView } from "../src/home/types";
@@ -85,105 +86,135 @@ function headline(h: { title: string; detail: string } | undefined): Headline {
   return { title: h?.title ?? "", detail: h?.detail ?? "" };
 }
 
-// biome-ignore lint/complexity/noExcessiveLinesPerFunction: explicit conversion from protobuf dates, times and enums into the existing presentation model
 export async function fetchHome(token: Token, asOf?: string): Promise<HomeView> {
   const path = asOf ? `/v1/home?${dateQuery("asOfDate", asOf)}` : "/v1/home";
-  const v = fromJson(HomeSchema, await call<JsonValue>(token, path));
-  const date = (d: { year: number; month: number; day: number } | undefined) =>
-    d ? `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}` : "";
-  const time = (t: { hours: number; minutes: number } | undefined) =>
-    t ? `${String(t.hours).padStart(2, "0")}:${String(t.minutes).padStart(2, "0")}` : "";
+  return homeView(fromJson(HomeSchema, await call<JsonValue>(token, path)));
+}
+
+function homeView(v: Home): HomeView {
   return {
     timeZone: v.timeZone,
-    date: date(v.date),
+    date: dayOrBlank(v.date),
     generatedAt: isoTime(v.generateTime),
     sentence: v.sentence,
     headline: headline(v.headline),
-    next: v.nextEvent
-      ? {
-          title: v.nextEvent.title,
-          start: time(v.nextEvent.startTime),
-          detail: v.nextEvent.detail,
-          inMin: v.nextEvent.minutesUntil,
-          url: v.nextEvent.url || null,
-          mapsUrl: v.nextEvent.mapsUri || null,
-        }
-      : null,
-    days: v.days.map((d) => ({
-      date: date(d.date),
-      events: d.events.map((e) => agendaEvent(e, time)),
-      allDay: d.allDayEvents.map((e) => agendaEvent(e, time)),
-      reminders: d.reminders.map((r) => ({
-        id: r.task.slice(6),
-        text: r.text,
-        time: time(r.time),
-        minutes: r.minute,
-        done: r.done,
-      })),
-      dated: d.datedTasks,
-      datedDone: d.doneDatedTasks,
-    })),
-    tasks: v.taskGroups.map((g) => ({
-      name: g.displayName as HomeView["tasks"][number]["name"],
-      tasks: g.tasks.map((t) => ({ id: t.task.slice(6), text: t.text, meta: t.meta })),
-    })),
-    health: v.metrics.map((m) => ({
-      key: m.key,
-      name: m.displayName,
-      unit: m.unit,
-      group: m.group as HomeView["health"][number]["group"],
-      value: m.value ?? null,
-      raw: m.rawValue ?? null,
-      delta: m.delta ?? null,
-      tone: ({ 1: "good", 2: "bad" } as const)[m.tone as 1 | 2] ?? "neutral",
-      partial: m.partialToday,
-      yesterdayValue: m.yesterdayValue ?? null,
-      baseline: m.baseline ?? null,
-      values: m.dailyValues.map((v, i) => (m.missingDays.includes(i) ? null : v)),
-      lastDate: date(m.lastDate),
-    })),
+    next: v.nextEvent ? nextEventView(v.nextEvent) : null,
+    days: v.days.map(homeDay),
+    tasks: v.taskGroups.map(taskGroup),
+    health: v.metrics.map(metricTrend),
     healthSync: v.healthSync ? healthSyncView(v.healthSync) : null,
-    calendarSync: v.calendarSync
-      ? {
-          lastSync: v.calendarSync.lastSyncTime ? isoTime(v.calendarSync.lastSyncTime) : null,
-          hasErrors: v.calendarSync.hasErrors,
-        }
-      : null,
-    habits: v.habits.map((h) => ({
-      id: h.habit.replace(/^habits\//, ""),
-      name: h.displayName,
-      color: h.color,
-      day: date(h.day),
-      done: h.done,
-      auto: h.auto,
-    })),
-    captureHints: v.captureHints
-      ? {
-          calendars: v.captureHints.calendars.map((c) => ({
-            name: c.name,
-            displayName: c.displayName,
-            category: c.category as AgendaEvent["category"],
-          })),
-          defaultCalendar: v.captureHints.defaultCalendar || undefined,
-          rules: v.captureHints.rules.map((r) => ({ words: r.words, calendar: r.calendar })),
-          titles: v.captureHints.titles.map((t) => ({
-            titleKey: t.titleKey,
-            calendar: t.calendar,
-            count: t.count,
-            lastTime: isoTime(t.lastTime),
-          })),
-        }
-      : null,
+    calendarSync: v.calendarSync ? calendarSyncView(v.calendarSync) : null,
+    habits: v.habits.map(homeHabit),
+    captureHints: v.captureHints ? captureHints(v.captureHints) : null,
   };
 }
 
-type Time = (t: { hours: number; minutes: number } | undefined) => string;
+function dayOrBlank(d: { year: number; month: number; day: number } | undefined): string {
+  return d ? `${d.year}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}` : "";
+}
 
-function agendaEvent(e: AgendaEventMessage, time: Time): AgendaEvent {
+function clockTime(t: { hours: number; minutes: number } | undefined): string {
+  return t ? `${String(t.hours).padStart(2, "0")}:${String(t.minutes).padStart(2, "0")}` : "";
+}
+
+function nextEventView(next: NonNullable<Home["nextEvent"]>): NonNullable<HomeView["next"]> {
+  return {
+    title: next.title,
+    start: clockTime(next.startTime),
+    detail: next.detail,
+    inMin: next.minutesUntil,
+    url: next.url || null,
+    mapsUrl: next.mapsUri || null,
+  };
+}
+
+function homeDay(d: Home["days"][number]): HomeView["days"][number] {
+  return {
+    date: dayOrBlank(d.date),
+    events: d.events.map(agendaEvent),
+    allDay: d.allDayEvents.map(agendaEvent),
+    reminders: d.reminders.map((r) => ({
+      id: r.task.slice(6),
+      text: r.text,
+      time: clockTime(r.time),
+      minutes: r.minute,
+      done: r.done,
+    })),
+    dated: d.datedTasks,
+    datedDone: d.doneDatedTasks,
+  };
+}
+
+function taskGroup(g: Home["taskGroups"][number]): HomeView["tasks"][number] {
+  return {
+    name: g.displayName as HomeView["tasks"][number]["name"],
+    tasks: g.tasks.map((t) => ({ id: t.task.slice(6), text: t.text, meta: t.meta })),
+  };
+}
+
+function metricTrend(m: Home["metrics"][number]): HomeView["health"][number] {
+  return {
+    key: m.key,
+    name: m.displayName,
+    unit: m.unit,
+    group: m.group as HomeView["health"][number]["group"],
+    value: m.value ?? null,
+    raw: m.rawValue ?? null,
+    delta: m.delta ?? null,
+    tone: ({ 1: "good", 2: "bad" } as const)[m.tone as 1 | 2] ?? "neutral",
+    partial: m.partialToday,
+    yesterdayValue: m.yesterdayValue ?? null,
+    baseline: m.baseline ?? null,
+    values: m.dailyValues.map((v, i) => (m.missingDays.includes(i) ? null : v)),
+    lastDate: dayOrBlank(m.lastDate),
+  };
+}
+
+function calendarSyncView(
+  s: NonNullable<Home["calendarSync"]>,
+): NonNullable<HomeView["calendarSync"]> {
+  return {
+    lastSync: s.lastSyncTime ? isoTime(s.lastSyncTime) : null,
+    hasErrors: s.hasErrors,
+  };
+}
+
+function homeHabit(h: Home["habits"][number]): HomeView["habits"][number] {
+  return {
+    id: h.habit.replace(/^habits\//, ""),
+    name: h.displayName,
+    color: h.color,
+    day: dayOrBlank(h.day),
+    done: h.done,
+    auto: h.auto,
+  };
+}
+
+function captureHints(
+  hints: NonNullable<Home["captureHints"]>,
+): NonNullable<HomeView["captureHints"]> {
+  return {
+    calendars: hints.calendars.map((c) => ({
+      name: c.name,
+      displayName: c.displayName,
+      category: c.category as AgendaEvent["category"],
+    })),
+    defaultCalendar: hints.defaultCalendar || undefined,
+    rules: hints.rules.map((r) => ({ words: r.words, calendar: r.calendar })),
+    titles: hints.titles.map((t) => ({
+      titleKey: t.titleKey,
+      calendar: t.calendar,
+      count: t.count,
+      lastTime: isoTime(t.lastTime),
+    })),
+  };
+}
+
+function agendaEvent(e: AgendaEventMessage): AgendaEvent {
   return {
     title: e.title,
-    start: time(e.startTime),
-    end: time(e.endTime),
+    start: clockTime(e.startTime),
+    end: clockTime(e.endTime),
     startMin: e.startMinute,
     endMin: e.endMinute,
     detail: e.detail,

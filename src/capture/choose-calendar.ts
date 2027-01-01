@@ -98,7 +98,9 @@ function mostUsed(hints: TitleHint[]): string | undefined {
   for (const hint of hints) {
     const total = totals.get(hint.calendar) ?? { count: 0, lastTime: "" };
     total.count += hint.count;
-    total.lastTime = hint.lastTime > total.lastTime ? hint.lastTime : total.lastTime;
+    if (hint.lastTime > total.lastTime) {
+      total.lastTime = hint.lastTime;
+    }
     totals.set(hint.calendar, total);
   }
   const ranked = [...totals].sort(

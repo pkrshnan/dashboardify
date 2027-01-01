@@ -26,6 +26,7 @@ import {
   workoutName,
 } from "../lib/activity";
 import { nowIn } from "../lib/clock";
+import { exerciseColor } from "../lib/colors";
 import { dayMonth, dayOfMonth, shortDate } from "../lib/format";
 import { activityWords } from "../lib/page-words";
 import { TodayPanels } from "./activity-today";
@@ -38,8 +39,6 @@ const RANGES: { value: Range; label: string }[] = [
   { value: "month", label: "Month" },
   { value: "3m", label: "3M" },
 ];
-
-const EXERCISE_COLORS = ["#8FDCC3", "#B9A5F5", "#FFC98F", "#F7A3BD"];
 
 type Selection = { day: string } | { week: string } | { workout: string };
 
@@ -689,7 +688,7 @@ function SetBands(props: {
         y={0}
         width={Math.max(2, x(s.end) - x(s.start))}
         height={props.height}
-        fill={EXERCISE_COLORS[s.exerciseIndex % EXERCISE_COLORS.length]}
+        fill={exerciseColor(s.exerciseIndex)}
         fill-opacity={s.warmUp ? 0.14 : 0.3}
       />
     ) : null,
@@ -703,7 +702,7 @@ function SetTable({ sets, clock }: { sets: WorkoutDetail["sets"]; clock: (ms: nu
       {exercises.map((name, e) => (
         <div key={name} class="exercise">
           <h3 class="act-heading">
-            <i class="swatch" style={{ background: EXERCISE_COLORS[e % EXERCISE_COLORS.length] }} />
+            <i class="swatch" style={{ background: exerciseColor(e) }} />
             {name}
           </h3>
           {sets

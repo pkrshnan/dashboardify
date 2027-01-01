@@ -19,3 +19,6 @@ node_modules/
 
 # Pictures for pull requests (bun run proof); published to the pr-screenshots branch.
 /.proof/
+
+# buf writes protovalidate's types here; the code imports the package's.
+/src/gen/buf/

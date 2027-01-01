@@ -27,6 +27,17 @@ export const HEALTH: Record<HealthGroup, string> = {
   vitals: "#9CC8FF",
 };
 
+export const EXERCISES = [
+  CATEGORY.fitness,
+  CATEGORY.work,
+  CATEGORY.personal,
+  CATEGORY.relationships,
+];
+
+export function exerciseColor(index: number): string {
+  return EXERCISES[index % EXERCISES.length] ?? CATEGORY.fitness;
+}
+
 export function toneColor(tone: Tone): string {
   if (tone === "good") {
     return STATUS.good;

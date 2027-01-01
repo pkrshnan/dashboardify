@@ -20,7 +20,7 @@ const CHECKBOX = /^(\s*[-*] \[)(.)(\] )(.*)$/u;
 const ID = /\s*<!--\s*id:([A-Za-z0-9_-]+)\s*-->\s*$/u;
 const DATE = String.raw`(\d{4}-\d{2}-\d{2})`;
 const DUE = new RegExp(String.raw`^${DATE}(?:\s+(\d{2}:\d{2}))?$`, "u");
-const DONE = new RegExp(String.raw`^${DATE}$`, "u");
+const DONE = new RegExp(`^${DATE}$`, "u");
 export function parseTask(lines: string[], index: number): Task | null {
   const task = parseTaskLine(lines[index] ?? "");
   if (!task) {
