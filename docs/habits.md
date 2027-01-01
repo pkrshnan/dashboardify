@@ -124,7 +124,8 @@ keys `g b`. Look: [design/README.md](design/README.md#habits-page).
   top; a narrow panel drops the oldest. Squares: the habit's colour when done, grey when missed,
   outlined when not scheduled, a ring on today. On desktop a square is a button that fixes its day;
   on the phone it only shows. A `N a week` habit has one bar per week instead, its colour once the
-  week is met, grey when it wasn't, dashed while this week is open; it only shows.
+  week is met, grey when it wasn't, dashed while this week is open. A week partly done is hatched
+  in the colour from the bottom, as high as the share done (2 of 3 fills two thirds). It only shows.
 - Clicking a habit's name opens its settings beside the histories (under 1400 px wide, beside This
   week with the histories below; under 960, below This week); clicking it again, ×, or Escape closes them. The settings: name,
   "How often" (Every day, Weekly with − and +, Set days with seven day buttons), "Ticks itself

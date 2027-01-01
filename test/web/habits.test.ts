@@ -117,11 +117,11 @@ describe("the grid", () => {
 
     const boxes = weekBoxes(days, TODAY, 4, 3);
 
-    expect(boxes.map((b) => [b.monday, b.state, b.done])).toEqual([
-      ["2026-10-19", "empty", 0],
-      ["2026-10-26", "done", 3],
-      ["2026-11-02", "missed", 1],
-      ["2026-11-09", "pending", 1],
+    expect(boxes.map((b) => [b.monday, b.state, b.done, b.partialShare])).toEqual([
+      ["2026-10-19", "empty", 0, 0],
+      ["2026-10-26", "done", 3, 0],
+      ["2026-11-02", "missed", 1, 1 / 3],
+      ["2026-11-09", "pending", 1, 1 / 3],
     ]);
     expect(boxes.map((b) => b.isCurrent)).toEqual([false, false, false, true]);
     expect(

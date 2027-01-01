@@ -82,7 +82,8 @@ function WeekGrid(props: { boxes: WeekBox[]; times: number; name: string }) {
       {props.boxes.map((box) => (
         <span
           key={box.monday}
-          class={`habit-cell ${box.state}${box.isCurrent ? " today" : ""}`}
+          class={`habit-cell ${box.state}${box.partialShare ? " partial" : ""}${box.isCurrent ? " today" : ""}`}
+          style={box.partialShare ? { "--share": `${box.partialShare * 100}%` } : undefined}
           title={`Week of ${dayMonth(box.monday)} · ${box.done} of ${props.times}`}
         />
       ))}

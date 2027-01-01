@@ -100,7 +100,9 @@ describe("Habits page", () => {
     expect(squares).toHaveLength(36);
     expect(grid.querySelectorAll("button")).toHaveLength(0);
     await waitFor(() => expect(squares[35]?.getAttribute("title")).toBe("Week of 9 Nov · 1 of 3"));
-    expect(squares[35]?.className).toBe("habit-cell pending today");
+    expect(squares[35]?.className).toBe("habit-cell pending partial today");
+    expect(squares[35]?.getAttribute("style")).toContain("--share: 33.3");
+    expect(squares[34]?.className).not.toContain("partial");
   });
 
   test("a dot ticks or unticks its day, and days to come can't be ticked", async () => {
