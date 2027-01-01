@@ -9,25 +9,26 @@ import { file_google_api_annotations } from "../../google/api/annotations_pb";
 import { file_google_api_client } from "../../google/api/client_pb";
 import { file_google_api_field_behavior } from "../../google/api/field_behavior_pb";
 import { file_google_api_resource } from "../../google/api/resource_pb";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { EmptySchema, FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file dashboardify/v1/journal.proto.
  */
 export const file_dashboardify_v1_journal: GenFile = /*@__PURE__*/
-  fileDesc("Ch1kYXNoYm9hcmRpZnkvdjEvam91cm5hbC5wcm90bxIPZGFzaGJvYXJkaWZ5LnYxIvABCgxKb3VybmFsRW50cnkSEgoEbmFtZRgBIAEoCUIE4kEBCBIpCgR0ZXh0GAIgASgJQhviQQECukgUchIQARignAEyCig/cykuKlxTLioSNAoKZW50cnlfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQE6a+pBaAodZGFzaGJvYXJkaWZ5LmFwcC9Kb3VybmFsRW50cnkSKWRheXMve2RheX0vam91cm5hbEVudHJpZXMve2pvdXJuYWxfZW50cnl9Kg5qb3VybmFsRW50cmllczIMam91cm5hbEVudHJ5Iq0BChlDcmVhdGVKb3VybmFsRW50cnlSZXF1ZXN0EjQKBnBhcmVudBgBIAEoCUIk4kEBAvpBFgoUZGFzaGJvYXJkaWZ5LmFwcC9EYXm6SARyAhABEkAKDWpvdXJuYWxfZW50cnkYAiABKAsyHS5kYXNoYm9hcmRpZnkudjEuSm91cm5hbEVudHJ5QgriQQECukgDyAEBEhgKCnJlcXVlc3RfaWQYAyABKAlCBOJBAQEiiwEKGUxpc3RKb3VybmFsRW50cmllc1JlcXVlc3QSNAoGcGFyZW50GAEgASgJQiTiQQEC+kEWChRkYXNoYm9hcmRpZnkuYXBwL0RhebpIBHICEAESHgoJcGFnZV9zaXplGAIgASgFQgviQQEBukgEGgIoABIYCgpwYWdlX3Rva2VuGAMgASgJQgTiQQEBIm0KGkxpc3RKb3VybmFsRW50cmllc1Jlc3BvbnNlEjYKD2pvdXJuYWxfZW50cmllcxgBIAMoCzIdLmRhc2hib2FyZGlmeS52MS5Kb3VybmFsRW50cnkSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJMukCCg5Kb3VybmFsU2VydmljZRKxAQoSQ3JlYXRlSm91cm5hbEVudHJ5EiouZGFzaGJvYXJkaWZ5LnYxLkNyZWF0ZUpvdXJuYWxFbnRyeVJlcXVlc3QaHS5kYXNoYm9hcmRpZnkudjEuSm91cm5hbEVudHJ5IlDaQRRwYXJlbnQsam91cm5hbF9lbnRyeYLT5JMCMzoNam91cm5hbF9lbnRyeSIiL3YxL3twYXJlbnQ9ZGF5cy8qfS9qb3VybmFsRW50cmllcxKiAQoSTGlzdEpvdXJuYWxFbnRyaWVzEiouZGFzaGJvYXJkaWZ5LnYxLkxpc3RKb3VybmFsRW50cmllc1JlcXVlc3QaKy5kYXNoYm9hcmRpZnkudjEuTGlzdEpvdXJuYWxFbnRyaWVzUmVzcG9uc2UiM9pBBnBhcmVudILT5JMCJBIiL3YxL3twYXJlbnQ9ZGF5cy8qfS9qb3VybmFsRW50cmllc2IGcHJvdG8z", [file_buf_validate_validate, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_timestamp]);
+  fileDesc("Ch1kYXNoYm9hcmRpZnkvdjEvam91cm5hbC5wcm90bxIPZGFzaGJvYXJkaWZ5LnYxIoQCCgxKb3VybmFsRW50cnkSEgoEbmFtZRgBIAEoCUIE4kEBCBIpCgR0ZXh0GAIgASgJQhviQQECukgUchIQARignAEyCig/cykuKlxTLioSNAoKZW50cnlfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQESEgoEZXRhZxgEIAEoCUIE4kEBAzpr6kFoCh1kYXNoYm9hcmRpZnkuYXBwL0pvdXJuYWxFbnRyeRIpZGF5cy97ZGF5fS9qb3VybmFsRW50cmllcy97am91cm5hbF9lbnRyeX0qDmpvdXJuYWxFbnRyaWVzMgxqb3VybmFsRW50cnkirQEKGUNyZWF0ZUpvdXJuYWxFbnRyeVJlcXVlc3QSNAoGcGFyZW50GAEgASgJQiTiQQEC+kEWChRkYXNoYm9hcmRpZnkuYXBwL0RhebpIBHICEAESQAoNam91cm5hbF9lbnRyeRgCIAEoCzIdLmRhc2hib2FyZGlmeS52MS5Kb3VybmFsRW50cnlCCuJBAQK6SAPIAQESGAoKcmVxdWVzdF9pZBgDIAEoCUIE4kEBASKLAQoZTGlzdEpvdXJuYWxFbnRyaWVzUmVxdWVzdBI0CgZwYXJlbnQYASABKAlCJOJBAQL6QRYKFGRhc2hib2FyZGlmeS5hcHAvRGF5ukgEcgIQARIeCglwYWdlX3NpemUYAiABKAVCC+JBAQG6SAQaAigAEhgKCnBhZ2VfdG9rZW4YAyABKAlCBOJBAQEibQoaTGlzdEpvdXJuYWxFbnRyaWVzUmVzcG9uc2USNgoPam91cm5hbF9lbnRyaWVzGAEgAygLMh0uZGFzaGJvYXJkaWZ5LnYxLkpvdXJuYWxFbnRyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiqAEKGVVwZGF0ZUpvdXJuYWxFbnRyeVJlcXVlc3QSQAoNam91cm5hbF9lbnRyeRgBIAEoCzIdLmRhc2hib2FyZGlmeS52MS5Kb3VybmFsRW50cnlCCuJBAQK6SAPIAQESNQoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrQgTiQQEBEhIKBGV0YWcYAyABKAlCBOJBAQEibAoZRGVsZXRlSm91cm5hbEVudHJ5UmVxdWVzdBI7CgRuYW1lGAEgASgJQi3iQQEC+kEfCh1kYXNoYm9hcmRpZnkuYXBwL0pvdXJuYWxFbnRyebpIBHICEAESEgoEZXRhZxgCIAEoCUIE4kEBATK+BQoOSm91cm5hbFNlcnZpY2USsQEKEkNyZWF0ZUpvdXJuYWxFbnRyeRIqLmRhc2hib2FyZGlmeS52MS5DcmVhdGVKb3VybmFsRW50cnlSZXF1ZXN0Gh0uZGFzaGJvYXJkaWZ5LnYxLkpvdXJuYWxFbnRyeSJQ2kEUcGFyZW50LGpvdXJuYWxfZW50cnmC0+STAjM6DWpvdXJuYWxfZW50cnkiIi92MS97cGFyZW50PWRheXMvKn0vam91cm5hbEVudHJpZXMSogEKEkxpc3RKb3VybmFsRW50cmllcxIqLmRhc2hib2FyZGlmeS52MS5MaXN0Sm91cm5hbEVudHJpZXNSZXF1ZXN0GisuZGFzaGJvYXJkaWZ5LnYxLkxpc3RKb3VybmFsRW50cmllc1Jlc3BvbnNlIjPaQQZwYXJlbnSC0+STAiQSIi92MS97cGFyZW50PWRheXMvKn0vam91cm5hbEVudHJpZXMSxAEKElVwZGF0ZUpvdXJuYWxFbnRyeRIqLmRhc2hib2FyZGlmeS52MS5VcGRhdGVKb3VybmFsRW50cnlSZXF1ZXN0Gh0uZGFzaGJvYXJkaWZ5LnYxLkpvdXJuYWxFbnRyeSJj2kEZam91cm5hbF9lbnRyeSx1cGRhdGVfbWFza4LT5JMCQToNam91cm5hbF9lbnRyeTIwL3YxL3tqb3VybmFsX2VudHJ5Lm5hbWU9ZGF5cy8qL2pvdXJuYWxFbnRyaWVzLyp9EosBChJEZWxldGVKb3VybmFsRW50cnkSKi5kYXNoYm9hcmRpZnkudjEuRGVsZXRlSm91cm5hbEVudHJ5UmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIx2kEEbmFtZYLT5JMCJCoiL3YxL3tuYW1lPWRheXMvKi9qb3VybmFsRW50cmllcy8qfWIGcHJvdG8z", [file_buf_validate_validate, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
- * One `- HH:MM text` line in a daily note.
+ * One `- HH:MM text` line in a daily note, with its indented lines.
  *
  * @generated from message dashboardify.v1.JournalEntry
  */
 export type JournalEntry = Message<"dashboardify.v1.JournalEntry"> & {
   /**
    * `days/{day}/journalEntries/{journal_entry}`, such as
-   * `days/2026-11-04/journalEntries/1830-1`.
+   * `days/2026-11-04/journalEntries/k7f3a2`. An entry without an id is named by its time and
+   * order, such as `1830-1`.
    *
    * @generated from field: string name = 1;
    */
@@ -46,6 +47,13 @@ export type JournalEntry = Message<"dashboardify.v1.JournalEntry"> & {
    * @generated from field: google.protobuf.Timestamp entry_time = 3;
    */
   entryTime?: Timestamp | undefined;
+
+  /**
+   * Changes when the entry does. Send it back to change only that version.
+   *
+   * @generated from field: string etag = 4;
+   */
+  etag: string;
 };
 
 /**
@@ -154,6 +162,69 @@ export const ListJournalEntriesResponseSchema: GenMessage<ListJournalEntriesResp
   messageDesc(file_dashboardify_v1_journal, 3);
 
 /**
+ * Request for UpdateJournalEntry.
+ *
+ * @generated from message dashboardify.v1.UpdateJournalEntryRequest
+ */
+export type UpdateJournalEntryRequest = Message<"dashboardify.v1.UpdateJournalEntryRequest"> & {
+  /**
+   * The entry with the new values.
+   *
+   * @generated from field: dashboardify.v1.JournalEntry journal_entry = 1;
+   */
+  journalEntry?: JournalEntry | undefined;
+
+  /**
+   * Only `text`.
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+
+  /**
+   * Change only if the entry is still at this version.
+   *
+   * @generated from field: string etag = 3;
+   */
+  etag: string;
+};
+
+/**
+ * Describes the message dashboardify.v1.UpdateJournalEntryRequest.
+ * Use `create(UpdateJournalEntryRequestSchema)` to create a new message.
+ */
+export const UpdateJournalEntryRequestSchema: GenMessage<UpdateJournalEntryRequest> = /*@__PURE__*/
+  messageDesc(file_dashboardify_v1_journal, 4);
+
+/**
+ * Request for DeleteJournalEntry.
+ *
+ * @generated from message dashboardify.v1.DeleteJournalEntryRequest
+ */
+export type DeleteJournalEntryRequest = Message<"dashboardify.v1.DeleteJournalEntryRequest"> & {
+  /**
+   * The entry.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Delete only if the entry is still at this version.
+   *
+   * @generated from field: string etag = 2;
+   */
+  etag: string;
+};
+
+/**
+ * Describes the message dashboardify.v1.DeleteJournalEntryRequest.
+ * Use `create(DeleteJournalEntryRequestSchema)` to create a new message.
+ */
+export const DeleteJournalEntryRequestSchema: GenMessage<DeleteJournalEntryRequest> = /*@__PURE__*/
+  messageDesc(file_dashboardify_v1_journal, 5);
+
+/**
  * Writes and reads the journal in each daily note.
  *
  * @generated from service dashboardify.v1.JournalService
@@ -178,6 +249,27 @@ export const JournalService: GenService<{
     methodKind: "unary";
     input: typeof ListJournalEntriesRequestSchema;
     output: typeof ListJournalEntriesResponseSchema;
+  },
+  /**
+   * Changes an entry's text, keeping its time. An entry without an id gains one, so its name
+   * changes.
+   *
+   * @generated from rpc dashboardify.v1.JournalService.UpdateJournalEntry
+   */
+  updateJournalEntry: {
+    methodKind: "unary";
+    input: typeof UpdateJournalEntryRequestSchema;
+    output: typeof JournalEntrySchema;
+  },
+  /**
+   * Removes an entry's lines from the daily note.
+   *
+   * @generated from rpc dashboardify.v1.JournalService.DeleteJournalEntry
+   */
+  deleteJournalEntry: {
+    methodKind: "unary";
+    input: typeof DeleteJournalEntryRequestSchema;
+    output: typeof EmptySchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_dashboardify_v1_journal, 0);

@@ -7,6 +7,8 @@ import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 
 // Writes and reads the journal in each daily note.
@@ -25,9 +27,25 @@ service JournalService {
     option (google.api.http) = {get: "/v1/{parent=days/*}/journalEntries"};
     option (google.api.method_signature) = "parent";
   }
+
+  // Changes an entry's text, keeping its time. An entry without an id gains one, so its name
+  // changes.
+  rpc UpdateJournalEntry(UpdateJournalEntryRequest) returns (JournalEntry) {
+    option (google.api.http) = {
+      patch: "/v1/{journal_entry.name=days/*/journalEntries/*}"
+      body: "journal_entry"
+    };
+    option (google.api.method_signature) = "journal_entry,update_mask";
+  }
+
+  // Removes an entry's lines from the daily note.
+  rpc DeleteJournalEntry(DeleteJournalEntryRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/v1/{name=days/*/journalEntries/*}"};
+    option (google.api.method_signature) = "name";
+  }
 }
 
-// One `- HH:MM text` line in a daily note.
+// One `- HH:MM text` line in a daily note, with its indented lines.
 message JournalEntry {
   option (google.api.resource) = {
     type: "dashboardify.app/JournalEntry"
@@ -37,7 +55,8 @@ message JournalEntry {
   };
 
   // `days/{day}/journalEntries/{journal_entry}`, such as
-  // `days/2026-11-04/journalEntries/1830-1`.
+  // `days/2026-11-04/journalEntries/k7f3a2`. An entry without an id is named by its time and
+  // order, such as `1830-1`.
   string name = 1 [(google.api.field_behavior) = IDENTIFIER];
 
   // What you said. At most 20,000 characters.
@@ -52,6 +71,9 @@ message JournalEntry {
 
   // When it happened. Defaults to now.
   google.protobuf.Timestamp entry_time = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Changes when the entry does. Send it back to change only that version.
+  string etag = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Request for CreateJournalEntry.
@@ -99,4 +121,32 @@ message ListJournalEntriesResponse {
 
   // Token for the next page, empty on the last one.
   string next_page_token = 2;
+}
+
+// Request for UpdateJournalEntry.
+message UpdateJournalEntryRequest {
+  // The entry with the new values.
+  JournalEntry journal_entry = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Only `text`.
+  google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Change only if the entry is still at this version.
+  string etag = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for DeleteJournalEntry.
+message DeleteJournalEntryRequest {
+  // The entry.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/JournalEntry",
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Delete only if the entry is still at this version.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
 }

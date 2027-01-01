@@ -1,11 +1,15 @@
+import { randomBytes } from "node:crypto";
 import { defined } from "../../defined";
-import { appendToSection, editNote } from "../../vault/markdown";
+import { type Entry, entryLines, journalEntries, replaceEntry } from "../../journal/entries";
+import { appendToSection, editNote, parseNote } from "../../vault/markdown";
 import { shortHash } from "../../vault/task-store";
 import { isIsoDate, localDate, localTime } from "../../vault/time";
 import type { Vault } from "../../vault/vault";
-import { invalidArgument } from "./errors";
+import { emptyDay } from "./days";
+import { ApiError, invalidArgument } from "./errors";
 import { paginate } from "./pagination";
 import type { ApiRequests } from "./requests";
+import { requestedFields } from "./update-mask";
 
 export class JournalService {
   constructor(
@@ -13,67 +17,116 @@ export class JournalService {
     private readonly now: () => Date,
   ) {}
 
-  private readonly dayOf = (name: string) => {
-    const match = /^days\/(\d{4}-\d{2}-\d{2})(?:\/checkin)?$/.exec(name ?? "");
-    if (!(match && isIsoDate(match[1]))) {
-      invalidArgument("invalid day name");
-    }
-    return defined(match?.[1]);
-  };
-
-  private readonly entries = async (day: string, includeMarkers = false) => {
-    const note = await this.vault.readDaily(day);
-    const section = note?.body.split(/^## Journal\s*$/m)[1]?.split(/^## /m)[0] ?? "";
-    const counts = new Map<string, number>();
-    return [...section.matchAll(/^- (\d{2}:\d{2}) (.*(?:\n {2}.*)*)/gm)].map((match) => {
-      const key = defined(match[1]).replace(":", "");
-      const occurrence = (counts.get(key) ?? 0) + 1;
-      counts.set(key, occurrence);
-      return {
-        name: `days/${day}/journalEntries/${key}-${occurrence}`,
-        text: (includeMarkers
-          ? defined(match[2])
-          : defined(match[2]).replace(/ <!-- request:[a-f0-9]+ -->$/, "")
-        ).replace(/\n {2}/g, "\n"),
-        entryTime: Temporal.PlainDateTime.from(`${day}T${match[1]}`)
-          .toZonedDateTime(this.vault.timeZone)
-          .toInstant()
-          .toString(),
-      };
-    });
-  };
-
   listJournalEntries = async (request: ApiRequests["listJournalEntries"]) => {
-    const resultPage = paginate(await this.entries(this.dayOf(request.parent)), request);
+    const day = dayFrom(request.parent);
+    const note = await this.vault.readDaily(day);
+    const views = journalEntries(note?.body ?? "").map((entry) => this.view(day, entry));
+    const resultPage = paginate(views, request);
     return { journalEntries: resultPage.items, nextPageToken: resultPage.nextPageToken };
   };
 
   createJournalEntry = async (request: ApiRequests["createJournalEntry"]) => {
-    const day = this.dayOf(request.parent);
+    const day = dayFrom(request.parent);
     const input = request.journalEntry;
     const at = journalTimestamp(input.entryTime, day, this.now(), this.vault.timeZone);
-    const value = input.text;
-    const marker = request.requestId ? ` <!-- request:${shortHash(request.requestId)} -->` : "";
-    const path = this.vault.dailyPath(day);
-    const time = localTime(at, this.vault.timeZone);
-    await this.vault.update(path, (source) => {
-      if (marker && source?.includes(marker)) {
+    const id = request.requestId ? shortHash(request.requestId) : randomBytes(3).toString("hex");
+    let created: Entry | undefined;
+    await this.vault.update(this.vault.dailyPath(day), (source) => {
+      created = source === null ? undefined : findById(parseNote(source).body, id);
+      if (created) {
         return null;
       }
-      return editNote(
-        source,
-        { frontmatter: { date: day, tags: ["daily"] }, body: `# ${day}\n\n## Journal\n` },
-        (note) => {
-          const line = `- ${time} ${value.trim().replace(/\r?\n/g, "\n  ")}${marker}\n`;
-          note.body = appendToSection(note.body, "Journal", line);
-          return note;
-        },
-      );
+      return editNote(source, emptyDay(day), (note) => {
+        const line = entryLines(localTime(at, this.vault.timeZone), id, input.text);
+        note.body = appendToSection(note.body, "Journal", `${line}\n`);
+        created = findById(note.body, id);
+        return note;
+      });
     });
-    const all = await this.entries(day, true);
-    const entry = all.find((entry) => marker && entry.text.includes(marker)) ?? defined(all.at(-1));
-    return { ...entry, text: entry.text.replace(/ <!-- request:[a-f0-9]+ -->$/, "") };
+    return this.view(day, defined(created));
   };
+
+  updateJournalEntry = async (request: ApiRequests["updateJournalEntry"]) => {
+    const input = request.journalEntry;
+    const { day, key } = entryFrom(input.name);
+    requestedFields(request, input, ["text"]);
+    const text = input.text ?? "";
+    if (text.trim() === "") {
+      invalidArgument("text must not be empty");
+    }
+    let updated: Entry | undefined;
+    await this.change(day, key, request.etag, (body, entry) => {
+      const id = entry.id ?? randomBytes(3).toString("hex");
+      const next = replaceEntry(body, entry, entryLines(entry.time, id, text));
+      updated = findById(next, id);
+      return next;
+    });
+    return this.view(day, defined(updated));
+  };
+
+  deleteJournalEntry = async (request: ApiRequests["deleteJournalEntry"]) => {
+    const { day, key } = entryFrom(request.name);
+    await this.change(day, key, request.etag, (body, entry) => replaceEntry(body, entry, null));
+    return {};
+  };
+
+  private async change(
+    day: string,
+    key: string,
+    etag: string | undefined,
+    edit: (body: string, entry: Entry) => string,
+  ): Promise<void> {
+    await this.vault.update(this.vault.dailyPath(day), (source) => {
+      const note = source === null ? null : parseNote(source);
+      const entry = note && journalEntries(note.body).find((found) => found.key === key);
+      if (!entry) {
+        throw new ApiError(404, "journal entry not found", "not_found");
+      }
+      if (etag && etagOf(entry) !== etag) {
+        throw new ApiError(409, "stale etag", "aborted");
+      }
+      return editNote(source, emptyDay(day), (current) => ({
+        ...current,
+        body: edit(current.body, entry),
+      }));
+    });
+  }
+
+  private view(day: string, entry: Entry) {
+    return {
+      name: `days/${day}/journalEntries/${entry.key}`,
+      text: entry.text,
+      entryTime: Temporal.PlainDateTime.from(`${day}T${entry.time}`)
+        .toZonedDateTime(this.vault.timeZone)
+        .toInstant()
+        .toString(),
+      etag: etagOf(entry),
+    };
+  }
+}
+
+function findById(body: string, id: string): Entry | undefined {
+  return journalEntries(body).find((entry) => entry.id === id);
+}
+
+function etagOf(entry: Entry): string {
+  return shortHash(`${entry.time}\n${entry.text}`);
+}
+
+function dayFrom(name: string): string {
+  const day = /^days\/(\d{4}-\d{2}-\d{2})$/.exec(name ?? "")?.[1];
+  if (!(day && isIsoDate(day))) {
+    invalidArgument("invalid day name");
+  }
+  return defined(day);
+}
+
+function entryFrom(name: string): { day: string; key: string } {
+  const match = /^(days\/\d{4}-\d{2}-\d{2})\/journalEntries\/([A-Za-z0-9_-]+)$/.exec(name ?? "");
+  if (!(match?.[1] && match[2])) {
+    invalidArgument("name must be days/{day}/journalEntries/{journal_entry}");
+  }
+  return { day: dayFrom(defined(match?.[1])), key: defined(match?.[2]) };
 }
 
 function journalTimestamp(

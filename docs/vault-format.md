@@ -5,7 +5,7 @@ What the server writes, so files can be edited by hand without breaking anything
 ## Rules
 
 - The server touches only frontmatter keys it was sent, lines it appends under `## Journal` and
-  `## Received`, and regions between `<!-- cc:name -->` and `<!-- /cc:name -->`.
+  `## Received`, journal entries you edit or delete in the app, and regions between `<!-- cc:name -->` and `<!-- /cc:name -->`.
 - Writes are atomic (temp file, then rename), one at a time per file, and skipped when nothing
   changes, so sync and backups only see real edits.
 - Days follow the server's time zone, so 23:30 lands on that day even across DST.
@@ -100,7 +100,9 @@ workout_reviews:
   `- Running 10:42–11:14 · 32 min · 5.1 km · 6:16 /km · …`. "Synced" is on today only and turns
   into `**14h behind**` past two hours.
 - **Agenda** is today's events, rewritten after each calendar sync that changes them.
-- **Journal** entries are `- HH:MM text`, continuation lines indented two spaces.
+- **Journal** entries are `- HH:MM text <!-- id:k7f3a2 -->`, continuation lines indented two
+  spaces. A blank line followed by an indented line stays in the entry. The app rewrites or
+  removes only the entry you change; one you wrote without an id gains it then.
 - **Workouts** is one bullet per exercise with indented load lines. A load line is
   `weight unit, sets x reps`, or the weight last (`lb`, `lbs` or `kg`; `x` or `×`; several groups
   share one weight; no weight for bodyweight). A line ending `warm-up` is warm-up sets. Other
