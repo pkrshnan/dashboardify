@@ -4,7 +4,15 @@ import { join } from "node:path";
 import { defined } from "../defined";
 import { LISTS_FOLDER } from "../lists/list-store";
 import { fieldLines, replaceItem } from "./fields";
-import { formatTask, indentOf, nextDue, parseTask, TASK_KEYS, type Task } from "./tasks";
+import {
+  formatTask,
+  indentOf,
+  nextDue,
+  parseTask,
+  TASK_KEYS,
+  type Task,
+  type TaskState,
+} from "./tasks";
 import type { Vault } from "./vault";
 export interface FoundTask {
   ref: string;
@@ -23,15 +31,15 @@ export type AddResult = {
   status: "created" | "already_done";
   task: FoundTask;
 };
-export type CompleteResult =
+type ClosedState = Exclude<TaskState, "open">;
+export type CloseResult =
   | {
-      status: "completed";
+      status: "closed";
       task: FoundTask;
       next?: Task;
-      recurrenceUnsupported?: boolean;
     }
   | {
-      status: "already_done";
+      status: "already_closed";
       task: FoundTask;
     }
   | {
@@ -96,7 +104,7 @@ export class TaskStore {
       return { status: "already_done", task: existing };
     }
     const task: Task = {
-      done: false,
+      state: "open",
       description: input.description,
       time: input.time,
       priority: input.priority,
@@ -147,32 +155,66 @@ export class TaskStore {
   }
   async etag(target: FoundTask): Promise<string> {
     const lines = ((await this.vault.read(target.path)) ?? "").split("\n");
-    return etagAt(lines, indexOf(lines, target.path, target.ref));
+    const { state } = target.task;
+    const index = indexOf(lines, target.path, target.ref, (task) => task.state === state);
+    return etagAt(lines, index);
   }
-  async complete(ref: string, today: string, etag?: string): Promise<CompleteResult> {
-    // why: without an id, a done task shares its ref with its next occurrence
-    const matches = (await this.list()).filter((t) => t.ref === ref);
-    const target = matches.find((t) => !t.task.done) ?? matches[0];
-    if (!target) {
-      return { status: "not_found" };
+  complete(ref: string, today: string, etag?: string): Promise<CloseResult> {
+    return this.close(ref, "done", today, etag);
+  }
+  cancel(ref: string, today: string, etag?: string): Promise<CloseResult> {
+    return this.close(ref, "cancelled", today, etag);
+  }
+  private async close(
+    ref: string,
+    state: ClosedState,
+    today: string,
+    etag: string | undefined,
+  ): Promise<CloseResult> {
+    const path = await this.pathOf(ref, (task) => task.state === "open");
+    let result: CloseResult = { status: "not_found" };
+    if (path === null) {
+      return result;
     }
-    if (target.task.done) {
-      if (etag && (await this.etag(target)) !== etag) {
-        throw new Error("ABORTED");
-      }
-      return { status: "already_done", task: target };
-    }
-    let result: CompleteResult = { status: "not_found" };
-    await this.vault.update(target.path, (text) => {
+    await this.vault.update(path, (text) => {
       const lines = (text ?? "").split("\n");
-      if (etag && etagAt(lines, indexOf(lines, target.path, ref)) !== etag) {
+      const index = preferredIndex(lines, path, ref, (task) => task.state === "open");
+      if (index < 0) {
+        return null;
+      }
+      if (etag && etagAt(lines, index) !== etag) {
         throw new Error("ABORTED");
       }
-      const edit = completeIn(text ?? "", target.path, ref, today);
-      result = edit.result;
-      return edit.text;
+      result = closeAt(lines, index, state, today, { ref, path });
+      return result.status === "closed" ? lines.join("\n") : null;
     });
     return result;
+  }
+  async reopen(ref: string, etag?: string): Promise<FoundTask | null> {
+    const isClosed = (task: Task) => task.state !== "open";
+    const path = await this.pathOf(ref, isClosed);
+    let result: FoundTask | null = null;
+    if (path === null) {
+      return result;
+    }
+    await this.vault.update(path, (text) => {
+      const lines = (text ?? "").split("\n");
+      const index = preferredIndex(lines, path, ref, isClosed);
+      if (index < 0) {
+        return null;
+      }
+      if (etag && etagAt(lines, index) !== etag) {
+        throw new Error("ABORTED");
+      }
+      const isChanged = isClosed(defined(parseTask(lines, index)));
+      result = { ref, path, task: reopenAt(lines, index, ref) };
+      return isChanged ? lines.join("\n") : null;
+    });
+    return result;
+  }
+  private async pathOf(ref: string, prefer: (task: Task) => boolean): Promise<string | null> {
+    const matches = (await this.list()).filter((t) => t.ref === ref);
+    return (matches.find((t) => prefer(t.task)) ?? matches[0])?.path ?? null;
   }
 }
 function tasksIn(path: string, text: string): FoundTask[] {
@@ -186,37 +228,49 @@ function tasksIn(path: string, text: string): FoundTask[] {
   }
   return found;
 }
-function completeIn(
-  text: string,
-  path: string,
-  ref: string,
+function closeAt(
+  lines: string[],
+  index: number,
+  state: ClosedState,
   today: string,
-): {
-  text: string | null;
-  result: CompleteResult;
-} {
-  const lines = text.split("\n");
-  const index = indexOf(lines, path, ref, (task) => !task.done);
-  const task = index < 0 ? null : parseTask(lines, index);
-  if (!task || task.done) {
-    return { text: null, result: { status: "not_found" } };
+  at: { ref: string; path: string },
+): CloseResult {
+  const task = defined(parseTask(lines, index));
+  if (task.state === state) {
+    return { status: "already_closed", task: { ...at, task } };
   }
   const indent = indentOf(lines[index] ?? "");
-  const done: Task = { ...task, done: true, completed: today };
-  const next = nextOccurrence(task);
-  const replacement = next
-    ? [...formatTask(next, indent), ...formatTask(done, indent)]
-    : formatTask(done, indent);
-  replaceItem(lines, index, TASK_KEYS, replacement);
-  return {
-    text: lines.join("\n"),
-    result: {
-      status: "completed",
-      task: { ref, path, task: done },
-      next: next ?? undefined,
-      recurrenceUnsupported: Boolean(task.recurrence) && !next,
-    },
+  const closed: Task = {
+    ...task,
+    state,
+    completed: state === "done" ? today : undefined,
+    cancelled: state === "cancelled" ? today : undefined,
   };
+  const next = task.state === "open" ? nextOccurrence(task) : null;
+  replaceItem(lines, index, TASK_KEYS, [
+    ...(next ? formatTask(next, indent) : []),
+    ...formatTask(closed, indent),
+  ]);
+  return { status: "closed", task: { ...at, task: closed }, next: next ?? undefined };
+}
+function reopenAt(lines: string[], index: number, ref: string): Task {
+  const closed = defined(parseTask(lines, index));
+  const task: Task = {
+    ...closed,
+    state: "open",
+    completed: undefined,
+    cancelled: undefined,
+    id: closed.id ?? ref,
+  };
+  const indent = indentOf(defined(lines[index]));
+  replaceItem(lines, index, TASK_KEYS, formatTask(task, indent));
+  const next = nextOccurrence(closed);
+  const added = next ? formatTask(next, indent) : [];
+  const start = index - added.length;
+  if (start >= 0 && added.every((line, i) => lines[start + i] === line)) {
+    lines.splice(start, added.length);
+  }
+  return task;
 }
 function nextOccurrence(task: Task): Task | null {
   if (!(task.recurrence && task.due)) {
@@ -227,7 +281,7 @@ function nextOccurrence(task: Task): Task | null {
     return null;
   }
   const id = task.id ? shortHash(`${task.id}:${due}`) : undefined;
-  return { ...task, due, id, completed: undefined };
+  return { ...task, state: "open", due, id, completed: undefined, cancelled: undefined };
 }
 function indexOf(
   lines: string[],
@@ -239,6 +293,16 @@ function indexOf(
     const task = parseTask(lines, index);
     return task !== null && (task.id ?? derivedRef(path, task)) === ref && filter(task);
   });
+}
+function preferredIndex(
+  lines: string[],
+  path: string,
+  ref: string,
+  prefer: (task: Task) => boolean,
+): number {
+  // why: without an id, a closed task shares its ref with its next occurrence
+  const index = indexOf(lines, path, ref, prefer);
+  return index < 0 ? indexOf(lines, path, ref) : index;
 }
 function etagAt(lines: string[], index: number): string {
   const own = [index, ...(index < 0 ? [] : fieldLines(lines, index, TASK_KEYS))];

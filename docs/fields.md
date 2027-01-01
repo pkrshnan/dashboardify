@@ -16,6 +16,8 @@ Status: built.
 - [x] Call Fetch <!-- id:a7efea -->
 	- due: 2026-11-04 12:00
 	- done: 2026-11-09
+- [-] Renew the gym pass <!-- id:c2d9e1 -->
+	- cancelled: 2026-11-09
 - [ ] Return the power adapter
 
 - Gym <!-- id:gym -->
@@ -33,13 +35,14 @@ Status: built.
 | Area | Decision |
 | --- | --- |
 | Fields | A child line `- key: value` directly under the item. A field belongs to the closest line above it with less indent. |
-| Keys | Tasks: `due` (date, optional `HH:MM`), `repeat`, `priority` (`highest`, `high`, `medium`, `low`, `lowest`), `done` (date). Habits: `schedule`, `auto`, `colour` (hex, no `#`, so Obsidian doesn't read it as a tag), `since`, `status` (`paused`, `archived`). Keys are read in any case. |
+| Keys | Tasks: `due` (date, optional `HH:MM`), `repeat`, `priority` (`highest`, `high`, `medium`, `low`, `lowest`), `done` (date), `cancelled` (date). Habits: `schedule`, `auto`, `colour` (hex, no `#`, so Obsidian doesn't read it as a tag), `since`, `status` (`paused`, `archived`). Keys are read in any case. |
 | Owned | The server reads and writes only its keys. Other child lines (notes, nested tasks) stay as they are. A nested `- [ ]` is still its own task. |
 | Writing | Owned fields are rewritten in the order above, straight under the line, indented one tab (Obsidian's default). A key with no value is left out. A repeated key: the first wins, the rest are removed on the next write. |
 | Id | `<!-- id:… -->` at the end of the line, for tasks and habits. Hidden in Live Preview. A task without one keeps its derived ref. |
 | Created date | Dropped. `Task.create_date` is removed from the proto and field 8 reserved; nothing read it. |
 | Etag | A task's etag hashes its line and its field lines. `Habits.md` keeps its whole-file etag. |
-| Edits | Delete removes the line and its fields. Completing a repeating task puts the next one, with its fields, above the done one. |
+| Edits | Delete removes the line and its fields. Completing a repeating task puts the next one, with its fields, above the done one. Reopening takes that one out again if it hasn't changed. |
+| Won't do | `- [-]` with a `cancelled:` date, the mark Obsidian's Tasks plugin uses. It's closed but not done: it leaves Today, the week, the lists and reminders. A repeating task skips to its next one; delete it to end the series. Any other mark still reads as done. |
 | Old format | Emoji and `·` lines aren't read any more; F5's one-time `vault:convert` moved them. |
 
 ## Build plan

@@ -63,6 +63,7 @@ export interface ApiRequests {
   updateTask: { task: TaskInput & { name: string }; updateMask?: string };
   deleteTask: TaskAction;
   completeTask: TaskAction;
+  cancelTask: TaskAction;
   reopenTask: TaskAction;
   searchTasks: { query: string; pageSize?: number };
   getDay: NamedRequest;

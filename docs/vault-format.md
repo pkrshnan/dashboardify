@@ -18,9 +18,9 @@ What the server writes, so files can be edited by hand without breaking anything
   	- priority: high
   ```
 
-  The server rewrites only the line and its `due`, `repeat`, `priority` and `done` fields; other
-  bullets under it are yours. Obsidian Tasks emoji are plain text to it. New tasks go to the
-  inbox note (Settings › General, default `Inbox.md`). Every `- [ ]` line there is a task.
+  The server rewrites only the line and its `due`, `repeat`, `priority`, `done` and
+  `cancelled` fields; other bullets under it are yours. `- [x]` is done and `- [-]` is won't do.
+  Obsidian Tasks emoji are plain text to it. New tasks go to the inbox note (Settings › General, default `Inbox.md`). Every `- [ ]` line there is a task.
   Elsewhere, a checkbox is a task only with a `due:` field or an id, so a trip's packing list
   stays a note; `Lists/` never holds tasks.
 - Folders and notes the server owns are capitalised: `Daily/`, `Health/`, `Profile.md`. On start

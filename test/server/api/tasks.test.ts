@@ -46,6 +46,32 @@ describe("tasks API", () => {
     expect(fetched.body.state).toBe("STATE_OPEN");
   });
 
+  test("cancels a task, which is then neither open nor done, and reopens it", async () => {
+    const created = await api.call("/v1/tasks", "POST", { description: "Call bank" });
+    const path = `/v1/${created.body.name}`;
+    const count = async (state: string) =>
+      (await api.call(`/v1/tasks?filter=${encodeURIComponent(`state = ${state}`)}`)).body.tasks
+        ?.length ?? 0;
+
+    const cancelled = await api.call(`${path}:cancel`, "POST", {});
+    const counts = [
+      await count("STATE_OPEN"),
+      await count("STATE_DONE"),
+      await count("STATE_CANCELLED"),
+    ];
+    const found = await api.call("/v1/tasks:search?query=bank");
+    const reopened = await api.call(`${path}:reopen`, "POST", {});
+
+    expect(cancelled.body.task.state).toBe("STATE_CANCELLED");
+    expect(cancelled.body.task.cancelDate).toBeTruthy();
+    expect(cancelled.body.task.completeDate).toBeUndefined();
+    expect(counts).toEqual([0, 0, 1]);
+    expect(found.body.matches ?? []).toEqual([]);
+    expect(reopened.body.state).toBe("STATE_OPEN");
+    expect(reopened.body.cancelDate).toBeUndefined();
+    expect((await api.call("/v1/tasks/nope:cancel", "POST", {})).status).toBe(404);
+  });
+
   test("search returns matching open tasks", async () => {
     const created = await api.call("/v1/tasks", "POST", { description: "Call Mum" });
 

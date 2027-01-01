@@ -25,6 +25,11 @@ export const restBindings: Record<string, RestBinding> = {
     path: "/tasks/:id{[a-zA-Z0-9_-]+:complete}",
     resource: { field: "name", prefix: "tasks/" },
   },
+  cancelTask: {
+    method: "POST",
+    path: "/tasks/:id{[a-zA-Z0-9_-]+:cancel}",
+    resource: { field: "name", prefix: "tasks/" },
+  },
   reopenTask: {
     method: "POST",
     path: "/tasks/:id{[a-zA-Z0-9_-]+:reopen}",

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import Fuse from "fuse.js";
 import { defined } from "../../defined";
-import type { FoundTask, TaskStore } from "../../vault/task-store";
+import type { CloseResult, FoundTask, TaskStore } from "../../vault/task-store";
 import type { Priority, Task } from "../../vault/tasks";
 import { localDate } from "../../vault/time";
 import type { Vault } from "../../vault/vault";
@@ -26,12 +26,13 @@ export class TasksService {
     return {
       name: `tasks/${ref}`,
       description: task.description,
-      state: task.done ? "STATE_DONE" : "STATE_OPEN",
+      state: `STATE_${task.state.toUpperCase()}`,
       dueDate: optionalDate(task.due),
       dueTime: task.time ? toTimeParts(task.time) : undefined,
       priority: task.priority ? `PRIORITY_${task.priority.toUpperCase()}` : "PRIORITY_UNSPECIFIED",
       recurrence: task.recurrence ?? "",
       completeDate: optionalDate(task.completed),
+      cancelDate: optionalDate(task.cancelled),
       path,
       etag: await this.tasks.etag(found),
     };
@@ -112,41 +113,37 @@ export class TasksService {
     return {};
   };
 
-  completeTask = async (request: ApiRequests["completeTask"]) => {
-    const task = await this.findTask(request.name);
-    const result = await this.tasks.complete(task.ref, this.today(), request.etag);
+  completeTask = async (request: ApiRequests["completeTask"]) =>
+    this.closedView(await this.tasks.complete(taskRef(request.name), this.today(), request.etag));
+
+  cancelTask = async (request: ApiRequests["cancelTask"]) =>
+    this.closedView(await this.tasks.cancel(taskRef(request.name), this.today(), request.etag));
+
+  private readonly closedView = async (result: CloseResult) => {
     if (result.status === "not_found") {
       throw new ApiError(404, "task not found");
     }
+    const { task } = result;
+    const next = result.status === "closed" ? result.next : undefined;
     return {
-      task: await this.taskView(result.task),
-      nextTask:
-        result.status === "completed" && result.next
-          ? await this.taskView({
-              ref: defined(result.next.id),
-              path: task.path,
-              task: result.next,
-            })
-          : undefined,
+      task: await this.taskView(task),
+      nextTask: next
+        ? await this.taskView({ ref: next.id ?? task.ref, path: task.path, task: next })
+        : undefined,
     };
   };
 
   reopenTask = async (request: ApiRequests["reopenTask"]) => {
-    const task = await this.findTask(request.name);
-    return this.taskView(
-      defined(
-        await this.tasks.edit(task.ref, request.etag, (task) => ({
-          ...task,
-          done: false,
-          completed: undefined,
-        })),
-      ),
-    );
+    const task = await this.tasks.reopen(taskRef(request.name), request.etag);
+    if (!task) {
+      throw new ApiError(404, "task not found");
+    }
+    return this.taskView(task);
   };
 
   searchTasks = async (request: ApiRequests["searchTasks"]) => {
     const fuse = new Fuse(
-      (await this.tasks.list()).filter((task) => !task.task.done),
+      (await this.tasks.list()).filter((task) => task.task.state === "open"),
       { keys: ["task.description"], includeScore: true },
     );
     return {
@@ -162,6 +159,10 @@ export class TasksService {
       ),
     };
   };
+}
+
+function taskRef(name: string): string {
+  return name.startsWith("tasks/") ? name.slice("tasks/".length) : "";
 }
 
 function optionalDate(value: string | undefined) {

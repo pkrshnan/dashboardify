@@ -58,7 +58,17 @@ service TaskService {
     };
   }
 
-  // Unticks a task.
+  // Marks a task as won't do: closed, but not done. A recurring task gets its
+  // next occurrence, so this skips one turn.
+  rpc CancelTask(CancelTaskRequest) returns (CancelTaskResponse) {
+    option (google.api.http) = {
+      post: "/v1/{name=tasks/*}:cancel"
+      body: "*"
+    };
+  }
+
+  // Opens a done or cancelled task again. The next occurrence that closing it
+  // added is removed if nothing has changed it.
   rpc ReopenTask(ReopenTaskRequest) returns (Task) {
     option (google.api.http) = {
       post: "/v1/{name=tasks/*}:reopen"
@@ -82,7 +92,7 @@ message Task {
     plural: "tasks"
   };
 
-  // Whether the task is ticked off.
+  // Whether the task is open, and if not, how it was closed.
   enum State {
     // Not set.
     STATE_UNSPECIFIED = 0;
@@ -90,6 +100,8 @@ message Task {
     STATE_OPEN = 1;
     // Ticked off.
     STATE_DONE = 2;
+    // Won't be done. Written as `- [-]`, and shown as "Won't do".
+    STATE_CANCELLED = 3;
   }
 
   // Task priority.
@@ -126,7 +138,7 @@ message Task {
     }
   ];
 
-  // Open or done. Changed only by CompleteTask and ReopenTask.
+  // Changed only by CompleteTask, CancelTask and ReopenTask.
   State state = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
 
   // Due date. Written as `due: YYYY-MM-DD`.
@@ -154,6 +166,9 @@ message Task {
   // Hash of the line and its fields as read. Writes with a stale etag are
   // rejected.
   string etag = 11 [(google.api.field_behavior) = OPTIONAL];
+
+  // Date the task was marked as won't do. Written as `cancelled:`.
+  google.type.Date cancel_date = 12 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // Request for GetTask.
@@ -272,9 +287,31 @@ message CompleteTaskResponse {
   Task next_task = 2;
 }
 
+// Request for CancelTask.
+message CancelTaskRequest {
+  // The task that won't be done.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/Task",
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Cancel only if the line is unchanged.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response for CancelTask.
+message CancelTaskResponse {
+  // The cancelled task.
+  Task task = 1;
+
+  // The next occurrence, for a recurring task.
+  Task next_task = 2;
+}
+
 // Request for ReopenTask.
 message ReopenTaskRequest {
-  // The task to untick.
+  // The task to open again.
   string name = 1 [
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference).type = "dashboardify.app/Task",

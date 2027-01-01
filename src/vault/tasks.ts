@@ -2,25 +2,30 @@ import { formatFields, readFields } from "./fields";
 
 export type Priority = "highest" | "high" | "medium" | "low" | "lowest";
 
+export type TaskState = "open" | "done" | "cancelled";
+
 export interface Task {
-  done: boolean;
+  state: TaskState;
   description: string;
   time?: string;
   priority?: Priority;
   recurrence?: string;
   due?: string;
   completed?: string;
+  cancelled?: string;
   id?: string;
 }
 
-export const TASK_KEYS = ["due", "repeat", "priority", "done"] as const;
+export const TASK_KEYS = ["due", "repeat", "priority", "done", "cancelled"] as const;
+
+const MARKS: Record<TaskState, string> = { open: " ", done: "x", cancelled: "-" };
 
 const PRIORITIES: readonly Priority[] = ["highest", "high", "medium", "low", "lowest"];
 const CHECKBOX = /^(\s*[-*] \[)(.)(\] )(.*)$/u;
 const ID = /\s*<!--\s*id:([A-Za-z0-9_-]+)\s*-->\s*$/u;
 const DATE = String.raw`(\d{4}-\d{2}-\d{2})`;
 const DUE = new RegExp(String.raw`^${DATE}(?:\s+(\d{2}:\d{2}))?$`, "u");
-const DONE = new RegExp(`^${DATE}$`, "u");
+const DAY = new RegExp(`^${DATE}$`, "u");
 export function parseTask(lines: string[], index: number): Task | null {
   const task = parseTaskLine(lines[index] ?? "");
   if (!task) {
@@ -39,8 +44,11 @@ export function parseTask(lines: string[], index: number): Task | null {
   if (PRIORITIES.includes(priority as Priority)) {
     task.priority = priority as Priority;
   }
-  if (fields.done && DONE.test(fields.done)) {
+  if (fields.done && DAY.test(fields.done)) {
     task.completed = fields.done;
+  }
+  if (fields.cancelled && DAY.test(fields.cancelled)) {
+    task.cancelled = fields.cancelled;
   }
   return task;
 }
@@ -50,8 +58,7 @@ export function parseTaskLine(line: string): Task | null {
   if (!match) {
     return null;
   }
-  const status = match[2] ?? " ";
-  const task: Task = { done: status !== " ", description: "" };
+  const task: Task = { state: stateOf(match[2] ?? " "), description: "" };
   const text = match[4] ?? "";
   const id = ID.exec(text);
   if (id?.[1]) {
@@ -61,15 +68,23 @@ export function parseTaskLine(line: string): Task | null {
   return task;
 }
 
+function stateOf(mark: string): TaskState {
+  if (mark === MARKS.open) {
+    return "open";
+  }
+  return mark === MARKS.cancelled ? "cancelled" : "done";
+}
+
 export function formatTask(task: Task, indent = ""): string[] {
   const id = task.id ? ` <!-- id:${task.id} -->` : "";
-  const line = `${indent}- [${task.done ? "x" : " "}] ${task.description}${id}`;
+  const line = `${indent}- [${MARKS[task.state]}] ${task.description}${id}`;
   const due = task.due && task.time ? `${task.due} ${task.time}` : task.due;
   const fields = {
     due,
     repeat: task.recurrence,
     priority: task.priority,
-    done: task.done ? task.completed : undefined,
+    done: task.state === "done" ? task.completed : undefined,
+    cancelled: task.state === "cancelled" ? task.cancelled : undefined,
   };
   return [line, ...formatFields(fields, TASK_KEYS, indent)];
 }
