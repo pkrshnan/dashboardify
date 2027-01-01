@@ -5153,7 +5153,7 @@ button.lift-row {
 
   /* A panel that would sit alone beside a gap takes the row. */
   .span-1:first-child:has(+ .span-2),
-  .span-2 + .span-1:last-child,
+  .span-2 + .span-1:is(:last-child, :has(+ .span-3)),
   .span-1:nth-child(3):is(:last-child, :has(+ .span-3)) {
     grid-column: 1 / -1;
   }

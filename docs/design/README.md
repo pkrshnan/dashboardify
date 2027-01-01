@@ -71,10 +71,9 @@ no week.
 
 ## Health numbers
 
-- **Where:** the Health page has recovery, strain, HRV, resting HR, VO2max, sleep score, time asleep,
-  deep, REM, breathing and skin temperature. Activity has strain, steps and zone 2. Calories and
-  training load come with the home view, but no page shows them as trends yet. A number without
-  data (no profile weight, too few nights) shows "–" and no change.
+- **Where:** the Health page has recovery, strain, training load, calories, HRV, resting HR, VO2max,
+  sleep score, time asleep, deep, REM, breathing and skin temperature. Activity has strain, steps and
+  zone 2. A number without data (no profile weight, too few nights) shows "–" and no change.
 - **Time basis:** snapshot metrics show this morning's value; cumulative ones (strain, steps,
   zone 2+, calories) show today so far with yesterday's total beside the change. Partial days
   never feed a comparison.
@@ -237,5 +236,4 @@ ignores `theme-color` and tints its bars from the page background, which is alre
 
 ## Not done yet
 
-Health numbers outside their band first; calories and training load on a page; a strain target from
-recovery; light mode.
+Health numbers outside their band first; a strain target from recovery; light mode.

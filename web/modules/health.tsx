@@ -66,6 +66,10 @@ function HealthPanels({ home, query }: { home: LoadedHome; query: Record<string,
       <Group title="Recovery and strain">
         {trend("recovery", 2)}
         {trend("strain")}
+        <div class="span-3 panel-row">
+          {trend("loadRatio")}
+          {trend("calories")}
+        </div>
       </Group>
       <Group title="Sleep">
         <NightSummary night={night} title={date === view.date ? "Last night" : "That night"} />
