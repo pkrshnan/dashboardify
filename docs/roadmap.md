@@ -39,7 +39,7 @@ Apple Reminders.
 | Foundation | Strict TypeScript, Biome, CI, Dockerfile, a `demo` label that runs a PR on a temporary URL |
 | Vault | Frontmatter, sections, `<!-- cc:name -->` blocks, atomic writes, one writer per file, time-zone-correct days |
 | API | 14 v1 services; etags, update masks, `requestId` retries, pagination |
-| Tasks | Full API (create, edit, delete, complete with recurrence, won't do, reopen, search) and Siri. On screen: what is late or due and today's reminders to tick on Today, and Tasks pinned at the top of Lists, where you can tick, untick and add. |
+| Tasks | Full API (create, edit, delete, complete with recurrence, won't do, reopen, search) and Siri. On screen: what is late or due and today's reminders to tick on Today, and Tasks pinned at the top of Lists, where you can tick, untick, mark as won't do and add. |
 | Capture | One box: a line becomes an event or a reminder, with the calendar guessed and the place looked up; Undo; Siri "Add to command center" |
 | Calendar | iCloud sync every 2 min, ICS links every 15; today's events on a road, the week as blocks of hours, one day at a time on the phone; event panel edits and deletes; agenda block in the daily note |
 | Settings | `settings.db`, hashed devices, sealed secrets, setup code, `bun run settings`, Settings page (General, Devices, Calendars, Notifications) |

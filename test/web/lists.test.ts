@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { HomeView } from "../../src/home/types";
 import type { ListItemView, ListView } from "../../web/api";
 import {
+  cancelledItems,
   doneItems,
   dropSections,
   edgeScroll,
@@ -45,7 +46,7 @@ describe("lists on the page", () => {
   });
 
   test("a section with nothing left is dropped", () => {
-    const ticked = withTicks(SHOPPING, new Map([["lists/shopping/items/Milk", true]]));
+    const ticked = withTicks(SHOPPING, new Map([["lists/shopping/items/Milk", "done"]]));
 
     expect(openSections(ticked).map((s) => s.title)).toEqual(["", "Produce"]);
     expect(doneItems(ticked).map((i) => i.text)).toEqual(["Lemons", "Eggs", "Milk"]);
@@ -55,8 +56,8 @@ describe("lists on the page", () => {
     const ticked = withTicks(
       SHOPPING,
       new Map([
-        ["lists/shopping/items/Coffee", true],
-        ["lists/shopping/items/Lemons", false],
+        ["lists/shopping/items/Coffee", "done"],
+        ["lists/shopping/items/Lemons", "open"],
       ]),
     );
 
@@ -69,7 +70,7 @@ describe("lists on the page", () => {
   });
 
   test("while dragging, every section takes a drop, even an empty one", () => {
-    const ticked = withTicks(SHOPPING, new Map([["lists/shopping/items/Milk", true]]));
+    const ticked = withTicks(SHOPPING, new Map([["lists/shopping/items/Milk", "done"]]));
     const noTop = { ...ticked, sections: ticked.sections.slice(1) };
 
     expect(dropSections(ticked).map((s) => [s.title, s.items.length])).toEqual([
@@ -159,21 +160,30 @@ describe("taskList", () => {
     expect(list.openCount).toBe(4);
   });
 
-  test("tasks ticked here come back done in their group, unless the id is open again", () => {
-    const ticked = (name: string, text: string, section: string): ListItemView => ({
+  test("tasks closed here come back in their group, unless the id is open again", () => {
+    const closed = (name: string, text: string, section: string): ListItemView => ({
       name,
       text,
       note: "",
-      done: false,
+      done: true,
       section,
     });
+    const dropped = {
+      ...closed("w2", "Paint the shed", "This week"),
+      done: false,
+      cancelled: true,
+    };
 
     const list = taskList(view, [
-      ticked("w1", "Book the dentist", "This week"),
-      ticked("s1", "Fix the bike", "Someday"),
+      closed("w1", "Book the dentist", "This week"),
+      closed("s1", "Fix the bike", "Someday"),
+      dropped,
     ]);
 
-    expect(titles(list)).toContainEqual(["This week", ["Book the dentist ✓"]]);
+    expect(titles(list)).toContainEqual(["This week", ["Book the dentist ✓", "Paint the shed"]]);
     expect(titles(list)).toContainEqual(["Someday", ["Fix the bike"]]);
+    expect(cancelledItems(list).map((i) => i.text)).toEqual(["Paint the shed"]);
+    expect(doneItems(list).map((i) => i.text)).toEqual(["Call Fetch", "Book the dentist"]);
+    expect(list.openCount).toBe(4);
   });
 });

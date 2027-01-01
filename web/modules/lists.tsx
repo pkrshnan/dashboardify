@@ -1,7 +1,9 @@
 import type { JSX, RefObject } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import type { TaskState } from "../../src/vault/tasks";
 import {
   addListItems,
+  cancelTask,
   capture,
   clearDoneItems,
   completeTask,
@@ -20,10 +22,13 @@ import {
 import { PageHead } from "../components/page-head";
 import { Panel } from "../components/panel";
 import { PickMenu } from "../components/pick-menu";
+import { WontDoButton } from "../components/wont-do";
 import {
+  cancelledItems,
   doneItems,
   dropSections,
   edgeScroll,
+  isOpen,
   leftLabel,
   openSections,
   type Section,
@@ -33,6 +38,7 @@ import {
   TASKS_SLUG,
   taskList,
   withMove,
+  withState,
   withTicks,
 } from "../lib/lists";
 import { countWord, tasksWords } from "../lib/page-words";
@@ -188,7 +194,7 @@ function ListScreen(props: { slug: string; back?: boolean; onChanged: () => void
     props.onChanged();
   };
   const { ticked, tick } = useTicks(
-    (item, done) => setListItemDone(token, item.name, done),
+    (item, state) => setListItemDone(token, item.name, state === "done"),
     changed,
   );
   const { moving, move } = useMove(token, changed);
@@ -223,15 +229,17 @@ function ListScreen(props: { slug: string; back?: boolean; onChanged: () => void
 function TaskScreen(props: { home: LoadedHome; back: boolean }) {
   const { token } = useApp();
   const root = useRef<HTMLElement>(null);
-  const [doneHere, setDoneHere] = useState(new Map<string, ListItemView>());
-  const send = async (item: ListItemView, done: boolean) => {
-    await (done ? completeTask : reopenTask)(token, item.name);
-    setDoneHere((kept) =>
-      done ? new Map(kept).set(item.name, item) : withoutKey(kept, item.name),
+  const [closedHere, setClosedHere] = useState(new Map<string, ListItemView>());
+  const send = async (item: ListItemView, state: TaskState) => {
+    await SEND[state](token, item.name);
+    setClosedHere((kept) =>
+      state === "open"
+        ? withoutKey(kept, item.name)
+        : new Map(kept).set(item.name, withState(item, state)),
     );
   };
-  const { ticked, tick } = useTicks(send, props.home.load);
-  const list = withTicks(taskList(props.home.view, [...doneHere.values()]), ticked);
+  const { ticked, tick, mark } = useTicks(send, props.home.load);
+  const list = withTicks(taskList(props.home.view, [...closedHere.values()]), ticked);
   return (
     <ListBody
       list={list}
@@ -239,9 +247,12 @@ function TaskScreen(props: { home: LoadedHome; back: boolean }) {
       back={props.back}
       add={<AddTask onAdded={props.home.load} />}
       onTick={tick}
+      onWontDo={(item) => mark(item, "cancelled")}
     />
   );
 }
+
+const SEND = { open: reopenTask, done: completeTask, cancelled: cancelTask };
 
 function ListBody(props: {
   list: ListView;
@@ -249,6 +260,7 @@ function ListBody(props: {
   back?: boolean;
   add: JSX.Element;
   onTick: (item: ListItemView, done: boolean) => void;
+  onWontDo?: (item: ListItemView) => void;
   drag?: Drag | null;
   grip?: Grip;
   onClear?: () => Promise<void>;
@@ -257,6 +269,7 @@ function ListBody(props: {
   const open = openSections(list);
   const left = open.reduce((count, section) => count + section.items.length, 0);
   const done = doneItems(list);
+  const cancelled = cancelledItems(list);
   return (
     <section ref={props.root} class="panel span-2 list" aria-label={list.title}>
       {props.back && (
@@ -276,11 +289,17 @@ function ListBody(props: {
           section={section}
           drag={drag}
           onTick={props.onTick}
+          onWontDo={props.onWontDo}
           grip={props.grip}
         />
       ))}
       {drag && <DragGhost drag={drag} />}
-      {done.length > 0 && <DoneItems items={done} onTick={props.onTick} onClear={props.onClear} />}
+      {done.length > 0 && (
+        <ClosedItems title="Done" items={done} onTick={props.onTick} onClear={props.onClear} />
+      )}
+      {cancelled.length > 0 && (
+        <ClosedItems title="Won't do" items={cancelled} onTick={props.onTick} />
+      )}
     </section>
   );
 }
@@ -303,6 +322,7 @@ function OpenSection(props: {
   section: Section;
   drag: Drag | null;
   onTick: (item: ListItemView, done: boolean) => void;
+  onWontDo?: (item: ListItemView) => void;
   grip?: Grip;
 }) {
   const { section, drag, grip } = props;
@@ -325,6 +345,7 @@ function OpenSection(props: {
           key={item.name}
           item={item}
           onTick={props.onTick}
+          onWontDo={props.onWontDo}
           dragging={drag?.item.name === item.name}
           grip={
             grip && {
@@ -480,14 +501,14 @@ function useList(slug: string) {
 }
 
 function useTicks(
-  sendTick: (item: ListItemView, done: boolean) => Promise<unknown>,
+  sendState: (item: ListItemView, state: TaskState) => Promise<unknown>,
   load: () => Promise<void>,
 ) {
-  const [ticked, setTicked] = useState(new Map<string, boolean>());
+  const [ticked, setTicked] = useState(new Map<string, TaskState>());
   const queue = useRef(new Map<string, Promise<void>>());
-  const tick = (item: ListItemView, done: boolean) => {
-    setTicked((t) => new Map(t).set(item.name, done));
-    const send = () => sendTick(item, done).then(() => undefined);
+  const mark = (item: ListItemView, state: TaskState) => {
+    setTicked((t) => new Map(t).set(item.name, state));
+    const send = () => sendState(item, state).then(() => undefined);
     const next = (queue.current.get(item.name) ?? Promise.resolve())
       .then(send, send)
       .then(load, load)
@@ -499,7 +520,8 @@ function useTicks(
       });
     queue.current.set(item.name, next);
   };
-  return { ticked, tick };
+  const tick = (item: ListItemView, done: boolean) => mark(item, done ? "done" : "open");
+  return { ticked, tick, mark };
 }
 
 function withoutKey<T>(map: Map<string, T>, key: string): Map<string, T> {
@@ -651,10 +673,12 @@ function SectionPick(props: {
 function ItemRow(props: {
   item: ListItemView;
   onTick: (item: ListItemView, done: boolean) => void;
+  onWontDo?: (item: ListItemView) => void;
   dragging?: boolean;
   grip?: { onPointerDown: (event: PointerEvent) => void; onStep: (by: -1 | 1) => void };
 }) {
-  const { item, onTick, grip } = props;
+  const { item, onTick, onWontDo, grip } = props;
+  const closed = !isOpen(item);
   return (
     <div class={`list-row${props.dragging ? " dragging" : ""}`}>
       {grip && (
@@ -684,9 +708,9 @@ function ItemRow(props: {
       )}
       <button
         type="button"
-        class={`list-item${item.done ? " done" : ""}`}
-        aria-pressed={item.done}
-        onClick={() => onTick(item, !item.done)}
+        class={`list-item${item.done ? " done" : ""}${item.cancelled ? " cancelled" : ""}`}
+        aria-pressed={closed}
+        onClick={() => onTick(item, !closed)}
       >
         <span class="ring" aria-hidden="true" />
         <span class="list-text">{item.text}</span>
@@ -696,11 +720,13 @@ function ItemRow(props: {
           </span>
         )}
       </button>
+      {onWontDo && <WontDoButton text={item.text} onClick={() => onWontDo(item)} />}
     </div>
   );
 }
 
-function DoneItems(props: {
+function ClosedItems(props: {
+  title: string;
   items: ListItemView[];
   onTick: (item: ListItemView, done: boolean) => void;
   onClear?: () => Promise<void>;
@@ -708,7 +734,9 @@ function DoneItems(props: {
   return (
     <div class="list-done">
       <div class="list-done-head">
-        <span class="muted">Done · {props.items.length}</span>
+        <span class="muted">
+          {props.title} · {props.items.length}
+        </span>
         {props.onClear && (
           <button type="button" class="list-clear" onClick={props.onClear}>
             Clear done items

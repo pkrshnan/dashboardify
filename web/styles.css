@@ -902,6 +902,71 @@ label.tick-row {
   text-decoration: line-through;
 }
 
+.tick-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tick-line .tick-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.wont-do-undo {
+  color: var(--text-2);
+  font-size: var(--type-footnote);
+}
+
+.wont-do-undo .link {
+  flex: none;
+  margin: 0 -8px 0 auto;
+}
+
+.wont-do {
+  position: absolute;
+  right: -20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.wont-do svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.tick-line:hover .wont-do,
+.list-row:hover .wont-do,
+.wont-do:focus-visible {
+  opacity: 1;
+}
+
+.wont-do:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+@media (hover: none), (max-width: 639px) {
+  .wont-do {
+    position: static;
+    width: 44px;
+    height: 44px;
+    margin-right: -14px;
+    opacity: 1;
+  }
+}
+
 .today-habit {
   width: 100%;
   padding: 0;
@@ -3044,17 +3109,32 @@ button.event-name {
   pointer-events: none;
 }
 
-.list-item.done {
+.list-item.done,
+.list-item.cancelled {
   color: var(--text-3);
 }
 
-.list-item.done .list-text {
+.list-item.done .list-text,
+.list-item.cancelled .list-text {
   text-decoration: line-through;
 }
 
 .list-item.done .ring {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.list-item.cancelled .ring {
+  display: grid;
+  place-items: center;
+  border-color: var(--text-3);
+}
+
+.list-item.cancelled .ring::after {
+  content: "";
+  width: 8px;
+  height: 2px;
+  background: var(--text-3);
 }
 
 .list-note {

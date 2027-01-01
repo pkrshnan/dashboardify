@@ -1,6 +1,7 @@
 import { describe, expect, mock, test } from "bun:test";
 import { fireEvent, render } from "@testing-library/preact";
 import type { HomeHabit, TaskGroup } from "../../src/home/types";
+import type { TaskState } from "../../src/vault/tasks";
 import { Tally, TodayHabits, TodayReminders, TodayTasks } from "../../web/components/today-lists";
 import { Tomorrow } from "../../web/components/week-ahead";
 import { allDay, day, event, reminder, useDom } from "./dom";
@@ -18,7 +19,7 @@ const HABITS = [
 ] as unknown as HomeHabit[];
 
 function ticks() {
-  return { ticked: new Map<string, boolean>(), complete: mock(), reopen: mock() };
+  return { ticked: new Map<string, TaskState>(), complete: mock(), cancel: mock(), reopen: mock() };
 }
 
 describe("tasks", () => {
@@ -33,14 +34,28 @@ describe("tasks", () => {
   test("ticking completes a task, and ticking it again reopens it", () => {
     const sent = ticks();
     const page = render(<TodayTasks groups={GROUPS} ticks={sent} />);
-    fireEvent.click(page.getByLabelText(/Receipt/));
+    fireEvent.click(page.getByRole("checkbox", { name: /Receipt/ }));
     page.rerender(
-      <TodayTasks groups={GROUPS} ticks={{ ...sent, ticked: new Map([["Receipt", true]]) }} />,
+      <TodayTasks groups={GROUPS} ticks={{ ...sent, ticked: new Map([["Receipt", "done"]]) }} />,
     );
-    fireEvent.click(page.getByLabelText(/Receipt/));
+    fireEvent.click(page.getByRole("checkbox", { name: /Receipt/ }));
 
     expect(sent.complete).toHaveBeenCalledWith("Receipt");
     expect(sent.reopen).toHaveBeenCalledWith("Receipt");
+  });
+
+  test("Won't do cancels a task without ticking it, and names it with Undo", () => {
+    const sent = ticks();
+    const page = render(<TodayTasks groups={GROUPS} ticks={sent} />);
+
+    fireEvent.click(page.getByRole("button", { name: "Won't do: Receipt" }));
+    expect(page.getByText("Won't do: Receipt")).toBeTruthy();
+    fireEvent.click(page.getByRole("button", { name: "Undo" }));
+
+    expect(sent.cancel).toHaveBeenCalledWith("Receipt");
+    expect(sent.complete).not.toHaveBeenCalled();
+    expect(sent.reopen).toHaveBeenCalledWith("Receipt");
+    expect(page.queryByText("Won't do: Receipt")).toBeNull();
   });
 
   test("none left says so", () => {
@@ -61,11 +76,11 @@ describe("reminders", () => {
     const page = render(<TodayReminders day={today} ticks={sent} onOpen={onOpen} />);
 
     fireEvent.click(page.getByRole("button", { name: "Birthday" }));
-    fireEvent.click(page.getByLabelText(/Call Mum/));
+    fireEvent.click(page.getByRole("checkbox", { name: /Call Mum/ }));
 
     expect(onOpen).toHaveBeenCalledWith("events/b");
     expect(sent.complete).toHaveBeenCalledWith("Call Mum");
-    expect(page.getByLabelText(/Pills/)).toHaveProperty("checked", true);
+    expect(page.getByRole("checkbox", { name: /Pills/ })).toHaveProperty("checked", true);
   });
 });
 

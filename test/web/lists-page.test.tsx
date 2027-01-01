@@ -220,6 +220,27 @@ describe("Tasks, pinned in Lists", () => {
     ]);
   });
 
+  test("Won't do cancels the task and keeps it apart from Done; a tap reopens it", async () => {
+    const page = showList(false, "tasks", HOME);
+    await page.findByRole("button", { name: /^Call the bank/ });
+
+    await act(async () => {
+      fireEvent.click(page.getByRole("button", { name: "Won't do: Call the bank" }));
+    });
+    await waitFor(() => expect(page.getByText("Won't do · 1")).toBeTruthy());
+    expect(page.queryByText(/^Done ·/)).toBeNull();
+    expect(page.queryByRole("button", { name: "Won't do: Call the bank" })).toBeNull();
+    await act(async () => {
+      fireEvent.click(page.getByRole("button", { name: /^Call the bank/ }));
+    });
+
+    await waitFor(() => expect(calls.filter((c) => c.method === "POST")).toHaveLength(2));
+    expect(calls.filter((c) => c.method === "POST").map((c) => c.url)).toEqual([
+      "/v1/tasks/k7f3a2:cancel",
+      "/v1/tasks/k7f3a2:reopen",
+    ]);
+  });
+
   test("the add box captures the line as a reminder", async () => {
     const page = showList(false, "tasks", HOME);
     const box = (await page.findByLabelText("Add to Tasks")) as HTMLInputElement;
