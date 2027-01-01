@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file dashboardify/v1/recording.proto.
  */
 export const file_dashboardify_v1_recording: GenFile = /*@__PURE__*/
-  fileDesc("Ch9kYXNoYm9hcmRpZnkvdjEvcmVjb3JkaW5nLnByb3RvEg9kYXNoYm9hcmRpZnkudjEimQMKCVJlY29yZGluZxISCgRuYW1lGAEgASgJQgTiQQEIEjUKBXN0YXRlGAIgASgOMiAuZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZy5TdGF0ZUIE4kEBAxI0CgpzdGFydF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxITCgVjbGlwcxgEIAMoBUIE4kEBAxIYCgp0cmFuc2NyaXB0GAUgASgJQgTiQQEDIoABCgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEhMKD1NUQVRFX1JFQ09SRElORxABEhYKElNUQVRFX1RSQU5TQ1JJQklORxACEhEKDVNUQVRFX1RJRFlJTkcQAxIOCgpTVEFURV9ET05FEAQSEAoMU1RBVEVfRkFJTEVEEAU6WepBVgoaZGFzaGJvYXJkaWZ5LmFwcC9SZWNvcmRpbmcSIWRheXMve2RheX0vcmVjb3JkaW5ncy97cmVjb3JkaW5nfSoKcmVjb3JkaW5nczIJcmVjb3JkaW5nIuYBChFVcGxvYWRDbGlwUmVxdWVzdBI6CgZwYXJlbnQYASABKAlCKuJBAQL6QRwKGmRhc2hib2FyZGlmeS5hcHAvUmVjb3JkaW5nukgEcgIQARIeCgZudW1iZXIYAiABKAVCDuJBAQK6SAcaBRjoBygBEh8KBWF1ZGlvGAMgASgMQhDiQQECukgJegcQARiAgIAQEh4KCW1pbWVfdHlwZRgEIAEoCUIL4kEBArpIBHICEAESNAoKc3RhcnRfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQEiUgoWRmluaXNoUmVjb3JkaW5nUmVxdWVzdBI4CgRuYW1lGAEgASgJQiriQQEC+kEcChpkYXNoYm9hcmRpZnkuYXBwL1JlY29yZGluZ7pIBHICEAEihwEKFUxpc3RSZWNvcmRpbmdzUmVxdWVzdBI0CgZwYXJlbnQYASABKAlCJOJBAQL6QRYKFGRhc2hib2FyZGlmeS5hcHAvRGF5ukgEcgIQARIeCglwYWdlX3NpemUYAiABKAVCC+JBAQG6SAQaAigAEhgKCnBhZ2VfdG9rZW4YAyABKAlCBOJBAQEiYQoWTGlzdFJlY29yZGluZ3NSZXNwb25zZRIuCgpyZWNvcmRpbmdzGAEgAygLMhouZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiTwoTR2V0UmVjb3JkaW5nUmVxdWVzdBI4CgRuYW1lGAEgASgJQiriQQEC+kEcChpkYXNoYm9hcmRpZnkuYXBwL1JlY29yZGluZ7pIBHICEAEiaAoPUmVhZENsaXBSZXF1ZXN0EjgKBG5hbWUYASABKAlCKuJBAQL6QRwKGmRhc2hib2FyZGlmeS5hcHAvUmVjb3JkaW5nukgEcgIQARIbCgZudW1iZXIYAiABKAVCC+JBAQK6SAQaAigBIjQKEFJlYWRDbGlwUmVzcG9uc2USDQoFYXVkaW8YASABKAwSEQoJbWltZV90eXBlGAIgASgJIlIKFkRlbGV0ZVJlY29yZGluZ1JlcXVlc3QSOAoEbmFtZRgBIAEoCUIq4kEBAvpBHAoaZGFzaGJvYXJkaWZ5LmFwcC9SZWNvcmRpbme6SARyAhABMtoGChBSZWNvcmRpbmdTZXJ2aWNlEogBCgpVcGxvYWRDbGlwEiIuZGFzaGJvYXJkaWZ5LnYxLlVwbG9hZENsaXBSZXF1ZXN0GhouZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZyI62kEGcGFyZW50gtPkkwIrOgEqIiYvdjEve3BhcmVudD1kYXlzLyovcmVjb3JkaW5ncy8qfS9jbGlwcxKPAQoPRmluaXNoUmVjb3JkaW5nEicuZGFzaGJvYXJkaWZ5LnYxLkZpbmlzaFJlY29yZGluZ1JlcXVlc3QaGi5kYXNoYm9hcmRpZnkudjEuUmVjb3JkaW5nIjfaQQRuYW1lgtPkkwIqOgEqIiUvdjEve25hbWU9ZGF5cy8qL3JlY29yZGluZ3MvKn06ZmluaXNoEpIBCg5MaXN0UmVjb3JkaW5ncxImLmRhc2hib2FyZGlmeS52MS5MaXN0UmVjb3JkaW5nc1JlcXVlc3QaJy5kYXNoYm9hcmRpZnkudjEuTGlzdFJlY29yZGluZ3NSZXNwb25zZSIv2kEGcGFyZW50gtPkkwIgEh4vdjEve3BhcmVudD1kYXlzLyp9L3JlY29yZGluZ3MSjgEKCFJlYWRDbGlwEiAuZGFzaGJvYXJkaWZ5LnYxLlJlYWRDbGlwUmVxdWVzdBohLmRhc2hib2FyZGlmeS52MS5SZWFkQ2xpcFJlc3BvbnNlIj3aQQtuYW1lLG51bWJlcoLT5JMCKRInL3YxL3tuYW1lPWRheXMvKi9yZWNvcmRpbmdzLyp9OnJlYWRDbGlwEn8KDEdldFJlY29yZGluZxIkLmRhc2hib2FyZGlmeS52MS5HZXRSZWNvcmRpbmdSZXF1ZXN0GhouZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZyIt2kEEbmFtZYLT5JMCIBIeL3YxL3tuYW1lPWRheXMvKi9yZWNvcmRpbmdzLyp9EoEBCg9EZWxldGVSZWNvcmRpbmcSJy5kYXNoYm9hcmRpZnkudjEuRGVsZXRlUmVjb3JkaW5nUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIt2kEEbmFtZYLT5JMCICoeL3YxL3tuYW1lPWRheXMvKi9yZWNvcmRpbmdzLyp9YgZwcm90bzM", [file_buf_validate_validate, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_timestamp]);
+  fileDesc("Ch9kYXNoYm9hcmRpZnkvdjEvcmVjb3JkaW5nLnByb3RvEg9kYXNoYm9hcmRpZnkudjEimQMKCVJlY29yZGluZxISCgRuYW1lGAEgASgJQgTiQQEIEjUKBXN0YXRlGAIgASgOMiAuZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZy5TdGF0ZUIE4kEBAxI0CgpzdGFydF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIE4kEBAxITCgVjbGlwcxgEIAMoBUIE4kEBAxIYCgp0cmFuc2NyaXB0GAUgASgJQgTiQQEDIoABCgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEhMKD1NUQVRFX1JFQ09SRElORxABEhYKElNUQVRFX1RSQU5TQ1JJQklORxACEhEKDVNUQVRFX1RJRFlJTkcQAxIOCgpTVEFURV9ET05FEAQSEAoMU1RBVEVfRkFJTEVEEAU6WepBVgoaZGFzaGJvYXJkaWZ5LmFwcC9SZWNvcmRpbmcSIWRheXMve2RheX0vcmVjb3JkaW5ncy97cmVjb3JkaW5nfSoKcmVjb3JkaW5nczIJcmVjb3JkaW5nIuYBChFVcGxvYWRDbGlwUmVxdWVzdBI6CgZwYXJlbnQYASABKAlCKuJBAQL6QRwKGmRhc2hib2FyZGlmeS5hcHAvUmVjb3JkaW5nukgEcgIQARIeCgZudW1iZXIYAiABKAVCDuJBAQK6SAcaBRjoBygBEh8KBWF1ZGlvGAMgASgMQhDiQQECukgJegcQARiAgIAQEh4KCW1pbWVfdHlwZRgEIAEoCUIL4kEBArpIBHICEAESNAoKc3RhcnRfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBOJBAQEiUgoWRmluaXNoUmVjb3JkaW5nUmVxdWVzdBI4CgRuYW1lGAEgASgJQiriQQEC+kEcChpkYXNoYm9hcmRpZnkuYXBwL1JlY29yZGluZ7pIBHICEAEiUQoVUmV0cnlSZWNvcmRpbmdSZXF1ZXN0EjgKBG5hbWUYASABKAlCKuJBAQL6QRwKGmRhc2hib2FyZGlmeS5hcHAvUmVjb3JkaW5nukgEcgIQASKHAQoVTGlzdFJlY29yZGluZ3NSZXF1ZXN0EjQKBnBhcmVudBgBIAEoCUIk4kEBAvpBFgoUZGFzaGJvYXJkaWZ5LmFwcC9EYXm6SARyAhABEh4KCXBhZ2Vfc2l6ZRgCIAEoBUIL4kEBAbpIBBoCKAASGAoKcGFnZV90b2tlbhgDIAEoCUIE4kEBASKAAQoWTGlzdFJlY29yZGluZ3NSZXNwb25zZRIuCgpyZWNvcmRpbmdzGAEgAygLMhouZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSHQoVdHJhbnNjcmlwdGlvbl9lbmFibGVkGAMgASgIIk8KE0dldFJlY29yZGluZ1JlcXVlc3QSOAoEbmFtZRgBIAEoCUIq4kEBAvpBHAoaZGFzaGJvYXJkaWZ5LmFwcC9SZWNvcmRpbme6SARyAhABImgKD1JlYWRDbGlwUmVxdWVzdBI4CgRuYW1lGAEgASgJQiriQQEC+kEcChpkYXNoYm9hcmRpZnkuYXBwL1JlY29yZGluZ7pIBHICEAESGwoGbnVtYmVyGAIgASgFQgviQQECukgEGgIoASI0ChBSZWFkQ2xpcFJlc3BvbnNlEg0KBWF1ZGlvGAEgASgMEhEKCW1pbWVfdHlwZRgCIAEoCSJSChZEZWxldGVSZWNvcmRpbmdSZXF1ZXN0EjgKBG5hbWUYASABKAlCKuJBAQL6QRwKGmRhc2hib2FyZGlmeS5hcHAvUmVjb3JkaW5nukgEcgIQATLpBwoQUmVjb3JkaW5nU2VydmljZRKIAQoKVXBsb2FkQ2xpcBIiLmRhc2hib2FyZGlmeS52MS5VcGxvYWRDbGlwUmVxdWVzdBoaLmRhc2hib2FyZGlmeS52MS5SZWNvcmRpbmciOtpBBnBhcmVudILT5JMCKzoBKiImL3YxL3twYXJlbnQ9ZGF5cy8qL3JlY29yZGluZ3MvKn0vY2xpcHMSjwEKD0ZpbmlzaFJlY29yZGluZxInLmRhc2hib2FyZGlmeS52MS5GaW5pc2hSZWNvcmRpbmdSZXF1ZXN0GhouZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZyI32kEEbmFtZYLT5JMCKjoBKiIlL3YxL3tuYW1lPWRheXMvKi9yZWNvcmRpbmdzLyp9OmZpbmlzaBKMAQoOUmV0cnlSZWNvcmRpbmcSJi5kYXNoYm9hcmRpZnkudjEuUmV0cnlSZWNvcmRpbmdSZXF1ZXN0GhouZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZyI22kEEbmFtZYLT5JMCKToBKiIkL3YxL3tuYW1lPWRheXMvKi9yZWNvcmRpbmdzLyp9OnJldHJ5EpIBCg5MaXN0UmVjb3JkaW5ncxImLmRhc2hib2FyZGlmeS52MS5MaXN0UmVjb3JkaW5nc1JlcXVlc3QaJy5kYXNoYm9hcmRpZnkudjEuTGlzdFJlY29yZGluZ3NSZXNwb25zZSIv2kEGcGFyZW50gtPkkwIgEh4vdjEve3BhcmVudD1kYXlzLyp9L3JlY29yZGluZ3MSjgEKCFJlYWRDbGlwEiAuZGFzaGJvYXJkaWZ5LnYxLlJlYWRDbGlwUmVxdWVzdBohLmRhc2hib2FyZGlmeS52MS5SZWFkQ2xpcFJlc3BvbnNlIj3aQQtuYW1lLG51bWJlcoLT5JMCKRInL3YxL3tuYW1lPWRheXMvKi9yZWNvcmRpbmdzLyp9OnJlYWRDbGlwEn8KDEdldFJlY29yZGluZxIkLmRhc2hib2FyZGlmeS52MS5HZXRSZWNvcmRpbmdSZXF1ZXN0GhouZGFzaGJvYXJkaWZ5LnYxLlJlY29yZGluZyIt2kEEbmFtZYLT5JMCIBIeL3YxL3tuYW1lPWRheXMvKi9yZWNvcmRpbmdzLyp9EoEBCg9EZWxldGVSZWNvcmRpbmcSJy5kYXNoYm9hcmRpZnkudjEuRGVsZXRlUmVjb3JkaW5nUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIt2kEEbmFtZYLT5JMCICoeL3YxL3tuYW1lPWRheXMvKi9yZWNvcmRpbmdzLyp9YgZwcm90bzM", [file_buf_validate_validate, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_timestamp]);
 
 /**
  * One voice entry's audio and what was made of it.
@@ -195,6 +195,27 @@ export const FinishRecordingRequestSchema: GenMessage<FinishRecordingRequest> = 
   messageDesc(file_dashboardify_v1_recording, 2);
 
 /**
+ * Request for RetryRecording.
+ *
+ * @generated from message dashboardify.v1.RetryRecordingRequest
+ */
+export type RetryRecordingRequest = Message<"dashboardify.v1.RetryRecordingRequest"> & {
+  /**
+   * The recording.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message dashboardify.v1.RetryRecordingRequest.
+ * Use `create(RetryRecordingRequestSchema)` to create a new message.
+ */
+export const RetryRecordingRequestSchema: GenMessage<RetryRecordingRequest> = /*@__PURE__*/
+  messageDesc(file_dashboardify_v1_recording, 3);
+
+/**
  * Request for ListRecordings.
  *
  * @generated from message dashboardify.v1.ListRecordingsRequest
@@ -227,7 +248,7 @@ export type ListRecordingsRequest = Message<"dashboardify.v1.ListRecordingsReque
  * Use `create(ListRecordingsRequestSchema)` to create a new message.
  */
 export const ListRecordingsRequestSchema: GenMessage<ListRecordingsRequest> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_recording, 3);
+  messageDesc(file_dashboardify_v1_recording, 4);
 
 /**
  * Response for ListRecordings.
@@ -248,6 +269,13 @@ export type ListRecordingsResponse = Message<"dashboardify.v1.ListRecordingsResp
    * @generated from field: string next_page_token = 2;
    */
   nextPageToken: string;
+
+  /**
+   * Whether the server can transcribe; without it there is no point recording.
+   *
+   * @generated from field: bool transcription_enabled = 3;
+   */
+  transcriptionEnabled: boolean;
 };
 
 /**
@@ -255,7 +283,7 @@ export type ListRecordingsResponse = Message<"dashboardify.v1.ListRecordingsResp
  * Use `create(ListRecordingsResponseSchema)` to create a new message.
  */
 export const ListRecordingsResponseSchema: GenMessage<ListRecordingsResponse> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_recording, 4);
+  messageDesc(file_dashboardify_v1_recording, 5);
 
 /**
  * Request for GetRecording.
@@ -276,7 +304,7 @@ export type GetRecordingRequest = Message<"dashboardify.v1.GetRecordingRequest">
  * Use `create(GetRecordingRequestSchema)` to create a new message.
  */
 export const GetRecordingRequestSchema: GenMessage<GetRecordingRequest> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_recording, 5);
+  messageDesc(file_dashboardify_v1_recording, 6);
 
 /**
  * Request for ReadClip.
@@ -304,7 +332,7 @@ export type ReadClipRequest = Message<"dashboardify.v1.ReadClipRequest"> & {
  * Use `create(ReadClipRequestSchema)` to create a new message.
  */
 export const ReadClipRequestSchema: GenMessage<ReadClipRequest> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_recording, 6);
+  messageDesc(file_dashboardify_v1_recording, 7);
 
 /**
  * Response for ReadClip.
@@ -332,7 +360,7 @@ export type ReadClipResponse = Message<"dashboardify.v1.ReadClipResponse"> & {
  * Use `create(ReadClipResponseSchema)` to create a new message.
  */
 export const ReadClipResponseSchema: GenMessage<ReadClipResponse> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_recording, 7);
+  messageDesc(file_dashboardify_v1_recording, 8);
 
 /**
  * Request for DeleteRecording.
@@ -353,7 +381,7 @@ export type DeleteRecordingRequest = Message<"dashboardify.v1.DeleteRecordingReq
  * Use `create(DeleteRecordingRequestSchema)` to create a new message.
  */
 export const DeleteRecordingRequestSchema: GenMessage<DeleteRecordingRequest> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_recording, 8);
+  messageDesc(file_dashboardify_v1_recording, 9);
 
 /**
  * Voice recordings for the journal. The audio stays on the server, outside the vault. A recording
@@ -380,6 +408,16 @@ export const RecordingService: GenService<{
   finishRecording: {
     methodKind: "unary";
     input: typeof FinishRecordingRequestSchema;
+    output: typeof RecordingSchema;
+  },
+  /**
+   * Transcribes a failed recording again.
+   *
+   * @generated from rpc dashboardify.v1.RecordingService.RetryRecording
+   */
+  retryRecording: {
+    methodKind: "unary";
+    input: typeof RetryRecordingRequestSchema;
     output: typeof RecordingSchema;
   },
   /**

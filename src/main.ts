@@ -9,6 +9,8 @@ import { DailySummary } from "./health/daily-summary";
 import { DerivedStore } from "./health/derived-store";
 import { RawStore } from "./health/raw-store";
 import { SummaryScheduler } from "./health/scheduler";
+import { startJournal } from "./journal/start";
+import { whisper } from "./journal/whisper";
 import { LiftingStore } from "./lifting/lifting-store";
 import { ExerciseNotes } from "./lifting/note-sync";
 import { Notifier } from "./notifications/notifier";
@@ -132,7 +134,14 @@ if (import.meta.main) {
     tasks: { list: () => reminderTasks.listPolled() },
     timeZone: config.timeZone,
   }).start();
+  const whisperUrl = process.env.WHISPER_URL;
+  const journal = startJournal(
+    vault,
+    config.dataPath,
+    whisperUrl ? whisper(whisperUrl) : undefined,
+  );
   const app = createApp(config, {
+    journal,
     devices,
     tailnet,
     setupCode: opened.setupCode,

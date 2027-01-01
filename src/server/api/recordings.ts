@@ -14,12 +14,18 @@ const MIME_TYPES: Record<string, string> = {
   ".ogg": "audio/ogg",
 };
 
+export interface Speech {
+  enabled: boolean;
+  wake(): void;
+}
+
 export class RecordingsService {
   constructor(
     private readonly store: RecordingStore,
     private readonly journal: JournalService,
     private readonly timeZone: string,
     private readonly now: () => Date,
+    private readonly speech: Speech,
   ) {}
 
   uploadClip = async (request: ApiRequests["uploadClip"]) => {
@@ -52,9 +58,15 @@ export class RecordingsService {
       if (recording.state !== "recording") {
         return this.view(recording);
       }
-      const finished = { ...recording, state: "transcribing" as const };
-      await this.store.save(finished);
-      return this.view(finished);
+      return this.queue(recording);
+    });
+  };
+
+  retryRecording = async (request: ApiRequests["retryRecording"]) => {
+    const { day, id } = recordingFrom(request.name);
+    return this.store.exclusive(day, id, async () => {
+      const recording = await this.found(day, id);
+      return recording.state === "failed" ? this.queue(recording) : this.view(recording);
     });
   };
 
@@ -67,6 +79,7 @@ export class RecordingsService {
     return {
       recordings: await Promise.all(page.items.map((recording) => this.view(recording))),
       nextPageToken: page.nextPageToken,
+      transcriptionEnabled: this.speech.enabled,
     };
   };
 
@@ -103,6 +116,13 @@ export class RecordingsService {
     }
     const at = start.toISOString();
     return { day, id, state: "recording", startTime: at, lastClipTime: at };
+  }
+
+  private async queue(recording: Recording) {
+    const queued = { ...recording, state: "transcribing" as const };
+    await this.store.save(queued);
+    this.speech.wake();
+    return this.view(queued);
   }
 
   private async found(day: string, id: string): Promise<Recording> {

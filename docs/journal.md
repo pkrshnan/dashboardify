@@ -78,8 +78,9 @@ or an empty transcript is a failed recording with no line in the note. Uploads f
 ## Services
 
 Two containers in `pkrshnan/homeserver`, on the Docker network only, reached by `WHISPER_URL`
-and `OLLAMA_URL`. Without `WHISPER_URL` the record button is hidden; without `OLLAMA_URL`
-transcripts stay raw. One recording is processed at a time. Tests and the demo use fakes.
+and `OLLAMA_URL`. Without `WHISPER_URL` nothing is transcribed and the record button is hidden; without `OLLAMA_URL`
+transcripts stay raw. One recording is processed at a time. An unreachable server is tried again every 15 s; one
+that answers with an error fails the recording. Tests and the demo use fakes.
 
 The GPU is also the desktop's, so a busy one makes transcription wait or fail. Failed
 recordings keep their audio and can be retried.

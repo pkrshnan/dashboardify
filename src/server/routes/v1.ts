@@ -55,7 +55,7 @@ import { MessagesService } from "../api/messages";
 import { NotificationsService } from "../api/notifications";
 import { PlacesService } from "../api/places";
 import { type ReadingDeps, ReadingService } from "../api/reading";
-import { RecordingsService } from "../api/recordings";
+import { RecordingsService, type Speech } from "../api/recordings";
 import { SamplesService } from "../api/samples";
 import { SettingsService } from "../api/settings";
 import { TasksService } from "../api/tasks";
@@ -89,11 +89,11 @@ export function v1Services(
   now = () => new Date(),
   onSamples: (stream: string, day: string) => void = () => undefined,
   settings?: SettingsDeps,
-  extra: { readwise?: ReadingDeps; recordings?: RecordingStore } = {},
+  extra: { readwise?: ReadingDeps; journal?: JournalDeps } = {},
 ): ServiceRegistration[] {
   const taskService = new TasksService(tasks, vault, now);
   const dayService = new DaysService(vault);
-  const journalService = new JournalService(vault, now, extra.recordings);
+  const journalService = new JournalService(vault, now, extra.journal?.store);
   const listStore = new ListStore(vault);
   const listsService = new ListsService(listStore);
   const habitsService = new HabitsService({ progress: home.habits, now });
@@ -124,7 +124,7 @@ export function v1Services(
     { schema: TaskSchema, implementation: taskService },
     { schema: DaySchema, implementation: dayService },
     { schema: JournalSchema, implementation: journalService },
-    ...recordingServices(extra.recordings, journalService, vault.timeZone, now),
+    ...recordingServices(extra.journal, journalService, vault.timeZone, now),
     { schema: MessageSchema, implementation: new MessagesService(vault) },
     { schema: ListSchema, implementation: listsService },
     { schema: HabitSchema, implementation: habitsService },
@@ -142,16 +142,22 @@ export function v1Services(
   ];
 }
 
+export interface JournalDeps {
+  store: RecordingStore;
+  speech?: Speech;
+}
+
 function recordingServices(
-  store: RecordingStore | undefined,
+  deps: JournalDeps | undefined,
   journal: JournalService,
   timeZone: string,
   now: () => Date,
 ): ServiceRegistration[] {
-  if (!store) {
+  if (!deps) {
     return [];
   }
-  const implementation = new RecordingsService(store, journal, timeZone, now);
+  const speech = deps.speech ?? { enabled: false, wake: () => undefined };
+  const implementation = new RecordingsService(deps.store, journal, timeZone, now, speech);
   return [{ schema: RecordingSchema, implementation }];
 }
 

@@ -89,6 +89,7 @@ export interface ApiRequests {
     startTime?: string;
   };
   finishRecording: NamedRequest;
+  retryRecording: NamedRequest;
   listRecordings: PageRequest & { parent: string };
   getRecording: NamedRequest;
   readClip: NamedRequest & { number: number };

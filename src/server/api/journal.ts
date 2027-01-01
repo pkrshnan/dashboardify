@@ -32,20 +32,9 @@ export class JournalService {
     const input = request.journalEntry;
     const at = journalTimestamp(input.entryTime, day, this.now(), this.vault.timeZone);
     const id = request.requestId ? shortHash(request.requestId) : randomBytes(3).toString("hex");
-    let created: Entry | undefined;
-    await this.vault.update(this.vault.dailyPath(day), (source) => {
-      created = source === null ? undefined : findById(parseNote(source).body, id);
-      if (created) {
-        return null;
-      }
-      return editNote(source, emptyDay(day), (note) => {
-        const line = entryLines(localTime(at, this.vault.timeZone), id, input.text);
-        note.body = appendToSection(note.body, "Journal", `${line}\n`);
-        created = findById(note.body, id);
-        return note;
-      });
-    });
-    return this.view(day, defined(created));
+    await this.writeEntry(day, id, at, input.text);
+    const note = await this.vault.readDaily(day);
+    return this.view(day, defined(findById(note?.body ?? "", id)));
   };
 
   updateJournalEntry = async (request: ApiRequests["updateJournalEntry"]) => {
@@ -72,6 +61,23 @@ export class JournalService {
     await this.recordings?.remove(day, key);
     return {};
   };
+
+  async writeEntry(day: string, id: string, at: Date, text: string): Promise<string> {
+    let written: Entry | undefined;
+    await this.vault.update(this.vault.dailyPath(day), (source) => {
+      written = source === null ? undefined : findById(parseNote(source).body, id);
+      if (written) {
+        return null;
+      }
+      return editNote(source, emptyDay(day), (note) => {
+        const line = entryLines(localTime(at, this.vault.timeZone), id, text);
+        note.body = appendToSection(note.body, "Journal", `${line}\n`);
+        written = findById(note.body, id);
+        return note;
+      });
+    });
+    return etagOf(defined(written));
+  }
 
   async removeEntry(day: string, id: string): Promise<void> {
     await this.vault.update(this.vault.dailyPath(day), (source) => {

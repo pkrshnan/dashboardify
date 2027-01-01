@@ -31,6 +31,15 @@ service RecordingService {
     option (google.api.method_signature) = "name";
   }
 
+  // Transcribes a failed recording again.
+  rpc RetryRecording(RetryRecordingRequest) returns (Recording) {
+    option (google.api.http) = {
+      post: "/v1/{name=days/*/recordings/*}:retry"
+      body: "*"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
   // Lists a day's recordings, oldest first.
   rpc ListRecordings(ListRecordingsRequest) returns (ListRecordingsResponse) {
     option (google.api.http) = {get: "/v1/{parent=days/*}/recordings"};
@@ -145,6 +154,16 @@ message FinishRecordingRequest {
   ];
 }
 
+// Request for RetryRecording.
+message RetryRecordingRequest {
+  // The recording.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/Recording",
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+
 // Request for ListRecordings.
 message ListRecordingsRequest {
   // The day, `days/{day}`.
@@ -171,6 +190,9 @@ message ListRecordingsResponse {
 
   // Token for the next page, empty on the last one.
   string next_page_token = 2;
+
+  // Whether the server can transcribe; without it there is no point recording.
+  bool transcription_enabled = 3;
 }
 
 // Request for GetRecording.
