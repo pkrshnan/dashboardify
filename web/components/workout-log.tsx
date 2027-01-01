@@ -1,9 +1,3 @@
-// The log screen, at `#/lifting/log` (docs/lifting.md): today's exercises, each opened with next
-// time's sets filled in. A set counts unless it's removed, so there is no tick: every change is
-// written to the day's note at once, one exercise at a time, in the order made. Removing a set or
-// an exercise offers Undo. Desktop removes with ×; the phone swipes a set left and long-presses an
-// exercise.
-
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import {
   type ExerciseView,
@@ -41,11 +35,8 @@ interface Undo {
   restore: () => void;
 }
 
-/** How long Undo stays up. */
 const UNDO_MS = 8000;
-/** Holding an exercise this long opens its menu on the phone. */
 const LONG_PRESS_MS = 500;
-/** A swipe this far left shows Delete; twice as far deletes. */
 const SWIPE_OPEN = 74;
 
 export function WorkoutLog(props: { date: string }) {
@@ -103,7 +94,6 @@ interface LogProps {
   error: string | null;
 }
 
-/** Each exercise as it stood before `date`, so next time doesn't count what's logged today. */
 function useHistoryBefore(date: string): ExerciseView[] {
   const { token } = useApp();
   const [exercises, setExercises] = useState<ExerciseView[]>([]);
@@ -115,7 +105,6 @@ function useHistoryBefore(date: string): ExerciseView[] {
   return exercises;
 }
 
-/** The day's log, and writes queued so they reach the note in order with the latest etag. */
 function useLog(date: string) {
   const { token, onUnauthorized } = useApp();
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
@@ -140,7 +129,7 @@ function useLog(date: string) {
         etag.current = (await write(etag.current)).etag;
         setError(null);
       } catch (err) {
-        // Most likely edited in Obsidian meanwhile: show the note as it is now.
+        // why: most likely edited in Obsidian meanwhile
         setError(err instanceof Error ? err.message : String(err));
         await reload().catch(() => undefined);
       }
@@ -237,7 +226,6 @@ function PhoneLog(props: LogProps) {
   );
 }
 
-/** Today's exercises side by side; it scrolls and keeps the current one in view. */
 function ExerciseBar(props: LogProps & { onAdd: () => void }) {
   const [menu, setMenu] = useState<string | null>(null);
   const current = useRef<HTMLButtonElement | null>(null);
@@ -306,7 +294,6 @@ function Pill(props: {
   );
 }
 
-/** The long-press menu, as iOS shows it: the destructive choice in red. */
 function ExerciseMenu(props: {
   draft: Draft | undefined;
   onRemove: (d: Draft) => void;
@@ -362,7 +349,6 @@ function useLongPress(onLong: () => void) {
   };
 }
 
-/** Search the history, or name a new exercise; "Usually next" offers the rest of that session. */
 function AddExercise(props: LogProps) {
   const [query, setQuery] = useState("");
   const logged = props.drafts.map((d) => d.slug);
@@ -564,7 +550,6 @@ function Stepper(props: {
   );
 }
 
-/** iOS's swipe: left shows Delete, all the way deletes. */
 function SwipeToDelete(props: { onDelete: () => void; children: preact.ComponentChildren }) {
   const [offset, setOffset] = useState(0);
   const start = useRef<number | null>(null);

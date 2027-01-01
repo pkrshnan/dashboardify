@@ -3,7 +3,6 @@ import { datesBetween } from "../../src/habits/habit-day";
 import type { Habit, Schedule } from "../../src/habits/habit-note";
 import { type DayMark, habitStats, isScheduled } from "../../src/habits/streaks";
 
-// Thursday 12 Nov 2026.
 const TODAY = "2026-11-12";
 
 const habit = (schedule: Schedule): Habit => ({
@@ -19,7 +18,6 @@ const habit = (schedule: Schedule): Habit => ({
 const daily = habit({ kind: "daily" });
 const weekly = (times: number) => habit({ kind: "weekly", times });
 
-/** Done on the dates given, pending on `pending`, open otherwise. */
 const stats = (h: Habit, done: string[], start = "2026-09-01", pending: string[] = []) =>
   habitStats(h, {
     start,
@@ -105,7 +103,6 @@ describe("weekday streaks", () => {
 });
 
 describe("weekly streaks", () => {
-  // Met in the weeks of 12 Oct, 26 Oct and 2 Nov; one day in the week of 19 Oct.
   const done = [
     ...["2026-10-12", "2026-10-14", "2026-10-16", "2026-10-20"],
     ...["2026-10-26", "2026-10-28", "2026-10-30", "2026-11-02", "2026-11-04", "2026-11-06"],

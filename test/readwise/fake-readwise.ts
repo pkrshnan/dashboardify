@@ -1,6 +1,3 @@
-// Readwise in memory: the auth check, Books' sessions by day and the highlight export, with
-// cursor pages of `pageSize` and the `updatedAfter` filter.
-
 import type { BooksDay, ShelfBook } from "../../src/readwise/client";
 
 export interface FakeHighlight {
@@ -13,19 +10,14 @@ export interface FakeHighlight {
 export class FakeReadwise {
   readonly token = "rw-token";
   readonly baseUrl = "https://readwise.io";
-  /** Every request, as "GET /path?query". */
   readonly requests: string[] = [];
-  /** When set, every request fails with this status. */
   status?: number;
   retryAfter?: number;
-  /** False for an account without Readwise Books: sessions answer 403. */
   hasBooks = true;
   booksDays: BooksDay[] = [];
   highlights: FakeHighlight[] = [];
   books: (ShelfBook & { updated: string })[] = [];
-  /** The year's goal, by year. */
   targets: Record<number, number | null> = {};
-  /** The latest year the summary answers for; as Readwise does, a later one gets a 400. */
   currentYear = 2026;
   pageSize = 100;
 
@@ -72,7 +64,6 @@ export class FakeReadwise {
     }
   }
 
-  /** Pages of `pageSize`, `next` as a whole address as Books may give it. */
   private booksPage(url: URL) {
     const after = url.searchParams.get("updated_after");
     const changed = after

@@ -1,10 +1,7 @@
-// PlaceService: place search for event locations, nearest to Settings' places_near first.
-
 import { mapsUrl, type Place, type PlaceSearch, PlacesUnavailable } from "../../places/place";
 import type { GeneralSettings } from "../../settings/core";
 import { ApiError, invalidArgument } from "./errors";
 
-/** A Place as the API reads it. */
 export interface PlaceInput {
   displayName?: string;
   address?: string;
@@ -39,7 +36,6 @@ export function placeView(place: Place) {
   };
 }
 
-/** A Place from a request, or undefined for an empty one. Coordinates must be on Earth. */
 export function placeFromInput(input: PlaceInput | undefined, field: string): Place | undefined {
   const name = input?.displayName?.trim();
   if (!name) {

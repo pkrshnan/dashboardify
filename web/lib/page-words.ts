@@ -1,6 +1,3 @@
-// The sentence at the top of each page but Today, whose words come from the server
-// (src/home/headline.ts). Rule-based, from what the page already shows (docs/scenery.md).
-
 import { healthVerdict } from "../../src/home/sentence";
 import type { DayAgenda, HomeHabit, MetricTrend } from "../../src/home/types";
 import type { ActivityDayView } from "./activity";
@@ -8,17 +5,13 @@ import type { ActivityDayView } from "./activity";
 const COUNTS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const EVENING = 17 * 60;
-/** A day with this many events is worth naming. */
 const BUSY = 4;
-/** A workout this hard is enough for a day. */
 const HARD = 5;
 
-/** "Three", or "12" past nine. */
 export function countWord(n: number): string {
   return COUNTS[n] ?? String(n);
 }
 
-/** "Tuesday is the big climb this week.", for the fullest day when one is full. */
 export function weekWords(days: DayAgenda[]): string {
   const total = days.reduce((sum, d) => sum + d.events.length, 0);
   if (total === 0) {
@@ -33,7 +26,6 @@ export function weekWords(days: DayAgenda[]): string {
   return `${name} is the big climb this week.`;
 }
 
-/** "Five events and one reminder." */
 export function dayWords(day: DayAgenda): string {
   const events = counted(day.events.length + day.allDay.length, "event");
   const reminders = counted(day.reminders.length + day.dated.length, "reminder");
@@ -50,7 +42,6 @@ function weekdayName(date: string): string {
   return DAYS[new Date(`${date}T00:00:00Z`).getUTCDay()] ?? "";
 }
 
-/** "Three tasks left." */
 export function tasksWords(left: number): string {
   if (left === 0) {
     return "No tasks left.";
@@ -58,7 +49,6 @@ export function tasksWords(left: number): string {
   return `${countWord(left)} ${left === 1 ? "task" : "tasks"} left.`;
 }
 
-/** "Two down, two to go tonight.", from the habits due or done today. */
 export function habitsWords(due: Pick<HomeHabit, "done">[], nowMin: number): string {
   const done = due.filter((h) => h.done).length;
   const left = due.length - done;
@@ -90,7 +80,6 @@ const WATCHED: [string, string][] = [
   ["restingHr", "resting heart rate"],
 ];
 
-/** "Sleep and HRV are off your usual.", or "" when none are. */
 export function healthDetail(metrics: MetricTrend[]): string {
   const off = WATCHED.filter(([key]) => metrics.find((m) => m.key === key)?.tone === "bad").map(
     ([, name]) => name,
@@ -111,7 +100,6 @@ const SESSIONS: Record<string, string> = {
   walking: "walking",
 };
 
-/** "A gym morning. Keep the rest light.", from today's hardest workout. */
 export function activityWords(
   day: ActivityDayView | undefined,
   minutesAt: (ms: number) => number,
@@ -141,7 +129,6 @@ interface Lift {
   sessions: { topWeight: number | null }[];
 }
 
-/** "Next time, add a little to the back squat.", or more reps when the weight stays. */
 export function liftingWords(exercise: Lift | null): string {
   if (!exercise) {
     return "What are you lifting next?";
@@ -155,7 +142,6 @@ export function liftingWords(exercise: Lift | null): string {
   return more ? `Next time, add a little to the ${name}.` : `Next time, more reps on the ${name}.`;
 }
 
-/** "9 of 24 books in 2026.", "9 books in 2026.", "No books yet in 2027." */
 export function booksWords(finished: number, goal: number, year: number): string {
   if (finished === 0) {
     return `No books yet in ${year}.`;

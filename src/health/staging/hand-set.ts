@@ -1,11 +1,7 @@
-// H9's hand-set stage model, kept only so train-stages.ts can score it against the fitted one
-// on the same held-out nights. Nothing live uses it. The numbers and their sources are as H9
-// shipped them; see git history for sleep-stages.ts at H9 for the reasoning behind each.
-
 import type { EpochFeatures } from "../metrics/sleep-features";
 import { gaussian, type SleepStage, type StageModel } from "../metrics/sleep-stages";
 
-/** Fonseca 2017, Walch 2019, Gutierrez 2016; about one SD each. */
+// why: kept only to score the fitted model against; nothing live uses it
 const MEANS: Record<SleepStage, Record<"hrZ" | "hrvZ" | "breathingZ", number>> = {
   light: { hrZ: 0, hrvZ: 0, breathingZ: 0 },
   deep: { hrZ: -1, hrvZ: 0.8, breathingZ: 0.8 },
@@ -13,10 +9,8 @@ const MEANS: Record<SleepStage, Record<"hrZ" | "hrvZ" | "breathingZ", number>> =
 };
 const SD = 0.8;
 const MOVED_DEG = 5;
-/** Wilde-Frenz & Schulz 1983. Only a movement counts as evidence. */
 const MOVED_P: Record<SleepStage, number> = { light: 0.08, deep: 0.02, rem: 0.03 };
 
-/** Lo 2013, table 1a: where each stage goes when it changes. */
 const RARE = 0.002;
 const LEAVE: number[][] = [
   [0, 0.24, RARE, 0.01],
@@ -24,7 +18,6 @@ const LEAVE: number[][] = [
   [0.02, 0.14, 0, RARE],
   [0.05, 0.07, RARE, 0],
 ];
-/** Bout lengths in minutes (Lo 2013; Carskadon & Dement 2011). */
 const AWAKE_BOUT_MIN = 2;
 const LIGHT_BOUT_MIN = 10.9;
 const FIRST_DEEP_BOUT_MIN = 20;
@@ -32,7 +25,6 @@ const LATE_DEEP_BOUT_MIN = 5;
 const FIRST_REM_BOUT_MIN = 5;
 const LATE_REM_BOUT_MIN = 15;
 const BOUT_CHANGE_MIN = 360;
-/** Entering deep weighted 4 × e^(−t / 120 min); REM barred before 45 min, rare before 60. */
 const DEEP_GAIN = 4;
 const DEEP_DECAY_MIN = 120;
 const NO_REM_MIN = 45;

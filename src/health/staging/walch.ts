@@ -1,12 +1,3 @@
-// Reading Walch 2019's sleep-lab nights (PhysioNet sleep-accel 1.0.0) and making them look like
-// the strap's before our own code turns them into epoch features.
-//
-// The Apple Watch gives raw acceleration at about 50 Hz and PPG heart rate every few seconds;
-// the strap gives a gravity vector and HR once a second. So acceleration is averaged to 1 Hz,
-// which keeps gravity and drops the jitter that rawAngleChanges would otherwise count as
-// movement, and HR is interpolated to 1 Hz. The files are untrusted: every line is parsed as
-// numbers and anything else is skipped.
-
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { rawAngleChanges } from "../metrics/sleep";
@@ -15,11 +6,8 @@ import { type EpochFeatures, epochFeatures } from "../metrics/sleep-features";
 import type { Stage } from "../metrics/sleep-stages";
 import type { Accel, HeartRate, Span } from "../metrics/types";
 
-/** Any fixed instant: the files count seconds from the start of the PSG recording. */
 const T0 = Date.UTC(2019, 0, 1);
-/** Longer HR gaps stay gaps, so those epochs score awake as a strap gap would. */
 const MAX_HR_GAP_S = 60;
-/** Walch's PSG labels: 0 wake, 1–4 N1–N4 (R&K), 5 REM; -1 unscored. */
 const LABELS: Record<number, Stage> = {
   0: "awake",
   1: "light",
@@ -32,11 +20,9 @@ const LABELS: Record<number, Stage> = {
 export interface LabelledNight {
   id: string;
   features: EpochFeatures[];
-  /** The PSG stage of each epoch, null where unscored. */
   truth: (Stage | null)[];
 }
 
-/** Subject ids, from the labels folder. */
 export async function subjects(dir: string): Promise<string[]> {
   const names = await readdir(join(dir, "labels"));
   return names
@@ -61,7 +47,6 @@ export async function loadNight(dir: string, id: string): Promise<LabelledNight 
   return { id, features: features(window, accel, heartRate), truth: truth(labels, window) };
 }
 
-/** Our pipeline, as summary.ts runs it, over the PSG's scored span. There is no RR. */
 export function features(window: Span, accel: Accel[], heartRate: HeartRate[]): EpochFeatures[] {
   const changes = rawAngleChanges(accel);
   const epochs = scoreEpochs(window, changes, heartRate);
@@ -69,7 +54,6 @@ export function features(window: Span, accel: Accel[], heartRate: HeartRate[]): 
   return epochFeatures({ window, epochs, onset, changes, heartRate, beats: [] });
 }
 
-/** Rows of `width` numbers, split on spaces or commas; other lines are dropped. */
 export function parseRows(text: string, width: number): number[][] {
   const rows: number[][] = [];
   for (const line of text.split("\n")) {
@@ -84,7 +68,6 @@ export function parseRows(text: string, width: number): number[][] {
   return rows;
 }
 
-/** From the first scored epoch to the end of the last: lights off to lights on. */
 export function scoredSpan(labels: number[][]): Span | null {
   const scored = labels.filter(([, label]) => label !== undefined && label in LABELS);
   const first = scored[0]?.[0];
@@ -107,7 +90,6 @@ function truth(labels: number[][], window: Span): (Stage | null)[] {
   return out;
 }
 
-/** Mean acceleration per second inside the window: the gravity vector at 1 Hz. */
 export function gravity(rows: number[][], window: Span): Accel[] {
   const sums = new Map<number, number[]>();
   for (const [sec = 0, x = 0, y = 0, z = 0] of rows) {
@@ -122,7 +104,6 @@ export function gravity(rows: number[][], window: Span): Accel[] {
     .map(([ts, [x = 0, y = 0, z = 0, n = 1]]) => ({ ts, x: x / n, y: y / n, z: z / n }));
 }
 
-/** HR at each whole second of the window, linear between samples up to MAX_HR_GAP_S apart. */
 export function heartRateAt1Hz(rows: number[][], window: Span): HeartRate[] {
   const samples = rows
     .map(([sec = 0, bpm = 0]) => ({ ts: T0 + sec * 1000, bpm }))

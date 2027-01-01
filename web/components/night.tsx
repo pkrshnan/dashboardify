@@ -1,7 +1,3 @@
-// The night view: a night's sleep stages as a hypnogram, from GET /v1/days/{date}/night. It heads
-// the Health page's sleep group. Stages are estimated from
-// the strap, so the view says so, and marks nights that look unusual.
-
 import { useEffect, useState } from "preact/hooks";
 import { fetchNight, type NightView, type Token, Unauthorized } from "../api";
 import { duration } from "../lib/activity";
@@ -10,7 +6,6 @@ import { addDays, dateSpan } from "../lib/format";
 import { hourTicks, LANE_NAMES, LANES, STAGE_COLORS, stageTotals } from "../lib/night";
 import { Big, Panel } from "./panel";
 
-/** The night that ended on `date`: undefined while it loads, null when there is none. */
 export function useNight(
   token: Token,
   date: string,
@@ -25,7 +20,6 @@ export function useNight(
         if (err instanceof Unauthorized) {
           onUnauthorized(err.setup);
         }
-        // A day without a night is a 404; any other failure reads the same here.
         if (live) {
           setLoaded({ date, night: null });
         }
@@ -40,7 +34,6 @@ export function useNight(
 
 type Loading = NightView | null | undefined;
 
-/** Time asleep, the score, and how it split between stages. */
 export function NightSummary({ night, title }: { night: Loading; title: string }) {
   if (!night) {
     return (
@@ -77,7 +70,6 @@ export function NightSummary({ night, title }: { night: Loading; title: string }
   );
 }
 
-/** The night's stages as they came, from bed to waking. */
 export function Night(props: { night: Loading; date: string; timeZone: string }) {
   const { night, date, timeZone } = props;
   const clock = (ms: number) => nowIn(timeZone, new Date(ms)).time;
@@ -124,10 +116,6 @@ const W = 600;
 const LANE_H = 30;
 const H = LANES.length * LANE_H;
 
-/**
- * Each stage run as a bar in its lane, joined by faint steps. The SVG stretches to the page's
- * width, so the lane names and hours are HTML and stay readable on a phone.
- */
 function Hypnogram(props: { night: NightView; clock: (ms: number) => string; timeZone: string }) {
   const { night, clock } = props;
   const start = night.bed;
@@ -176,7 +164,6 @@ function Hypnogram(props: { night: NightView; clock: (ms: number) => string; tim
   );
 }
 
-/** A faint line from each run to the next, so the night reads as one path through the lanes. */
 function Steps(props: {
   night: NightView;
   x: (ms: number) => number;

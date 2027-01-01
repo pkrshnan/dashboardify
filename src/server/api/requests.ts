@@ -1,4 +1,3 @@
-/** Protobuf JSON inputs after the transport has checked the generated schema. */
 export interface DateParts {
   year?: number;
   month?: number;

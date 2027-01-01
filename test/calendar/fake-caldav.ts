@@ -1,15 +1,8 @@
-// An in-memory CalDAV server shaped like iCloud, for tests and the demo. Discovery starts on
-// caldav.icloud.com and the calendar home lives on a pNN-caldav host, as iCloud's does. It keeps
-// ctags, sync tokens and etags, checks If-Match and If-None-Match, refuses writes to read-only
-// calendars and answers 401 to a wrong password. Request bodies are matched loosely: this is a
-// stand-in for iCloud, not a CalDAV implementation.
-
 export interface FakeCalendar {
   id: string;
   displayName: string;
   color?: string;
   writable?: boolean;
-  /** "VTODO" makes it a Reminders list, which clients should skip. */
   components?: string[];
 }
 
@@ -21,9 +14,7 @@ interface Stored {
 interface Collection extends Required<FakeCalendar> {
   resources: Map<string, Stored>;
   ctag: number;
-  /** Change log: the sync token after each change, and the resource it touched. */
   log: { token: number; name: string }[];
-  /** Tokens below this are forgotten, as a server does after a while. */
   oldestToken: number;
 }
 
@@ -35,9 +26,7 @@ const HOME = "/1234567/calendars/";
 export class FakeCalDav {
   username = "you@icloud.com";
   password = "abcd-efgh-ijkl-mnop";
-  /** When set, a PROPFIND on the discovery root answers 301 to this URL first. */
   rootRedirect?: string;
-  /** Every request, as "METHOD host/path", for asserting how many were made. */
   readonly requests: string[] = [];
   private readonly calendars = new Map<string, Collection>();
   private token = 1;
@@ -69,7 +58,6 @@ export class FakeCalDav {
     });
   }
 
-  /** A change made "in Apple Calendar": returns the new etag. */
   putEvent(calendarId: string, name: string, ics: string): string {
     const calendar = this.collection(calendarId);
     const etag = `"e${this.nextEtag++}"`;
@@ -88,7 +76,6 @@ export class FakeCalDav {
     return this.collection(calendarId).resources.get(name);
   }
 
-  /** Forget every sync token issued so far, so the next sync must start over. */
   expireTokens(): void {
     for (const calendar of this.calendars.values()) {
       calendar.oldestToken = this.token + 1;
@@ -120,7 +107,6 @@ export class FakeCalDav {
     return new Response("Not found", { status: 404 });
   }
 
-  /** The home lists its calendars; a calendar answers REPORTs; an event takes PUT and DELETE. */
   private home(method: string, url: URL, body: string, headers: Headers): Response {
     const [calendarId, name] = url.pathname.slice(HOME.length).split("/");
     if (method === "PROPFIND" && !calendarId) {
@@ -136,7 +122,6 @@ export class FakeCalDav {
     return new Response("Not found", { status: 404 });
   }
 
-  /** "/" names the principal (or redirects first), and the principal names the home. */
   private discovery(url: URL): Response {
     if (url.pathname === PRINCIPAL) {
       const home = `<c:calendar-home-set><d:href>${this.homeUrl}</d:href></c:calendar-home-set>`;
@@ -151,7 +136,6 @@ export class FakeCalDav {
 
   private listHome(): Response {
     const entries = [propResponse(HOME, "<d:resourcetype><d:collection/></d:resourcetype>")];
-    // An inbox, like iCloud's scheduling inbox: a collection that isn't a calendar.
     entries.push(
       propResponse(
         `${HOME}inbox/`,

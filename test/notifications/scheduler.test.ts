@@ -45,7 +45,6 @@ function browser(endpoint: string) {
   };
 }
 
-/** A scheduler on the test's settings.db, as a restart would make it. */
 function scheduler(): ReminderScheduler {
   const notifier = new Notifier(
     new PushStore(settings),

@@ -1,13 +1,8 @@
-// Reads one line from the capture box and decides whether it is a calendar event or a reminder.
-// Pure: the same text, clock and zone always give the same answer, so the web app can run it on
-// every keystroke and the server can run it again before writing.
-
 import * as chrono from "chrono-node";
 import { hhmm, instantAt, isoDate, offsetMinutes, type WallClock, wallClock } from "./zone";
 
 export type CaptureKind = "event" | "reminder";
 
-/** A highlighted phrase, as [start, end) in UTF-16 code units of the original text. */
 export interface CaptureSpan {
   start: number;
   end: number;
@@ -16,19 +11,14 @@ export interface CaptureSpan {
 
 export interface CaptureParse {
   kind: CaptureKind;
-  /** What the rules chose, before any switch by hand. */
   autoKind: CaptureKind;
-  /** One sentence for the preview line: why it is this kind. */
   reason: string;
   title: string;
-  /** Events only. */
   start?: Date;
   end?: Date;
-  /** Reminders only: YYYY-MM-DD, HH:MM and a Tasks rule such as "every week". */
   dueDate?: string;
   dueTime?: string;
   recurrence?: string;
-  /** Events only: where, as typed ("Dishoom" from "at Dishoom" or "@Dishoom"). */
   place?: string;
   spans: CaptureSpan[];
 }
@@ -36,14 +26,11 @@ export interface CaptureParse {
 export interface CaptureOptions {
   now: Date;
   timeZone: string;
-  /** Set only when the kind was switched by hand. */
   kind?: CaptureKind;
 }
 
-/** Events with no end or length get this long. */
 const DEFAULT_EVENT_MINUTES = 60;
 
-/** An event switched on by hand with no time starts here. */
 const DEFAULT_EVENT_HOUR = 9;
 
 const VERBS = new Set([
@@ -83,19 +70,15 @@ const DURATION =
 
 const UNITS = ["day", "weekday", "week", "month", "year"];
 
-/**
- * "@Dishoom", "@ 10 Downing St", "at Dishoom", "at the Barbican": "at" needs a capital after it,
- * so "at 3pm" and "at noon" stay times.
- */
+// why: "at" needs a capital after it, so "at 3pm" and "at noon" stay times
 const PLACE = /(?:^|\s)(@\s*(?=\S)|at\s+(?=(?:the\s+)?\p{Lu}))/gu;
 
-/** A place ends at the next highlighted phrase, or at one of these. */
 const PLACE_END = /[,;.!?]|\s(?:on|from|by|to|until)\s*$/u;
 
 const RECURRENCE =
   /\bevery\s+(day|weekday|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i;
 
-/** "12-1" and "9:30–10": a time range with no am or pm, which chrono leaves alone. */
+// why: chrono ignores a range with no am or pm, such as "12-1"
 const bareRange: chrono.Parser = {
   pattern: () =>
     /(?<![\d:/.-])(\d{1,2})(?::(\d{2}))?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?(?![\d:/.]|\s*[ap]\.?m\b)/i,
@@ -129,13 +112,11 @@ interface Found {
   spans: CaptureSpan[];
 }
 
-/** Minutes after midnight, and whether am or pm was said. */
 interface Minutes {
   value: number;
   meridiem: boolean;
 }
 
-/** Parse one line. Returns undefined for a blank line. */
 export function parseCapture(text: string, options: CaptureOptions): CaptureParse | undefined {
   if (!text.trim()) {
     return undefined;
@@ -144,7 +125,6 @@ export function parseCapture(text: string, options: CaptureOptions): CapturePars
   const [autoKind, autoReason] = classify(text, found);
   const kind = options.kind ?? autoKind;
   const reason = kind === autoKind ? autoReason : switchedReason(autoKind);
-  // A reminder has nowhere to put a place, so it stays in the title.
   const spans = kind === "event" ? found.spans : found.spans.filter((s) => s.kind !== "where");
   const place = kind === "event" ? found.place : undefined;
   const base = {
@@ -184,7 +164,6 @@ function findParts(text: string, options: CaptureOptions): Found {
   return found;
 }
 
-/** The first "at Place" or "@Place" outside the other phrases. Its span includes the "at". */
 function findPlace(text: string, spans: CaptureSpan[]) {
   for (const match of text.matchAll(PLACE)) {
     const marker = match[1] ?? "";
@@ -203,7 +182,6 @@ function findPlace(text: string, spans: CaptureSpan[]) {
   return undefined;
 }
 
-/** From `from` to the next phrase or stop word, or nothing if that's empty or too long. */
 function placeText(text: string, from: number, spans: CaptureSpan[]): string | undefined {
   const next = spans.find((s) => s.start >= from)?.start ?? text.length;
   const rest = text.slice(from, next);
@@ -212,10 +190,7 @@ function placeText(text: string, from: number, spans: CaptureSpan[]): string | u
   return place && place.length <= 100 ? place : undefined;
 }
 
-/**
- * Phrases chrono would misread: it takes "for 1h" as "in an hour". In "every Monday" only
- * "every" is hidden, so chrono still finds the next Monday.
- */
+// why: chrono reads "for 1h" as "in an hour"
 function hiddenFromChrono(
   duration: RegExpExecArray | null,
   recurrence: RegExpExecArray | null,
@@ -258,7 +233,6 @@ function durationMinutes(match: RegExpExecArray): number {
 
 function recurrenceRule(word: string): string {
   const unit = word.toLowerCase();
-  // "every Monday" is weekly, first due on the Monday chrono found.
   return UNITS.includes(unit) ? `every ${unit}` : "every week";
 }
 
@@ -277,7 +251,6 @@ function readTimes(masked: string, options: CaptureOptions, found: Found): void 
   }
 }
 
-/** The date, if the words named a day ("Fri", "tomorrow") rather than chrono assuming today. */
 function dateOf(component: chrono.ParsedComponents): Found["date"] {
   if (!(component.isCertain("day") || component.isCertain("weekday"))) {
     return undefined;
@@ -295,7 +268,6 @@ function minutesOf(component: chrono.ParsedComponents): Minutes {
   return { value: hour * 60 + minute, meridiem: component.isCertain("meridiem") };
 }
 
-/** Overlapping "when" phrases become one; a "who" phrase inside a "when" one is dropped. */
 function mergeSpans(spans: CaptureSpan[]): CaptureSpan[] {
   const sorted = [...spans].sort((a, b) => a.start - b.start || b.end - a.end);
   const merged: CaptureSpan[] = [];
@@ -312,12 +284,10 @@ function mergeSpans(spans: CaptureSpan[]): CaptureSpan[] {
   return merged;
 }
 
-/** A rule gives its reason when it applies, and something falsy when it does not. */
 type Rule = (found: Found, firstWord: string, text: string) => string | false | undefined;
 
 const timed = (found: Found) => found.start !== undefined;
 
-/** Checked in order; the first that gives a reason decides the kind. */
 const RULES: [CaptureKind, Rule][] = [
   [
     "reminder",
@@ -372,10 +342,6 @@ function switchedReason(autoKind: CaptureKind): string {
   return `Read as ${read}, switched by hand. The switch holds until the box is cleared.`;
 }
 
-/**
- * The start and end in minutes after midnight. Without am or pm, 1–6 means the afternoon
- * ("lunch 12-1", "drinks at 6"), and an end before its start is in the afternoon or next day.
- */
 function clockMinutes(found: Found): { start: number; end?: number } | undefined {
   if (!found.start) {
     return undefined;
@@ -400,7 +366,6 @@ function endAfter(start: number, end: Minutes): number {
   return value;
 }
 
-/** The day: the one that was said, else today, else tomorrow if the time has passed today. */
 function dayOf(found: Found, startMinutes: number | undefined, options: CaptureOptions) {
   if (found.date) {
     return found.date;
@@ -441,7 +406,6 @@ function reminderDue(
   options: CaptureOptions,
 ): Pick<CaptureParse, "dueDate" | "dueTime" | "recurrence"> {
   const times = clockMinutes(found);
-  // A repeating task needs a due date to repeat from, so "every day" starts today.
   if (!(times || found.date || found.recurrence)) {
     return {};
   }
@@ -450,10 +414,6 @@ function reminderDue(
   return { dueDate: isoDate(day), dueTime, recurrence: found.recurrence };
 }
 
-/**
- * The text with its time phrases (and an "at", "on", "from" or "by" before them) and its place
- * taken out.
- */
 function titleOf(text: string, spans: CaptureSpan[]): string {
   let title = text;
   for (const span of [...spans].reverse()) {
@@ -463,7 +423,6 @@ function titleOf(text: string, spans: CaptureSpan[]): string {
     const before = title.slice(0, span.start).replace(/(^|\s)(?:at|on|from|by)\s*$/i, "$1");
     title = `${before} ${title.slice(span.end)}`;
   }
-  // A comma left behind by a removed phrase ("Coffee at the Barbican, Thu 3pm") goes too.
   title = title
     .replace(/\s+/g, " ")
     .replace(/\s+([,;])/g, "$1")

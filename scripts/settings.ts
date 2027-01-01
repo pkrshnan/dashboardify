@@ -1,21 +1,3 @@
-// bun run settings <command>: manage settings.db from the terminal. It opens the same database
-// as the server (DATA_PATH, default ./data), so it needs the same access to the server's files.
-//
-//   export [--out file]   settings, devices and calendars as TOML, without secrets
-//   devices add <name>    add a device and print its token, once
-//   devices list          names, when added and last used
-//   devices revoke <id>   its token stops working on the server's next request
-//   key show              the key as base64, for your password manager
-//   rotate-key            a new key; every secret is re-sealed. Stop the server first.
-//   strava connect        asks for your Strava API app, then the address Strava sends you to
-//   strava disconnect     revokes the app's access and forgets the account
-//   strava status         who is connected and whether it is working
-//   readwise connect      asks for your Readwise access token and checks it
-//   readwise disconnect   forgets the token
-//   readwise status       whether it is working, when it last synced, its last error, and what
-//                         is cached
-//   readwise sync         one pass now, as the server would, printing what it got
-
 import { join, resolve } from "node:path";
 import "../src/calendar/accounts";
 import { ReadwiseAccounts } from "../src/readwise/account";
@@ -179,7 +161,6 @@ async function stravaDisconnect(store: SettingsStore): Promise<number> {
   try {
     await new StravaClient(accounts).deauthorize();
   } catch (error) {
-    // Forget it anyway: you can revoke the app on strava.com/settings/apps.
     console.error(`Couldn't revoke access (${(error as Error).message}); forgetting it anyway.`);
   }
   accounts.delete();
@@ -243,7 +224,6 @@ function readwiseDisconnect(store: SettingsStore): number {
     console.error("Readwise isn't connected.");
     return 1;
   }
-  // The token stays valid on Readwise's side; a new one at readwise.io/access_token revokes it.
   console.log("Disconnected Readwise.");
   return 0;
 }
@@ -276,14 +256,12 @@ async function readwiseStatus(store: SettingsStore): Promise<number> {
   return 0;
 }
 
-/** The time zone the server's days follow. */
 function serverTimeZone(store: SettingsStore): string {
   return (
     new GeneralSettings(store).get().timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone
   );
 }
 
-/** One pass from the terminal, logging as the server would; the server sees the result. */
 async function readwiseSync(store: SettingsStore): Promise<number> {
   const accounts = new ReadwiseAccounts(store);
   if (!accounts.get()) {

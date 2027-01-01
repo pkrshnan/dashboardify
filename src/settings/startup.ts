@@ -1,7 +1,3 @@
-// Opening Settings at startup, in the order docs/settings.md gives: load the key, open
-// settings.db and migrate, warn about retired .env variables, then build the Config the rest of
-// the server uses.
-
 import { join } from "node:path";
 import {
   buildConfig,
@@ -27,9 +23,7 @@ export interface Opened {
   devices: DeviceStore;
   general: GeneralSettings;
   config: Config;
-  /** Tailnet sign-in as Settings say now, for each request. */
   tailnet: () => TailnetAuth | null;
-  /** Issued only on a fresh install; inactive otherwise. */
   setupCode: SetupCode;
 }
 
@@ -56,11 +50,6 @@ export async function openSettings(
   return { store, devices, general, config, tailnet, setupCode };
 }
 
-/**
- * The config the server runs with, for command-line tools such as summarize.ts: the time zone and
- * inbox come from Settings, so a tool files data under the same days as the server. Before the
- * first start there is no settings.db, and the defaults apply.
- */
 export async function configFromSettings(startup: Startup): Promise<Config> {
   if (!(await Bun.file(join(startup.dataPath, "settings.db")).exists())) {
     return buildConfig(startup, DEFAULT_SETTINGS);
@@ -74,7 +63,6 @@ export async function configFromSettings(startup: Startup): Promise<Config> {
   }
 }
 
-/** Opens settings.db, saying what to do if a rotate-key stopped before renaming the new key. */
 async function openStore(startup: Startup, key: Uint8Array): Promise<SettingsStore> {
   try {
     return await SettingsStore.open(startup.dataPath, new SecretBox(key));
@@ -89,7 +77,6 @@ async function openStore(startup: Startup, key: Uint8Array): Promise<SettingsSto
   }
 }
 
-/** Re-reads tailnet sign-in only when its settings change ("gateway" reads /proc each time). */
 function liveTailnet(inForce: () => InForce): () => TailnetAuth | null {
   let seen = "";
   let auth: TailnetAuth | null = null;

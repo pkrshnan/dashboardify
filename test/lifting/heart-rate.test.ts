@@ -34,7 +34,6 @@ describe("session heart rate", () => {
   });
 
   test("rest runs from a set's end when motion gave one, not from its peak", () => {
-    // Each set ends 40 s after it starts, and peaks 20 s after that.
     const rows = [0, 3, 6].map((m) => ({
       ...set("Leg Press", m, 150),
       end_ts: Date.UTC(2026, 10, 8, 18) + m * MIN + 40_000,

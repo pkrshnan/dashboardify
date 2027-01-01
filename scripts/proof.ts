@@ -1,10 +1,3 @@
-// Takes the pictures a pull request shows as proof (docs/pull-requests.md), from the demo's
-// made-up data, and publishes them:
-//   bun run proof books --before origin/main     before and after, on desktop and phone
-//   bun run proof books --do 'click=[aria-label="Previous year"]' --video
-//   bun run proof publish                        uploads them and prints the Markdown
-// Pictures go in .proof/<branch>/, which git ignores.
-
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -59,7 +52,6 @@ function checkArgs(args: Args): void {
   }
 }
 
-/** Every picture asked for, of the code in one folder. */
 async function shootCode(cwd: string, side: "before" | "after" | null, out: string, args: Args) {
   const demo = await startDemo(cwd, args.time);
   try {
@@ -92,7 +84,6 @@ function shots(side: "before" | "after" | null, out: string, args: Args): Shot[]
   );
 }
 
-/** Runs `use` in a temporary checkout of the commit where this branch left `ref`. */
 async function withBase(ref: string, use: (cwd: string) => Promise<void>): Promise<void> {
   const commit = (await $`git merge-base HEAD ${ref}`.text()).trim();
   const parent = await mkdtemp(join(tmpdir(), "proof-before-"));
@@ -124,7 +115,6 @@ async function main(): Promise<void> {
     await shootCode(root, null, out, args);
     return;
   }
-  // Each side has its own demo and browser, so they can run together.
   const sides = await Promise.allSettled([
     withBase(before, (cwd) => shootCode(cwd, "before", out, args)),
     shootCode(root, "after", out, args),

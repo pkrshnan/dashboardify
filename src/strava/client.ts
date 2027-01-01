@@ -1,14 +1,11 @@
-// Talks to Strava's OAuth and v3 API. Access tokens last six hours; one is refreshed when it has
-// five minutes left, and the refresh token Strava returns replaces the stored one at once.
-
 import type { StravaAccounts, Tokens } from "./account";
 
 export const STRAVA_URL = "https://www.strava.com";
 
-/** Private activities count too, so runs you keep to yourself are seen. */
+// why: covers private activities, so runs you keep to yourself are seen
 export const SCOPE = "activity:read_all";
 
-/** Strava only checks the host against the app's callback domain; nothing listens here. */
+// why: Strava only checks the host against the app's domain; nothing listens here
 export const REDIRECT_URI = "http://localhost/strava";
 
 const REFRESH_EARLY_MS = 5 * 60_000;
@@ -16,10 +13,8 @@ const TIMEOUT_MS = 30_000;
 
 type Fetch = (request: Request) => Promise<Response>;
 
-/** Strava refused the app or the tokens; connecting again fixes it. */
 export class StravaAuthFailed extends Error {}
 
-/** Strava was unreachable, rate limited or failing; try again later. */
 export class StravaUnavailable extends Error {}
 
 export interface Connected {
@@ -30,12 +25,10 @@ export interface Connected {
 interface TokenResponse {
   access_token: string;
   refresh_token: string;
-  /** Seconds since the epoch. */
   expires_at: number;
   athlete?: { id: number; firstname?: string; lastname?: string };
 }
 
-/** The page you approve the app on. */
 export function authorizeUrl(clientId: string, baseUrl = STRAVA_URL): string {
   const url = new URL("/oauth/authorize", baseUrl);
   url.searchParams.set("client_id", clientId);
@@ -46,10 +39,6 @@ export function authorizeUrl(clientId: string, baseUrl = STRAVA_URL): string {
   return url.toString();
 }
 
-/**
- * The code from the address Strava sent you to, or the bare code. Throws if you unticked the
- * private-activities box, since runs marked "only you" would then be missed.
- */
 export function codeFrom(pasted: string): string {
   const text = pasted.trim();
   if (!text.includes("=")) {
@@ -78,7 +67,6 @@ export class StravaClient {
     private readonly now: () => number = Date.now,
   ) {}
 
-  /** Trades the code from the approval page for tokens and the athlete. */
   async exchange(
     app: { clientId: string; clientSecret: string },
     code: string,
@@ -97,7 +85,6 @@ export class StravaClient {
     return { athlete: { id: athlete.id, name: name || String(athlete.id) }, tokens: tokens(body) };
   }
 
-  /** GET a v3 path as the connected athlete. */
   async get<T>(path: string, query: Record<string, string> = {}): Promise<T> {
     const url = new URL(`/api/v3${path}`, this.baseUrl);
     for (const [key, value] of Object.entries(query)) {
@@ -105,7 +92,6 @@ export class StravaClient {
     }
     let response = await this.send(url, await this.accessToken());
     if (response.status === 401) {
-      // Revoked early, or the clock is off: one refresh, then give up.
       response = await this.send(url, await this.accessToken(true));
     }
     if (response.status === 401) {
@@ -117,7 +103,6 @@ export class StravaClient {
     return (await response.json()) as T;
   }
 
-  /** Revokes the app's access. Already revoked counts as done. */
   async deauthorize(): Promise<void> {
     const response = await this.request(
       new Request(new URL("/oauth/deauthorize", this.baseUrl), {

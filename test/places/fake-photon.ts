@@ -1,6 +1,3 @@
-// A Photon server in memory: answers /api/?q= from a fixed list of GeoJSON features, and
-// remembers the requests it was sent.
-
 export interface FakeFeature {
   name?: string;
   street?: string;

@@ -1,5 +1,3 @@
-// Drives Firefox (or Chrome, through PROOF_BROWSER) over the demo for `bun run proof`.
-
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +6,6 @@ import puppeteer, { type Browser, type Page } from "puppeteer-core";
 import type { Demo } from "./demo";
 import type { Step } from "./plan";
 
-/** The sizes the pages are designed at (docs/design/README.md). */
 export const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   phone: { width: 390, height: 844 },
@@ -25,7 +22,6 @@ export interface Shot {
   file: string;
 }
 
-/** Long enough to read each state in a GIF. */
 const PAUSE_MS = 800;
 
 export function openBrowser(): Promise<Browser> {
@@ -62,7 +58,6 @@ export async function shoot(browser: Browser, demo: Demo, shot: Shot): Promise<v
   }
 }
 
-/** Waits for the page's requests, its font and its drawing to finish. */
 async function settle(page: Page): Promise<void> {
   await page.waitForNetworkIdle({ idleTime: 500 });
   await page.evaluate(async () => {
@@ -117,10 +112,7 @@ interface Frame {
   at: number;
 }
 
-/**
- * Screenshots taken in a loop while the steps run, joined into a GIF. GitHub shows a GIF from a
- * link but not a video, and the browser's own recorder only works in Chrome.
- */
+// why: GitHub shows a GIF from a link but not a video, and only Chrome can record itself
 async function record(page: Page, shot: Shot): Promise<void> {
   if (!Bun.which("ffmpeg")) {
     throw new Error("--video needs ffmpeg");
@@ -153,7 +145,6 @@ async function capture(page: Page, dir: string, running: { done: boolean }): Pro
   return frames;
 }
 
-/** Each frame lasts until the next was taken, so the GIF plays at the speed it happened. */
 async function joinFrames(frames: Frame[], dir: string, out: string): Promise<void> {
   const lines = frames.flatMap((frame, i) => {
     const seconds = ((frames[i + 1]?.at ?? frame.at + PAUSE_MS) - frame.at) / 1000;

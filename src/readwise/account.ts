@@ -1,7 +1,3 @@
-// The one Readwise account, in settings.db. Its access token works for Books and highlights
-// alike; it is sealed with the SecretBox (AAD "readwise_account/readwise/token_sealed") and
-// only opened to talk to Readwise.
-
 import { SettingsStore } from "../settings/store";
 
 SettingsStore.register("readwise", [
@@ -35,12 +31,10 @@ const AAD = `readwise_account/${ID}/token_sealed`;
 
 export type ReadwiseStatus = "ok" | "auth_failed";
 
-/** The account as it can be shown: no token. */
 export interface ReadwiseAccount {
   lastSyncTime?: string;
   status: ReadwiseStatus;
   statusDetail?: string;
-  /** Why the last pass failed, until one goes through. */
   lastError?: string;
   lastErrorTime?: string;
   createTime: string;
@@ -96,7 +90,6 @@ export class ReadwiseAccounts {
     return this.get() as ReadwiseAccount;
   }
 
-  /** The token, opened for a request to Readwise. */
   token(): string | undefined {
     const row = this.store.db
       .query<{ token_sealed: Uint8Array }, [string]>(
@@ -106,7 +99,6 @@ export class ReadwiseAccounts {
     return row ? this.store.box.open(AAD, row.token_sealed) : undefined;
   }
 
-  /** A sync went through: the token works. */
   synced(): void {
     this.store.db
       .query(
@@ -115,7 +107,6 @@ export class ReadwiseAccounts {
       .run(this.now().toISOString(), ID);
   }
 
-  /** A pass failed; `readwise status` shows why. */
   failed(detail: string): void {
     this.store.db
       .query("UPDATE readwise_account SET last_error = ?, last_error_time = ? WHERE id = ?")

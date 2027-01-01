@@ -8,12 +8,10 @@ import { ApiError, invalidArgument } from "./errors";
 import type { ApiRequests, CheckinInput } from "./requests";
 import { requestedFields } from "./update-mask";
 
-/** A new daily note, for edits to a day that has none yet. */
 export function emptyDay(day: string) {
   return { frontmatter: { date: day, tags: ["daily"] }, body: `# ${day}\n\n## Journal\n` };
 }
 
-/** Reads daily notes and updates check-in frontmatter under the vault lock. */
 export class DaysService {
   constructor(private readonly vault: Vault) {}
 

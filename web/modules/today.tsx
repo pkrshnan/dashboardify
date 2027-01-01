@@ -1,6 +1,3 @@
-// Today, the home screen (docs/scenery.md): the words, numbers and road, the capture box, then
-// tasks, reminders and habits, then the week (tomorrow on the phone), all from the home view the shell loads.
-
 import { useRef, useState } from "preact/hooks";
 import type { CaptureHints } from "../../src/home/calendar";
 import type { CalendarSyncView, HomeHabit, HomeView } from "../../src/home/types";
@@ -38,7 +35,6 @@ export const today: Module = {
 };
 
 function TodayPage({ route, home }: PageProps) {
-  // The shell shows a module with needsHome only once the home view is loaded.
   return home ? <HomeScreen home={home} query={route.query} /> : null;
 }
 
@@ -71,7 +67,6 @@ function HomeScreen({ home, query }: { home: LoadedHome; query: Record<string, s
           onPending={setPending}
         />
         <CalendarTrouble sync={view.calendarSync} />
-        {/* Under the numbers on desktop, but there the phone's sun and moon would cross it. */}
         {isPhone && view.healthSync && (
           <StrapStatus sync={view.healthSync} timeZone={view.timeZone} />
         )}
@@ -88,10 +83,8 @@ function HomeScreen({ home, query }: { home: LoadedHome; query: Record<string, s
   );
 }
 
-/** Calendars older than this may be missing something. */
 const STALE_MS = 15 * 60_000;
 
-/** Says so only when the calendars are behind or an account needs attention. */
 function CalendarTrouble({ sync }: { sync: CalendarSyncView | null }) {
   if (sync?.hasErrors) {
     return (
@@ -107,7 +100,6 @@ function CalendarTrouble({ sync }: { sync: CalendarSyncView | null }) {
   return <p class="today-trouble">Calendars last synced {Math.round(age / 60_000)} min ago</p>;
 }
 
-/** Habits ticked here show at once and last until the refresh after them. */
 function useHabitTicks(token: Token, habits: HomeHabit[], reload: () => Promise<void>) {
   const [ticked, setTicked] = useState(new Map<string, boolean>());
   const tick = async (habit: HomeHabit, done: boolean) => {
@@ -122,10 +114,6 @@ function useHabitTicks(token: Token, habits: HomeHabit[], reload: () => Promise<
   return { shown: habits.map((h) => ({ ...h, done: ticked.get(h.id) ?? h.done })), tick };
 }
 
-/**
- * The capture box. An event is on the road at once ("Saving to iCloud…") until the
- * refresh after saving brings the real one. Undo deletes the event or the task again.
- */
 function HomeCapture(props: {
   token: Token;
   timeZone: string;
@@ -171,11 +159,6 @@ function HomeCapture(props: {
   );
 }
 
-/**
- * Ticks and unticks sent to the vault. Each shows at once and lasts until the refresh after it
- * brings the vault's answer. A task's requests wait for the one before, so a quick tick then
- * untick reaches the vault in that order.
- */
 function useTicks(token: Token, load: () => Promise<void>) {
   const [ticked, setTicked] = useState(new Map<string, boolean>());
   const queue = useRef(new Map<string, Promise<void>>());
@@ -206,7 +189,6 @@ function useTicks(token: Token, load: () => Promise<void>) {
   };
 }
 
-/** Reminders ticked or unticked in this session show that way before the refresh confirms it. */
 function withTicked(view: HomeView, ticked: Map<string, boolean>): HomeView {
   const days = view.days.map((d) => ({
     ...d,

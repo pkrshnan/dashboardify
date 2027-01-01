@@ -9,7 +9,6 @@ const DAY = "2026-11-03";
 const minutes = (count: number, value: (i: number) => number | null) =>
   Array.from({ length: count }, (_, i) => value(i));
 
-/** 12:00 on 3 Nov: heart rate and skin temperature for the first ten minutes past 08:00. */
 function trace() {
   const hr = minutes(720, (i) => (i >= 480 && i < 490 ? 60 + i - 480 : null));
   const temp = minutes(720, (i) => (i >= 480 && i < 490 ? 33.4 : null));
@@ -134,7 +133,7 @@ describe("Day section", () => {
   });
 
   describe("reading a minute", () => {
-    /** happy-dom lays nothing out, so each plot is 1,440 px wide: a pixel a minute. */
+    // why: happy-dom lays nothing out, so make a pixel a minute
     function plots(page: ReturnType<typeof show>) {
       const all = [...page.container.querySelectorAll<HTMLElement>(".trace-plot")];
       for (const plot of all) {

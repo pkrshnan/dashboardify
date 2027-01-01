@@ -1,6 +1,3 @@
-// "This week" on the Habits page (docs/habits.md#web): a row per habit with a dot for each day,
-// Monday first. Tapping a day up to today ticks or unticks it.
-
 import {
   cellLabel,
   doneThisWeek,
@@ -17,7 +14,6 @@ interface Props {
   habits: HabitView[];
   days: HabitDays;
   facts: FactView[];
-  /** The habit whose settings are open. */
   current?: string;
   onTick: (habit: HabitView, date: string, done: boolean) => void;
 }
@@ -75,7 +71,6 @@ function WeekRow({ habit, days, facts, current, onTick }: Props & { habit: Habit
   );
 }
 
-/** "Every day · Steps 8,000+", "2 of 3 · Lifting" for three a week, or "Paused". */
 function subLine(habit: HabitView, facts: FactView[], done: number): string {
   if (habit.state === "paused") {
     return "Paused";

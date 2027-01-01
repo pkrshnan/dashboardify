@@ -1,11 +1,8 @@
-// Synthetic strap data for the metric tests.
-
 import type { Accel, HeartRate, RrInterval } from "../../../src/health/metrics/types";
 
 export const HOUR = 3_600_000;
 export const T0 = Date.parse("2026-11-01T18:00:00Z");
 
-/** A seeded pseudo-random generator, so tests are repeatable. */
 export function random(seed = 1): () => number {
   let state = seed;
   return () => {
@@ -14,7 +11,6 @@ export function random(seed = 1): () => number {
   };
 }
 
-/** Gaussian white noise by Box–Muller from the seeded generator. */
 export function whiteNoise(length: number, seed: number): number[] {
   const rand = random(seed);
   return Array.from({ length }, () => {
@@ -23,7 +19,6 @@ export function whiteNoise(length: number, seed: number): number[] {
   });
 }
 
-/** 1/f noise by spectral synthesis: a cosine per frequency k, amplitude 1/√k, random phase. */
 export function pinkNoise(length: number, seed: number): number[] {
   const rand = random(seed);
   const series = new Array<number>(length).fill(0);
@@ -37,7 +32,6 @@ export function pinkNoise(length: number, seed: number): number[] {
   return series;
 }
 
-/** Beats with each gap `base` + `scale` × the next value of `series`, stamped at the beat. */
 export function seriesBeats(
   start: number,
   series: number[],
@@ -52,10 +46,6 @@ export function seriesBeats(
   });
 }
 
-/**
- * Beats as the strap stamps them: one packet a second, stamped with the next whole second, its
- * last beat at the stamp and the others counted back from it by their gaps.
- */
 export function packetStamped(beats: RrInterval[]): RrInterval[] {
   const stamped: RrInterval[] = [];
   let i = 0;
@@ -78,7 +68,6 @@ export function packetStamped(beats: RrInterval[]): RrInterval[] {
   return stamped;
 }
 
-/** Beats with a gap of `base` ms that swings ± `swing` ms once per breath. */
 export function breathingBeats(
   start: number,
   durationMs: number,
@@ -96,7 +85,6 @@ export function breathingBeats(
   return beats;
 }
 
-/** Accelerometer at 1 Hz: restless (arm angle jumps around) except during `sleep`. */
 export function accelDay(from: number, to: number, sleep: { start: number; end: number }) {
   const rand = random(3);
   const samples: Accel[] = [];
@@ -109,7 +97,6 @@ export function accelDay(from: number, to: number, sleep: { start: number; end: 
   return samples;
 }
 
-/** Heart rate at 1 Hz, `bpm(ts)` per second. */
 export function heartRate(from: number, to: number, bpm: (ts: number) => number): HeartRate[] {
   const samples: HeartRate[] = [];
   for (let ts = from; ts < to; ts += 1000) {

@@ -58,25 +58,17 @@ import { SettingsService } from "../api/settings";
 import { TasksService } from "../api/tasks";
 import { VoiceService } from "../api/voice";
 
-/** settings.db, for the Settings and Device services. Without it they aren't served. */
 export interface SettingsDeps {
   general: GeneralSettings;
   devices: DeviceStore;
-  /**
-   * Calendar accounts, and how to reach their server (the fake one in tests). With the cache
-   * and the sync loop, events can be read and written too.
-   */
   calendars?: {
     accounts: CalendarAccounts;
     connect?: ConnectCalDav;
     cache?: EventCache;
     sync?: Pick<CalendarSync, "syncCalendar">;
-    /** How calendar links are fetched; tests pass a fake server. */
     feedFetch?: (request: Request) => Promise<Response>;
   };
-  /** Place search for event locations (Photon; a fake in tests). Without it, it isn't served. */
   places?: PlaceSearch;
-  /** Web Push subscriptions and reminder settings. Without it, it isn't served. */
   notifier?: Notifier;
 }
 
@@ -85,7 +77,6 @@ export interface ServiceRegistration {
   implementation: object;
 }
 
-/** Each transport serves the same service instances and therefore the same stores. */
 export function v1Services(
   vault: Vault,
   tasks: TaskStore,
@@ -95,7 +86,6 @@ export function v1Services(
   now = () => new Date(),
   onSamples: (stream: string, day: string) => void = () => undefined,
   settings?: SettingsDeps,
-  /** Sources that are served only when there; ReadingService needs Readwise's cache. */
   extra: { readwise?: ReadingDeps } = {},
 ): ServiceRegistration[] {
   const taskService = new TasksService(tasks, vault, now);
@@ -175,7 +165,6 @@ function settingsServices(settings: SettingsDeps, now: () => Date): ServiceRegis
   ];
 }
 
-/** Place search near Settings' places_near, for the capture box's "at …". */
 function findPlaces(settings: SettingsDeps | undefined) {
   const { places, general } = settings ?? {};
   return places && general
@@ -183,7 +172,6 @@ function findPlaces(settings: SettingsDeps | undefined) {
     : undefined;
 }
 
-/** Events need the cache and the sync loop as well as the accounts. */
 function eventService(
   calendars: SettingsDeps["calendars"],
   now: () => Date,
@@ -197,7 +185,6 @@ function eventService(
   return new EventsService({ accounts, cache, sync, connect, timeZone, now });
 }
 
-/** Lifting reads the daily notes and the strap's matched sets, and writes Lifting/ notes. */
 function liftingService(vault: Vault, activity: ActivityDeps, now: () => Date): LiftingService {
   const store = new LiftingStore(vault);
   const setsOn = (date: string) => activity.derived.readAll("sets", date);

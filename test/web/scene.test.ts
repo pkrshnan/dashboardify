@@ -5,7 +5,6 @@ import { type SceneName, sceneAt, sceneColors } from "../../web/lib/scene";
 const SCENES: SceneName[] = ["morning", "afternoon", "evening", "night"];
 const LINK = "#8AB4FF";
 
-/** WCAG contrast between two hex colours. */
 function contrast(a: string, b: string): number {
   const [light = 0, dark = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (light + 0.05) / (dark + 0.05);
@@ -37,7 +36,6 @@ describe("scene", () => {
         expect(contrast(text, under)).toBeGreaterThanOrEqual(4.5);
       }
     }
-    // The selected segment holds primary text, and the main button dark text on the accent.
     expect(contrast(colors.text, colors.control)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(colors.bg, colors.accent)).toBeGreaterThanOrEqual(4.5);
   });

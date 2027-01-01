@@ -1,6 +1,3 @@
-// Settings › Calendars › Calendar links: read-only calendars added by URL, such as a work
-// calendar published as ICS. Only the link's host is ever shown; the URL itself is a secret.
-
 import { useState } from "preact/hooks";
 import {
   addCalendarLink,
@@ -124,7 +121,6 @@ type CheckedLink = {
   category: CalendarView["category"];
 };
 
-/** The dialog's steps: check the URL (or replace a broken one), then add it as named. */
 function useLinkDialog(props: {
   token: Token;
   replace?: CalendarAccountView;
@@ -178,7 +174,6 @@ function useLinkDialog(props: {
   return { url, setUrl, checked, setChecked, busy, error, check, add };
 }
 
-/** Add a link (paste, Check, then name and category), or replace a broken link's URL. */
 function LinkDialog(props: { token: Token; replace?: CalendarAccountView; onClose: () => void }) {
   const d = useLinkDialog(props);
   return (

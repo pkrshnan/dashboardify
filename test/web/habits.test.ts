@@ -18,7 +18,6 @@ import {
   withTick,
 } from "../../web/lib/habits";
 
-// Thursday 12 Nov 2026.
 const TODAY = "2026-11-12";
 
 const FACTS: FactView[] = [

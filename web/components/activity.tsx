@@ -1,7 +1,3 @@
-// The Activity page: workouts and walks over a week, a month or three months, from GET
-// /v1/activityDays. A day, week or workout opens beside the list (below it on the phone).
-// Workouts the strap wasn't sure of ask what they were, and the answer goes into the daily note.
-
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import type { MetricTrend } from "../../src/home/types";
 import { fetchActivity, fetchWorkout, reviewWorkout, type Token, Unauthorized } from "../api";
@@ -43,7 +39,6 @@ const RANGES: { value: Range; label: string }[] = [
   { value: "3m", label: "3M" },
 ];
 
-/** One colour per exercise, in log order; none of them are status colours. */
 const EXERCISE_COLORS = ["#8FDCC3", "#B9A5F5", "#FFC98F", "#F7A3BD"];
 
 type Selection = { day: string } | { week: string } | { workout: string };
@@ -52,11 +47,8 @@ interface Props {
   token: Token;
   timeZone: string;
   today: string;
-  /** The home view's trends, for today's strain, steps and zone 2. */
   metrics: MetricTrend[];
-  /** The day to open on, from the address (`?day=`); today otherwise. */
   day?: string;
-  /** Week, month or 3M, from the address (`?range=month`). */
   range: Range;
   onRange: (range: Range) => void;
   onUnauthorized: (setup: boolean) => void;
@@ -147,10 +139,6 @@ export function Activity({
   );
 }
 
-/**
- * Scrolls to what was picked when it opened out of sight, as it does below the list on a phone.
- * Called once the panel has its content, so the page is long enough to bring it to the top.
- */
 function reveal(el: HTMLElement | null) {
   const top = el?.getBoundingClientRect().top ?? 0;
   if (el && (top < 0 || top > window.innerHeight * 0.6)) {
@@ -204,7 +192,6 @@ function Stat({ name, value, detail }: { name: string; value: string; detail: st
   );
 }
 
-/** The week, newest day first, every session listed. */
 function WeekList(props: Ctx & { dates: string[] }) {
   return (
     <div class="day-list">
@@ -292,7 +279,6 @@ function MonthDay(props: {
   );
 }
 
-/** Active minutes per week, workouts under walks. Striped weeks have no strap data. */
 function QuarterBars(props: Ctx & { start: string; end: string }) {
   const weeks = weeklyMinutes(props.days, props.start, props.end);
   const top = Math.max(180, ...weeks.map((w) => w.workoutMin + w.walkMin));
@@ -342,7 +328,6 @@ interface SideProps extends Ctx {
   token: Token;
   today: string;
   onShowDay: (s: Selection) => void;
-  /** After each render with content: a workout's comes once it has loaded. */
   onShown: () => void;
 }
 
@@ -405,7 +390,6 @@ function summary(day: ActivityDayView): string {
   return parts.length > 0 ? parts.join(" · ") : "No sessions";
 }
 
-/** A day's workouts and walks, with a lifting log shown on its session. */
 function Sessions(props: Ctx & { day: ActivityDayView }) {
   const { day } = props;
   const rows = [
@@ -456,7 +440,6 @@ function WorkoutRow(
   );
 }
 
-/** "10:42–11:14 · 32m · Strava", or "· 15 sets from your note" for logged lifting. */
 function rowWhen(w: WorkoutView, day: ActivityDayView, clock: (ms: number) => string): string {
   const parts = [`${clock(w.start)}–${clock(w.end)}`, duration(w.minutes)];
   if (w.kind === "lifting" && day.lifting) {
@@ -468,7 +451,6 @@ function rowWhen(w: WorkoutView, day: ActivityDayView, clock: (ms: number) => st
   return parts.join(" · ");
 }
 
-/** Lifting's volume, a run's distance and pace, else strain; then calories when known. */
 function rowStat(w: WorkoutView, day: ActivityDayView): string {
   const main = mainStat(w, day);
   return w.calories === undefined ? main : `${main} · ${kcal(w.calories)}`;
@@ -484,7 +466,6 @@ function mainStat(w: WorkoutView, day: ActivityDayView): string {
   return `strain ${w.strain.toFixed(1)}`;
 }
 
-/** What this was: asked of a possible workout, or after "Change", and undoable once answered. */
 function Review(props: {
   w: WorkoutView;
   changing: boolean;
@@ -613,17 +594,12 @@ function WorkoutPanel(props: SideProps & { name: string }) {
   );
 }
 
-/**
- * HR every 15 seconds, with the session shaded and each matched set as a band. The SVG stretches
- * to the figure's width, so the bpm scale and times are HTML and stay readable on a phone.
- */
 function HeartRateChart({
   detail,
   walks,
   clock,
 }: {
   detail: WorkoutDetail;
-  /** Walks to shade beside the session, as around a run. */
   walks: { start: number; end: number }[];
   clock: (ms: number) => string;
 }) {
@@ -677,7 +653,6 @@ function HeartRateChart({
   );
 }
 
-/** The walks either side of a run, shaded where they fall inside the chart. */
 function WalkShades(props: {
   walks: { start: number; end: number }[];
   x: (ms: number) => number;
@@ -700,7 +675,6 @@ function WalkShades(props: {
   });
 }
 
-/** Each matched set as a band from its start to its end, in its exercise's colour. */
 function SetBands(props: {
   sets: WorkoutDetail["sets"];
   x: (ms: number) => number;
@@ -743,7 +717,6 @@ function SetTable({ sets, clock }: { sets: WorkoutDetail["sets"]; clock: (ms: nu
   );
 }
 
-/** One set: its load, when its climb peaked, and how high. */
 function SetRow({ set, clock }: { set: SetView; clock: (ms: number) => string }) {
   const load = set.weight === null ? "Bodyweight" : `${set.weight} ${set.unit}`;
   return (

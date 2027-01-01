@@ -1,6 +1,3 @@
-// The one Strava account, in settings.db. The app's client secret and both tokens are sealed with
-// the SecretBox (AAD "strava_account/strava/<field>") and only opened to talk to Strava.
-
 import { SettingsStore } from "../settings/store";
 
 SettingsStore.register("strava", [
@@ -33,7 +30,6 @@ const ID = "strava";
 
 export type StravaStatus = "ok" | "auth_failed";
 
-/** The account as it can be shown: no secrets. */
 export interface StravaAccount {
   athleteId: number;
   athleteName: string;
@@ -47,7 +43,6 @@ export interface StravaAccount {
 export interface Tokens {
   accessToken: string;
   refreshToken: string;
-  /** When the access token stops working. */
   expireTime: Date;
 }
 
@@ -133,7 +128,6 @@ export class StravaAccounts {
     return this.get() as StravaAccount;
   }
 
-  /** The app and tokens, opened for a request to Strava. */
   credentials(): Credentials | undefined {
     const row = this.store.db
       .query<SealedRow, [string]>("SELECT * FROM strava_account WHERE id = ?")
@@ -150,10 +144,7 @@ export class StravaAccounts {
     };
   }
 
-  /**
-   * Saves refreshed tokens. Strava may hand back a new refresh token, and the old one stops
-   * working once the new one is used, so both are replaced together.
-   */
+  // why: Strava forgets the old refresh token once the new one is used
   saveTokens(tokens: Tokens): void {
     this.store.db
       .query(
@@ -168,7 +159,6 @@ export class StravaAccounts {
       );
   }
 
-  /** A sync went through: the account works. */
   synced(): void {
     this.store.db
       .query(

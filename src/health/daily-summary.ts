@@ -1,9 +1,3 @@
-// Computes one local day's health summary from the raw strap streams and writes it out: the
-// computed tables in health-derived/, then the numbers and a Health block in the daily note.
-//
-// A date's summary covers the night that ended that morning (searched from 6 pm the evening
-// before to 2 pm) and the activity of the calendar day itself, midnight to midnight.
-
 import { parseLiftingLog } from "../vault/lifting";
 import { localDate, localTime } from "../vault/time";
 import type { Vault } from "../vault/vault";
@@ -55,10 +49,9 @@ import type { RawStore, Row } from "./raw-store";
 import { type DaySummary, frontmatter, healthBlock, syncLine } from "./render";
 import { counted, type ReviewedWorkout, reviewFor, reviewWorkouts } from "./reviews";
 
-/** Bump when a calculation changes, so old rows can be told apart and rebuilt. */
+// why: bump when a calculation changes, so old rows are rebuilt
 export const ALGO_VERSION = "16";
 
-/** Strava runs, as strava-cache.db holds them (see src/strava/cache.ts). */
 export interface RunSource {
   between(
     from: number,
@@ -73,7 +66,6 @@ export interface RunSource {
 
 const noRuns: RunSource = { between: () => [] };
 
-/** How far either way to look for a night with resting HR when there is no recent one. */
 const NEAREST_NIGHT_DAYS = 7;
 
 export class DailySummary {
@@ -90,10 +82,6 @@ export class DailySummary {
     this.params = new ParamsStore(derived.root);
   }
 
-  /**
-   * Compute and write `date`. Resolves to the summary, or null when there was no data; today's
-   * note still gets a Health block then, saying when data last arrived.
-   */
   async run(date: string): Promise<DaySummary | null> {
     const summary = await this.compute(date);
     const synced = await this.synced(date);
@@ -147,7 +135,6 @@ export class DailySummary {
     };
   }
 
-  /** The day's workouts with your reviews applied, and the note's lifting log joined to them. */
   private async reviewed(
     date: string,
     day: DayMetrics,
@@ -158,7 +145,6 @@ export class DailySummary {
       span: { start: this.at(date, r.start), end: this.at(date, r.end) },
       kind: r.kind,
     }));
-    // A workout you dismissed can't take the day's lifting log.
     const kept = day.workouts.filter((w) => reviewFor(w, reviews)?.kind !== "none");
     const lifting = liftingDay(
       parseLiftingLog(note?.body ?? ""),
@@ -177,7 +163,6 @@ export class DailySummary {
     return { workouts, lifting };
   }
 
-  /** Load through `date`: the stored days before it, then this run's own TRIMP. */
   private async trainingLoad(date: string, day: DayMetrics): Promise<Load> {
     const start = Temporal.PlainDate.from(date);
     const past: (LoadDay | null)[] = [];
@@ -185,12 +170,10 @@ export class DailySummary {
       const row = await this.derived.read("days", start.subtract({ days: back }).toString());
       past.push(row ? toLoadDay(row) : null);
     }
-    // Today's TRIMP is still a running total; see trainingLoad.
     const today = date === localDate(new Date(this.now()), this.timeZone);
     return trainingLoad([...past, { trimp: day.trimp, wornMin: day.wornMin }], today);
   }
 
-  /** VO2max on the last 30 nights' resting HR: the stored nights before, then last night's. */
   private async vo2max(
     date: string,
     night: NightMetrics | null,
@@ -206,14 +189,12 @@ export class DailySummary {
     return vo2max({ maxHrMeasured: profile.maxHrMeasured, sex: profile.sex, restingHrs });
   }
 
-  /** Midnight to midnight on `date`, or to now for today: calories are a running total. */
   private daySpan(date: string): Span {
     const midnight = Temporal.PlainDate.from(date).toZonedDateTime(this.timeZone);
     const end = midnight.add({ days: 1 }).epochMilliseconds;
     return { start: midnight.epochMilliseconds, end: Math.min(this.now(), end) };
   }
 
-  /** Runs that start on `date`, local midnight to midnight. */
   private dayRuns(date: string): RecordedRun[] {
     const next = Temporal.PlainDate.from(date).add({ days: 1 }).toString();
     return this.runs.between(this.at(date, "00:00"), this.at(next, "00:00")).map((run) => ({
@@ -224,14 +205,12 @@ export class DailySummary {
     }));
   }
 
-  /** A local HH:MM on `date` as epoch ms. */
   private at(date: string, time: string): number {
     return Temporal.PlainDate.from(date)
       .toPlainDateTime(Temporal.PlainTime.from(time))
       .toZonedDateTime(this.timeZone).epochMilliseconds;
   }
 
-  /** The night that ended on `date`'s morning as stage features, for fit-stages.ts. */
   async features(date: string): Promise<EpochFeatures[] | null> {
     return nightFeatures({
       accel: await this.load(date, "accel", -6, 14, toAccel),
@@ -259,11 +238,6 @@ export class DailySummary {
     });
   }
 
-  /**
-   * Resting HR for the day's effort: last night's, else the past week's median. With no nights
-   * before, as on the first day with data, it takes the closest night's, an earlier one first at
-   * the same distance, since a hard day can raise the night after it.
-   */
   private async restingHr(
     date: string,
     night: NightMetrics | null,
@@ -285,7 +259,6 @@ export class DailySummary {
     return null;
   }
 
-  /** A night's resting HR: stored, or computed from the samples when that day hasn't run yet. */
   private async nightRestingHr(date: string): Promise<number | null> {
     const stored = await this.derived.read("nights", date);
     if (typeof stored?.rhr_bpm === "number") {
@@ -294,7 +267,6 @@ export class DailySummary {
     return (await this.night(date, [], DEFAULT_NEED_MIN))?.restingHr ?? null;
   }
 
-  /** Earlier nights from the stored nights table, oldest first. */
   private async history(date: string): Promise<DerivedRow[]> {
     const day = Temporal.PlainDate.from(date);
     const rows: DerivedRow[] = [];
@@ -307,7 +279,6 @@ export class DailySummary {
     return rows;
   }
 
-  /** A stream's rows from `fromHour` to `toHour` local time on `date` (negative = day before). */
   private async load<T>(
     date: string,
     stream: string,
@@ -322,7 +293,6 @@ export class DailySummary {
     return rows.map(convert).filter((v): v is T => v !== null);
   }
 
-  /** The Synced line for today's note; null on other days and before the first upload. */
   private async synced(date: string): Promise<string | null> {
     const now = this.now();
     const sync =
@@ -379,7 +349,6 @@ export class DailySummary {
   }
 }
 
-/** "3 Nov" in `timeZone`. */
 function shortDayMonth(ts: number, timeZone: string): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "short" }).format(ts);
 }
@@ -394,13 +363,11 @@ function toSignals(night: NightMetrics): NightSignals {
   };
 }
 
-/** Base sleep need from Profile.md (sleep_need_h), or the default. */
 function needMinutes(profile: Record<string, unknown> | null): number {
   const hours = profile?.sleep_need_h;
   return typeof hours === "number" && hours > 0 ? hours * 60 : DEFAULT_NEED_MIN;
 }
 
-/** Local clock time as minutes after noon, so a night's times never wrap at midnight. */
 function afterNoon(ts: number, timeZone: string): number {
   const time = Temporal.Instant.fromEpochMilliseconds(ts).toZonedDateTimeISO(timeZone);
   return (time.hour * 60 + time.minute + 720) % 1440;
@@ -545,8 +512,6 @@ function walkRow(w: Walk): DerivedRow {
     avg_hr: w.avgHr,
   };
 }
-
-// ---- raw rows to typed samples (rows with a missing or non-numeric value are skipped) ----
 
 function nums(row: Row, keys: string[]): number[] | null {
   const values = keys.map((k) => row[k]);

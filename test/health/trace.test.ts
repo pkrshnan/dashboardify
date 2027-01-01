@@ -3,10 +3,8 @@ import { clip, heartRateSeries, notWorn, skinTempSeries, stepSeries } from "../.
 
 const START = Date.parse("2026-11-02T00:00:00Z");
 const MIN = 60_000;
-/** The first ten minutes of a day. */
 const DAY = { start: START, end: START + 10 * MIN };
 
-/** `count` samples a second apart from `from`. */
 function seconds<T>(from: number, count: number, value: (i: number) => T) {
   return Array.from({ length: count }, (_, i) => ({ ts: from + i * 1000, ...value(i) }));
 }

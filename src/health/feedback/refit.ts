@@ -1,25 +1,14 @@
-// Re-fit recovery's weights against how you said you felt each morning.
-//
-// Ridge regression pulled toward the current weights: with little data the weights barely move,
-// and only a consistent pattern over many mornings can shift them. Feel is only ever the target
-// here, never an input to recovery, so recovery can't turn into a mirror of your mood.
-// See docs/health-feedback.md.
-
 import type { RecoveryTerms } from "../metrics/recovery";
 import { mean, solveLinear } from "../metrics/stats";
 import { type RecoveryWeights, WEIGHT_KEYS } from "../params";
 
-/** One morning with both a recovery breakdown and a feel rating. */
 export interface RatedNight {
   terms: RecoveryTerms;
   feel: number;
 }
 
-/** No re-fit before this many rated mornings. */
 export const MIN_RATED = 30;
-/** How strongly the current weights hold: worth this many mornings of evidence. */
 export const PRIOR_STRENGTH = 30;
-/** The most any one weight may move in one re-fit. */
 export const MAX_STEP = 0.1;
 
 export type Refit =
@@ -49,11 +38,6 @@ export function refitWeights(nights: RatedNight[], current: RecoveryWeights): Re
   return { status: "fitted", weights: guard(fitted, current), rated };
 }
 
-/**
- * The current weights are in "recovery units"; the fit is in "feel units". Recovery only cares
- * about the weights' ratios, so the prior is the current weights scaled to fit feel as well as
- * they can on their own. Null when they don't predict feel at all (or predict it backwards).
- */
 function priorScale(x: number[][], y: number[], prior: number[]): number | null {
   const predicted = x.map((row) => dot(row, prior));
   const fit = dot(predicted, y);
@@ -61,7 +45,6 @@ function priorScale(x: number[][], y: number[], prior: number[]): number | null 
   return fit > 0 && size > 0 ? fit / size : null;
 }
 
-/** w = (XᵀX + λI)⁻¹ (Xᵀy + λ·prior) */
 function ridge(x: number[][], y: number[], prior: number[]): number[] | null {
   const k = prior.length;
   const a = Array.from({ length: k }, (_, i) =>
@@ -76,16 +59,12 @@ function ridge(x: number[][], y: number[], prior: number[]): number[] | null {
   return solveLinear(a, b);
 }
 
-/**
- * Back to recovery units and inside the guardrails: no negative weights, the same total as now,
- * and no weight more than MAX_STEP from where it was.
- */
 function guard(fitted: number[], current: RecoveryWeights): RecoveryWeights {
   const total = WEIGHT_KEYS.reduce((sum, k) => sum + current[k], 0);
   const positive = fitted.map((w) => Math.max(0, w));
   const sum = positive.reduce((s, w) => s + w, 0) || 1;
   let stepped = positive.map((w) => (w * total) / sum);
-  // Clamping can break the total and rescaling can break the clamp, so alternate until both hold.
+  // why: clamping breaks the total and rescaling breaks the clamp, so alternate
   for (let pass = 0; pass < 50; pass++) {
     stepped = WEIGHT_KEYS.map((k, i) =>
       clamp(stepped[i] ?? 0, Math.max(0, current[k] - MAX_STEP), current[k] + MAX_STEP),
@@ -94,7 +73,6 @@ function guard(fitted: number[], current: RecoveryWeights): RecoveryWeights {
     if (Math.abs(gap) < 1e-9) {
       break;
     }
-    // Spread the gap over the weights that still have room to move that way.
     const free = WEIGHT_KEYS.filter((k, i) =>
       gap > 0
         ? (stepped[i] ?? 0) < current[k] + MAX_STEP

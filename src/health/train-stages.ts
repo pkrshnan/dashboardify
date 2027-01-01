@@ -1,14 +1,3 @@
-// Command line: fit the sleep stage model's HR, movement, HR-cue and transition parts to
-// sleep-lab nights, score it by leaving one subject out against the same fit with scoreEpochs'
-// awake fixed (H12–H14) and against H9's hand-set model, and write
-// src/health/metrics/stage-params.json. Run by hand; nothing on the server calls it.
-//
-//   bun src/health/train-stages.ts DATASET_DIR [OUT]
-//
-// DATASET_DIR is PhysioNet sleep-accel 1.0.0 unzipped (Walch 2019, ODC-BY 1.0): the folder
-// holding labels/, motion/ and heart_rate/. Download it yourself; it isn't checked in.
-// See docs/health-metrics.md.
-
 import { EPOCH_MS } from "./metrics/sleep-epochs";
 import {
   type SleepStage,
@@ -32,11 +21,8 @@ import { HAND_SET_MODEL } from "./staging/hand-set";
 import { type LabelledNight, loadNight, subjects } from "./staging/walch";
 
 const DEFAULT_OUT = "src/health/metrics/stage-params.json";
-/** A night with HR in fewer epochs than this is mostly a recording gap; it is left out. */
 const MIN_HR_COVERAGE = 0.8;
-/** Plausibility bounds come from held-out nights at least this long asleep, like a real night. */
 const BOUNDS_MIN_ASLEEP_MIN = 300;
-/** While fitting a fold, plausibility doesn't matter. */
 const OPEN_BOUNDS: Record<SleepStage, number[]> = { light: [0, 1], deep: [0, 1], rem: [0, 1] };
 
 async function main(args: string[]): Promise<void> {
@@ -93,7 +79,6 @@ function provenance(nights: LabelledNight[]): StageParams["provenance"] {
 const pct = (v: number) => `${Math.round(100 * v)}%`;
 const two = (v: number) => v.toFixed(2);
 
-/** One row per model, pooled over every held-out epoch, then wake bouts against the lab's. */
 function report(models: Record<string, HeldOutNight[]>): string {
   const row = (name: string, s: Scores) =>
     [
@@ -129,7 +114,6 @@ function report(models: Record<string, HeldOutNight[]>): string {
   ].join("\n");
 }
 
-/** Wake bouts per night between first and last sleep, each model's and the lab's. */
 function boutTable(models: Record<string, HeldOutNight[]>): string {
   const line = (
     name: string,
@@ -146,7 +130,6 @@ function boutTable(models: Record<string, HeldOutNight[]>): string {
   ].join("\n");
 }
 
-/** Each held-out night's predicted shares against the lab's. */
 function nightTable(nights: HeldOutNight[]): string {
   return nights
     .map((n) => {

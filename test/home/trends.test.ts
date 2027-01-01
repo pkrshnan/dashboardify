@@ -10,7 +10,6 @@ const hrv: MetricDef = {
   format: "int",
 };
 
-/** 60 baseline days alternating base ± sd (so the SD is exactly sd), then 7 days at `recent`. */
 function series(base: number, sd: number, recent: number): number[] {
   const baseline = Array.from({ length: 60 }, (_, i) => (i % 2 === 0 ? base + sd : base - sd));
   return [...baseline, ...Array(7).fill(recent)];
@@ -73,7 +72,6 @@ describe("trend", () => {
 
     const t = trend(steps, [...series(8000, 1000, 9840), 120], "2026-11-04");
 
-    // 9,840 against 8,000; counting the 120 would make it +5%.
     expect(t.delta).toBe("+23%");
   });
 

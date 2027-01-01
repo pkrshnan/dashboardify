@@ -1,7 +1,3 @@
-// Keeps strava-cache.db in step with Strava. Every 30 minutes it lists your activities from two
-// days before the newest cached run, so late uploads, edits and deletions in that window are
-// seen; the first pass goes back 90 days. Strava has no webhook we can receive on the tailnet.
-
 import { localDate } from "../vault/time";
 import type { StravaAccounts } from "./account";
 import type { Run, RunCache } from "./cache";
@@ -12,10 +8,8 @@ const POLL_MS = 30 * 60_000;
 const MAX_BACKOFF_MS = 6 * 60 * 60_000;
 const OVERLAP_MS = 2 * DAY_MS;
 const FIRST_MS = 90 * DAY_MS;
-/** Strava's largest page. */
 const PAGE = 200;
 
-/** Running on foot, outdoors or on a treadmill. */
 const RUN_TYPES = new Set(["Run", "TrailRun", "VirtualRun"]);
 
 export interface SyncDeps {
@@ -23,13 +17,11 @@ export interface SyncDeps {
   cache: RunCache;
   client: Pick<StravaClient, "get">;
   timeZone: string;
-  /** Local dates (YYYY-MM-DD) whose runs changed, oldest first, to recompute. */
   onChanged: (dates: string[]) => void;
   now?: () => number;
   log?: (message: string) => void;
 }
 
-/** The parts of Strava's SummaryActivity this reads. */
 interface Activity {
   id: number;
   name: string;
@@ -62,7 +54,6 @@ export class StravaSync {
     clearInterval(this.timer);
   }
 
-  /** One pass. Overlapping calls share the pass already running. */
   tick(): Promise<void> {
     this.running ??= this.pass().finally(() => {
       this.running = undefined;
@@ -72,9 +63,7 @@ export class StravaSync {
 
   private async pass(): Promise<void> {
     const account = this.deps.accounts.get();
-    // Disconnected, or connected as someone else: their runs no longer apply.
     this.changed(this.deps.cache.keepOnly(account?.athleteId));
-    // A refused token stops polling until you connect again.
     if (!account || account.status === "auth_failed") {
       return;
     }
@@ -99,7 +88,6 @@ export class StravaSync {
     }
   }
 
-  /** Every run that starts from `from` on, across pages. */
   private async list(from: number): Promise<Run[]> {
     const runs: Run[] = [];
     for (let page = 1; ; page++) {

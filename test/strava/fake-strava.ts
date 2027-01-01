@@ -1,6 +1,3 @@
-// Strava's OAuth and v3 API in memory. It hands out a new refresh token on every refresh and
-// forgets the old one, as Strava may, and answers 401 to anything stale.
-
 export interface FakeActivity {
   id: number;
   name: string;
@@ -15,17 +12,12 @@ export interface FakeActivity {
 export class FakeStrava {
   readonly clientId = "12345";
   readonly clientSecret = "app-secret";
-  /** The code the approval page sends back. */
   readonly code = "approved-code";
   readonly athlete = { id: 777, firstname: "Pat", lastname: "Runner" };
-  /** Every request, as "METHOD /path". */
   readonly requests: string[] = [];
-  /** Seconds since the epoch, for `expires_at`. */
   now = 1_800_000_000;
-  /** When set, every request fails with this status. */
   status?: number;
   deauthorized = false;
-  /** Your activities, as the list endpoint returns them. */
   activities: FakeActivity[] = [];
   private serial = 0;
   private refreshToken = "";
@@ -60,18 +52,15 @@ export class FakeStrava {
     return new Response("", { status: 404 });
   };
 
-  /** Makes the current access token stop working before it says it expires. */
   revokeAccess(): void {
     this.accessToken = "revoked";
   }
 
-  /** Makes the stored refresh token stop working, as when you revoke the app on strava.com. */
   revokeAll(): void {
     this.revokeAccess();
     this.refreshToken = "revoked";
   }
 
-  /** Adds an activity starting at an ISO time; returns it for later edits. */
   addActivity(start: string, minutes: number, extra: Partial<FakeActivity> = {}): FakeActivity {
     const activity: FakeActivity = {
       id: 1000 + this.activities.length,
@@ -88,7 +77,6 @@ export class FakeStrava {
     return activity;
   }
 
-  /** Newest first, as Strava pages them, after `after` (seconds). */
   private list(params: URLSearchParams): FakeActivity[] {
     const after = Number(params.get("after") ?? 0) * 1000;
     const perPage = Number(params.get("per_page") ?? 30);

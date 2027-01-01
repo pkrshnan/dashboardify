@@ -7,7 +7,6 @@ const ORIGIN = "https://dash.example.ts.net";
 
 type Handler = (event: Record<string, unknown>) => void;
 
-/** Runs sw.js against a fake worker scope and records what it does. */
 interface FakeWindow {
   postMessage: (m: unknown) => void;
   focus: () => Promise<FakeWindow | undefined>;
@@ -39,7 +38,6 @@ function worker(windows: FakeWindow[] = []) {
   };
   new Function("self", SOURCE)(scope);
 
-  /** Fires an event and waits for what it handed to waitUntil. */
   async function fire(type: string, event: Record<string, unknown>) {
     let pending: Promise<unknown> = Promise.resolve();
     handlers.get(type)?.({ ...event, waitUntil: (p: Promise<unknown>) => (pending = p) });
@@ -109,7 +107,6 @@ describe("service worker", () => {
     expect(sw.opened).toEqual([`${ORIGIN}/#/?event=events%2Fabc`]);
   });
 
-  /** An open app window that records what the worker asks of it, in order. */
   function openWindow(navigable: boolean) {
     const calls: string[] = [];
     const win: FakeWindow = {

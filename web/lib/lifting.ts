@@ -1,7 +1,3 @@
-// The Lifting page's rules, kept out of the components so they can be tested without a DOM:
-// grouping exercises by the day you last did them, searching, the labels, and the geometry of the
-// weight and reps charts. docs/lifting.md has the page.
-
 import { groupsText, round, setRuns } from "../../src/lifting/log-edit";
 import type { ExerciseView, SessionView, WorkSetView } from "../api";
 
@@ -12,12 +8,10 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 export interface DayGroup {
   date: string;
-  /** "Thu 12 Nov" */
   label: string;
   exercises: ExerciseView[];
 }
 
-/** Each exercise under the day it was last done, newest day first. */
 export function byLastDay(exercises: ExerciseView[]): DayGroup[] {
   const groups = new Map<string, ExerciseView[]>();
   for (const e of exercises) {
@@ -29,7 +23,6 @@ export function byLastDay(exercises: ExerciseView[]): DayGroup[] {
     .map(([date, list]) => ({ date, label: weekdayLabel(date), exercises: list }));
 }
 
-/** By title or alias, ignoring case. */
 export function matching(exercises: ExerciseView[], query: string): ExerciseView[] {
   const q = query.trim().toLowerCase();
   if (q === "") {
@@ -38,7 +31,6 @@ export function matching(exercises: ExerciseView[], query: string): ExerciseView
   return exercises.filter((e) => [e.title, ...e.aliases].some((n) => n.toLowerCase().includes(q)));
 }
 
-/** "2026-11-12" → "Thu 12 Nov" */
 export function weekdayLabel(date: string): string {
   const day = new Date(`${date}T12:00:00Z`);
   if (Number.isNaN(day.getTime())) {
@@ -47,7 +39,6 @@ export function weekdayLabel(date: string): string {
   return `${DAYS[(day.getUTCDay() + 6) % 7]} ${dayMonth(date)}`;
 }
 
-/** "2026-11-08" → "8 Nov" */
 export function dayMonth(date: string): string {
   const [, month, day] = date.split("-").map(Number);
   return `${day} ${MONTHS[(month ?? 1) - 1]}`;
@@ -58,7 +49,6 @@ export interface RunText {
   warmUp: boolean;
 }
 
-/** Each run of sets at one weight: "80 lb, 2x11, 1x10", warm-ups marked so they can be dimmed. */
 export function runTexts(sets: WorkSetView[], unit: string): RunText[] {
   return setRuns(sets).map((run) => ({
     text:
@@ -67,7 +57,6 @@ export function runTexts(sets: WorkSetView[], unit: string): RunText[] {
   }));
 }
 
-/** The working sets only, as one line: "80 lb, 3x10". */
 export function workingText(sets: WorkSetView[], unit: string): string {
   return runTexts(
     sets.filter((s) => !s.warmUp),
@@ -84,7 +73,6 @@ const WHY: Record<string, string> = {
   break: "It's been a while, so repeat your last session.",
 };
 
-/** The next session's weight, or its reps for bodyweight, and why it's suggested. */
 export function nextTarget(
   exercise: Pick<ExerciseView, "next" | "unit">,
 ): { value: string; note: string; why: string } | null {
@@ -105,9 +93,7 @@ export function nextTarget(
 }
 
 export interface SetLine {
-  /** "Set 1", or "Warm-up 1". */
   name: string;
-  /** "205 lb × 6" */
   text: string;
   warmUp: boolean;
 }
@@ -127,12 +113,10 @@ export function progressLabel(progress: SessionView["progress"]): string {
   return labels[progress];
 }
 
-/** "2:05" */
 export function restLabel(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/** The sessions in the chart's range, oldest first. `sessions` come newest first. */
 export function inRange(sessions: SessionView[], range: ChartRange, today: string): SessionView[] {
   const days = { "3m": 92, "1y": 366, all: Number.POSITIVE_INFINITY }[range];
   const from = Date.parse(`${today}T00:00:00Z`) - days * 86_400_000;
@@ -142,26 +126,20 @@ export function inRange(sessions: SessionView[], range: ChartRange, today: strin
 export interface Plot {
   width: number;
   height: number;
-  /** Left margin for the y labels. */
   left: number;
-  /** Bottom margin for the month labels. */
   bottom: number;
 }
 
-/** About the size each chart is drawn on desktop, so its labels stay readable. */
 export const PLOT: Plot = { width: 420, height: 180, left: 34, bottom: 22 };
 
 export interface WeightChart {
-  /** The top weight as steps. */
   steps: string;
-  /** The est. 1RM as a polyline's points. */
   estimate: string;
   dots: { x: number; y: number; heaviest: boolean }[];
   ticks: { y: number; label: string }[];
   months: { x: number; label: string }[];
 }
 
-/** Top weight as steps and est. 1RM as a line, on one scale; null for bodyweight. */
 export function weightChart(sessions: SessionView[], plot = PLOT): WeightChart | null {
   const weighted = sessions.filter((s) => s.topWeight !== null);
   if (weighted.length === 0) {
@@ -204,7 +182,6 @@ export interface EstimateChart {
   last: number;
 }
 
-/** The estimated one-rep max over a 600 × 100 box; null under two sessions with a weight. */
 export function estimateChart(sessions: SessionView[]): EstimateChart | null {
   const known = sessions.filter((s) => s.est1rm !== null);
   const [first] = known;
@@ -235,12 +212,10 @@ export function estimateChart(sessions: SessionView[]): EstimateChart | null {
 export interface RepsChart {
   bars: { x: number; y: number; width: number; height: number; shade: number }[];
   groups: { x: number; label: string }[];
-  /** Dividers between weights. */
   dividers: number[];
   months: { x: number; label: string }[];
 }
 
-/** Reps at the top weight per session, grouped by weight, so the saw of double progression shows. */
 export function repsChart(sessions: SessionView[], unit: string, plot = PLOT): RepsChart | null {
   if (sessions.length === 0) {
     return null;
@@ -250,7 +225,6 @@ export function repsChart(sessions: SessionView[], unit: string, plot = PLOT): R
   const floor = plot.height - plot.bottom;
   const x = timeScale(sessions, plot);
   const runs = weightRuns(sessions);
-  // Narrower bars as more sessions share the width; a year of them still don't touch.
   const width = Math.max(3, Math.min(22, ((plot.width - plot.left) / sessions.length) * 0.6));
   const bars = sessions.map((s, i) => {
     const height = ((totals[i] ?? 0) / top) * (floor - 18);
@@ -281,7 +255,6 @@ function weightRuns(sessions: SessionView[]) {
   return runs;
 }
 
-/** Values to y, with a little room above and below. */
 function scale(min: number, max: number, plot: Plot): (v: number) => number {
   const pad = Math.max((max - min) * 0.15, 2);
   const lo = min - pad;
@@ -290,7 +263,6 @@ function scale(min: number, max: number, plot: Plot): (v: number) => number {
   return (v) => floor - ((v - lo) / (hi - lo)) * (floor - 8);
 }
 
-/** Dates to x across the plot; one session sits in the middle. */
 function timeScale(sessions: SessionView[], plot: Plot): (date: string) => number {
   const times = sessions.map((s) => Date.parse(`${s.date}T00:00:00Z`));
   const first = Math.min(...times);

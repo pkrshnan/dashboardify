@@ -1,5 +1,3 @@
-// The tuning report: what the re-fit found, in plain words, with the numbers behind it.
-
 import { type RecoveryWeights, WEIGHT_KEYS } from "../params";
 import { type HeldOut, MAX_DAY_SHIFT, MIN_GAIN, type Shift } from "./backtest";
 import { MIN_RATED, type Refit } from "./refit";

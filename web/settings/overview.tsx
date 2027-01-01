@@ -1,6 +1,3 @@
-// Settings at a glance: what each section is set to, with a link to change it. Each panel loads on
-// its own, so one that fails leaves the rest readable.
-
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import {
@@ -32,7 +29,6 @@ export function Overview(props: SectionProps) {
   );
 }
 
-/** Loaded once; null until then, and `failed` when the server can't say. */
 function useLoaded<T>(load: (token: Token) => Promise<T>, props: SectionProps) {
   const { token, onUnauthorized } = props;
   const [loaded, setLoaded] = useState<T | null>(null);

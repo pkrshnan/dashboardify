@@ -1,22 +1,15 @@
-// readwise-cache.db: what the sync has learnt about your reading, per local day. Derived and
-// disposable: deleting the file makes the next sync fetch it all again.
-
 import { Database } from "bun:sqlite";
 import { chmod, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-/** Bump when a table changes; an older file is dropped and refilled by the next sync. */
 const SCHEMA_VERSION = 2;
 
 export interface ReadingDay {
-  /** Seconds in Readwise Books; absent when Books said nothing for the day. */
   booksSeconds?: number;
   highlights: number;
-  /** Changes whenever any of the above does, for the facts' cache. */
   version: number;
 }
 
-/** A book on the Books shelf. Dates are local YYYY-MM-DD. */
 export interface CachedBook {
   id: number;
   title: string;
@@ -52,7 +45,7 @@ export class ReadingCache {
     const path = join(dataPath, "readwise-cache.db");
     const db = new Database(path, { create: true, strict: true });
     await chmod(path, 0o600);
-    // `readwise sync` writes from another process while the server may be mid-pass.
+    // why: `readwise sync` writes from another process while the server may be mid-pass
     db.run("PRAGMA busy_timeout = 5000");
     db.run("PRAGMA journal_mode = WAL");
     const version = db.query<{ user_version: number }, []>("PRAGMA user_version").get();
@@ -108,7 +101,6 @@ export class ReadingCache {
     };
   }
 
-  /** Books' seconds for a day; true when it changed. */
   setBooks(date: string, seconds: number): boolean {
     const current = this.day(date);
     if (current?.booksSeconds === seconds) {
@@ -124,7 +116,6 @@ export class ReadingCache {
     return true;
   }
 
-  /** Puts a highlight on `date`, or drops it with null. Returns the dates whose count changed. */
   setHighlight(id: number, date: string | null): string[] {
     const old = this.db
       .query<{ date: string }, [number]>("SELECT date FROM highlights WHERE id = ?")
@@ -148,7 +139,6 @@ export class ReadingCache {
     return dates;
   }
 
-  /** Saves a book as Books now has it; a deleted one is dropped. */
   putBook(book: CachedBook): void {
     if (book.status === "deleted") {
       this.db.query("DELETE FROM books WHERE id = ?").run(book.id);
@@ -174,7 +164,6 @@ export class ReadingCache {
       );
   }
 
-  /** Books finished in `year`, most recent first. */
   finishedIn(year: number): CachedBook[] {
     return this.db
       .query<BookRow, [string, string]>(
@@ -184,7 +173,6 @@ export class ReadingCache {
       .map(toBook);
   }
 
-  /** Books you are reading now, the one started last first. */
   reading(): CachedBook[] {
     return this.db
       .query<BookRow, []>(
@@ -194,7 +182,6 @@ export class ReadingCache {
       .map(toBook);
   }
 
-  /** The year's goal, in books. */
   goal(year: number): number | undefined {
     return (
       this.db.query<{ books: number }, [number]>("SELECT books FROM goals WHERE year = ?").get(year)
@@ -214,7 +201,6 @@ export class ReadingCache {
     }
   }
 
-  /** Seconds read in each month of `year`, January first, and the days with any reading. */
   yearTime(year: number): { monthSeconds: number[]; readingDays: number } {
     const rows = this.db
       .query<{ month: string; seconds: number; days: number }, [string, string]>(
@@ -232,7 +218,6 @@ export class ReadingCache {
     return { monthSeconds, readingDays };
   }
 
-  /** What is cached, for `readwise status`. */
   counts(): { books: Record<string, number>; daysRead: number; highlights: number } {
     const books = Object.fromEntries(
       this.db
@@ -267,14 +252,13 @@ export class ReadingCache {
       .run(name, value);
   }
 
-  /** Forgets everything, for a disconnected account. True if there was anything. */
   clear(): boolean {
     const had = this.db
       .query<{ n: number }, []>(
         "SELECT (SELECT COUNT(*) FROM cursors) + (SELECT COUNT(*) FROM days) + (SELECT COUNT(*) FROM books) AS n",
       )
       .get();
-    // Checked every minute while disconnected, so an empty cache isn't rewritten each time.
+    // why: called every minute while disconnected, so skip rewriting an empty cache
     if (!had?.n) {
       return false;
     }
@@ -284,7 +268,6 @@ export class ReadingCache {
     return (had?.n ?? 0) > 0;
   }
 
-  /** Marks a day changed, making its row if needed. */
   private touch(date: string): void {
     this.db
       .query(
@@ -294,7 +277,6 @@ export class ReadingCache {
       .run(date, this.stamp(this.day(date)));
   }
 
-  /** A version newer than the day's last, even within one millisecond. */
   private stamp(current: ReadingDay | undefined): number {
     return Math.max(this.now(), (current?.version ?? 0) + 1);
   }
@@ -313,7 +295,6 @@ function toBook(row: BookRow): CachedBook {
   };
 }
 
-/** The cache as the habit facts read it: nothing at all until Readwise is connected. */
 export function readingSource(
   accounts: { get(): unknown },
   cache: ReadingCache,

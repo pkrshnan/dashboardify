@@ -1,7 +1,3 @@
-// The lifting logs in the vault's daily notes: reading every exercise's history, and writing one
-// exercise of a day's log from the log screen. A note is parsed again only when it changes, so
-// reading the history stays cheap as the notes pile up.
-
 import { createHash } from "node:crypto";
 import { basename } from "node:path";
 import { type Exercise, LIFTING_SECTION, parseLiftingLog, type WeightUnit } from "../vault/lifting";
@@ -12,14 +8,10 @@ import { type DayLog, type ExerciseHistory, exerciseHistories, type WorkSet } fr
 import { removeExercise, replaceExercise } from "./log-edit";
 
 export interface DayLift extends DayLog {
-  /**
-   * A hash of the day's `## Workouts`, not the whole note, so the health summary rewriting its
-   * block doesn't make a log screen's next save stale.
-   */
+  // why: hashes ## Workouts only, so the health block doesn't make a save stale
   etag: string;
 }
 
-/** The day's log changed since the etag was read. */
 export class StaleLog extends Error {}
 
 export class LiftingStore {
@@ -27,7 +19,6 @@ export class LiftingStore {
 
   constructor(private readonly vault: Vault) {}
 
-  /** Every day with a lifting log, oldest first. */
   async days(): Promise<DayLog[]> {
     const days: DayLog[] = [];
     for (const path of await this.dailyPaths()) {
@@ -39,18 +30,15 @@ export class LiftingStore {
     return days.sort((a, b) => a.date.localeCompare(b.date));
   }
 
-  /** Every exercise's history, the one done most recently first; `titles` as in exerciseHistories. */
   async histories(titles?: ReadonlyMap<string, string>): Promise<ExerciseHistory[]> {
     return exerciseHistories(await this.days(), titles);
   }
 
-  /** One day's log, with the etag a write must send back. */
   async day(date: string): Promise<DayLift> {
     const note = await this.vault.readDaily(date);
     return dayLift(date, note?.body ?? "");
   }
 
-  /** Replaces `title`'s sets in the day's log, adding the exercise when it isn't there. */
   putExercise(
     date: string,
     title: string,
@@ -61,7 +49,6 @@ export class LiftingStore {
     return this.editDay(date, etag, (body) => replaceExercise(body, title, unit, sets));
   }
 
-  /** Takes `title` and its lines out of the day's log. */
   removeExercise(date: string, title: string, etag?: string): Promise<DayLift> {
     return this.editDay(date, etag, (body) => removeExercise(body, title));
   }

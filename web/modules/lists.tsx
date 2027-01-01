@@ -1,8 +1,3 @@
-// Lists, at `#/lists/<list>`: checklists kept as notes in the vault's Lists/ folder
-// (docs/lists.md), with Tasks pinned above them at `#/lists/tasks`, drawn from the home view's
-// tasks. Desktop shows the lists beside the open one, Tasks first; the phone shows the lists at
-// `#/lists` and one list at `#/lists/<list>`. Ticks show at once and reach the vault in order.
-
 import type { JSX, RefObject } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import {
@@ -59,7 +54,6 @@ export const lists: Module = {
 function ListsPage({ params, home }: PageProps) {
   const { isPhone } = useApp();
   const { all, reload } = useAllLists();
-  // Tasks waits for the home view, which the shell loads for every page.
   const tasks = home ? taskList(home.view) : null;
   const slug = params.list ?? (isPhone ? undefined : TASKS_SLUG);
   const open = slug === TASKS_SLUG ? tasks : all?.find((list) => list.slug === slug);
@@ -89,7 +83,6 @@ function ListsPage({ params, home }: PageProps) {
   );
 }
 
-/** "Three tasks left.", or "Seven left on Shopping." for a list. */
 function listWords(list: ListView | null): string {
   if (!list) {
     return "Lists";
@@ -102,7 +95,6 @@ function listWords(list: ListView | null): string {
     : `${countWord(list.openCount)} left on ${list.title}.`;
 }
 
-/** Every list's title and what's left, reloaded after a change to one of them. */
 function useAllLists() {
   const { token, onUnauthorized } = useApp();
   const [all, setAll] = useState<ListView[] | null>(null);
@@ -121,7 +113,6 @@ function useAllLists() {
   return { all, reload };
 }
 
-/** Tasks, pinned above a line, then the lists in title order. */
 function ListIndex(props: {
   pinned: ListView | null;
   all: ListView[] | null;
@@ -149,7 +140,6 @@ function ListIndex(props: {
           </>
         )}
         {all?.length === 0 && <p class="muted">No lists yet.</p>}
-        {/* A note that would take Tasks' address is shadowed by it. */}
         {all?.filter((list) => list.slug !== TASKS_SLUG).map(link)}
       </nav>
       <NewList onCreated={props.onCreated} />
@@ -157,7 +147,6 @@ function ListIndex(props: {
   );
 }
 
-/** "New list", then a name; Return makes the note and opens it. */
 function NewList({ onCreated }: { onCreated: () => void }) {
   const { token } = useApp();
   const [open, setOpen] = useState(false);
@@ -194,7 +183,6 @@ function ListScreen(props: { slug: string; back?: boolean; onChanged: () => void
   const { token } = useApp();
   const { list, error, load } = useList(props.slug);
   const root = useRef<HTMLElement>(null);
-  // After a change, the index's counts move too.
   const changed = async () => {
     await load();
     props.onChanged();
@@ -232,15 +220,9 @@ function ListScreen(props: { slug: string; back?: boolean; onChanged: () => void
   );
 }
 
-/**
- * Tasks, from the home view: ticking completes a task (a repeat puts the next one in place) and
- * unticking reopens it. Tasks aren't one note, so there is nothing to move them between or clear:
- * no handles and no "Clear done items". Rescheduling is the task panel's job.
- */
 function TaskScreen(props: { home: LoadedHome; back: boolean }) {
   const { token } = useApp();
   const root = useRef<HTMLElement>(null);
-  // A done task leaves the home view, so the ones ticked here are kept to show under Done.
   const [doneHere, setDoneHere] = useState(new Map<string, ListItemView>());
   const send = async (item: ListItemView, done: boolean) => {
     await (done ? completeTask : reopenTask)(token, item.name);
@@ -261,7 +243,6 @@ function TaskScreen(props: { home: LoadedHome; back: boolean }) {
   );
 }
 
-/** A list's heading, add box, open items by section and Done; a note's list and Tasks share it. */
 function ListBody(props: {
   list: ListView;
   root: RefObject<HTMLElement>;
@@ -270,7 +251,6 @@ function ListBody(props: {
   onTick: (item: ListItemView, done: boolean) => void;
   drag?: Drag | null;
   grip?: Grip;
-  /** Absent for Tasks, which has no done lines to clear. */
   onClear?: () => Promise<void>;
 }) {
   const { list, drag = null } = props;
@@ -305,7 +285,6 @@ function ListBody(props: {
   );
 }
 
-/** Moves to the vault. Each shows at once and lasts until the reload after it. */
 function useMove(token: Token, changed: () => Promise<void>) {
   const [moving, setMoving] = useState<{ name: string; to: string } | null>(null);
   const move = async (item: ListItemView, to: string) => {
@@ -320,12 +299,10 @@ function useMove(token: Token, changed: () => Promise<void>) {
   return { moving, move };
 }
 
-/** A heading and its open items; while dragging, a place to drop, lit when the pointer is over. */
 function OpenSection(props: {
   section: Section;
   drag: Drag | null;
   onTick: (item: ListItemView, done: boolean) => void;
-  /** Absent when the list has no headings, so nowhere to move to, and for Tasks. */
   grip?: Grip;
 }) {
   const { section, drag, grip } = props;
@@ -335,7 +312,7 @@ function OpenSection(props: {
     const to = grip && stepSection(grip.titles, section.title, by);
     if (grip && to != null) {
       grip.move(item, to);
-      // The row is drawn again under its new heading; keep the keyboard on its handle.
+      // why: the row is drawn again under its new heading
       requestAnimationFrame(() => focusGrip(grip.root.current, item.name));
     }
   };
@@ -361,7 +338,6 @@ function OpenSection(props: {
   );
 }
 
-/** The dragged item's name, held beside the pointer. */
 function DragGhost({ drag }: { drag: Drag }) {
   return (
     <div class="list-ghost" style={{ left: `${drag.x}px`, top: `${drag.y}px` }} aria-hidden="true">
@@ -384,18 +360,12 @@ interface Grip {
 
 interface Drag {
   item: ListItemView;
-  /** The section it started in, and the one under the pointer. */
   from: string;
   over: string | null;
   x: number;
   y: number;
 }
 
-/**
- * Dragging an item by its handle onto another section. The handle keeps the pointer, so a
- * finger can't scroll the page instead; near the window's top or bottom the page scrolls itself
- * to reach sections out of view.
- */
 function useItemDrag(
   root: RefObject<HTMLElement>,
   onDrop: (item: ListItemView, section: string) => void,
@@ -422,7 +392,7 @@ function useItemDrag(
       frame = requestAnimationFrame(scroll);
     };
     follow(handle, {
-      // A few pixels of wobble is still a tap.
+      // why: a few pixels of wobble is still a tap
       begins: (e) => Math.hypot(e.clientX - origin.x, e.clientY - origin.y) >= 4,
       began: () => {
         frame = requestAnimationFrame(scroll);
@@ -444,14 +414,12 @@ function useItemDrag(
   return { drag, start };
 }
 
-/** Pointer moves on a handle that holds the pointer, until it's lifted or the browser cancels. */
 function follow(
   handle: HTMLElement,
   on: {
     begins: (event: PointerEvent) => boolean;
     began: () => void;
     moved: (event: PointerEvent) => void;
-    /** `dropped` is false for a tap or a cancel. */
     ended: (dropped: boolean) => void;
   },
 ) {
@@ -478,7 +446,6 @@ function follow(
   handle.addEventListener("pointercancel", end);
 }
 
-/** The section drawn at height `y`; each carries `data-section`. */
 function sectionUnder(root: HTMLElement | null, y: number): string | null {
   const boxes = [...(root?.querySelectorAll<HTMLElement>("[data-section]") ?? [])];
   return sectionAt(
@@ -490,7 +457,6 @@ function sectionUnder(root: HTMLElement | null, y: number): string | null {
   );
 }
 
-/** One list, loaded and reloaded. */
 function useList(slug: string) {
   const { token, onUnauthorized } = useApp();
   const [list, setList] = useState<ListView | null>(null);
@@ -513,10 +479,6 @@ function useList(slug: string) {
   return { list, error, load };
 }
 
-/**
- * Ticks sent to the vault. Each shows at once and lasts until the reload after it; an item's
- * ticks wait for the one before, so a quick tick and untick arrive in that order.
- */
 function useTicks(
   sendTick: (item: ListItemView, done: boolean) => Promise<unknown>,
   load: () => Promise<void>,
@@ -546,10 +508,9 @@ function withoutKey<T>(map: Map<string, T>, key: string): Map<string, T> {
   return left;
 }
 
-// The menu's value for "New section": a heading can't hold a line break.
+// why: a heading can't hold a line break, so no section has this name
 const NEW_SECTION = "\nnew";
 
-/** What's typed in the add box and where it goes; `submit` sends it. */
 function useAddItems(slug: string, onAdded: () => Promise<void>, focusBox: () => void) {
   const { token } = useApp();
   const [text, setText] = useState("");
@@ -560,7 +521,6 @@ function useAddItems(slug: string, onAdded: () => Promise<void>, focusBox: () =>
   const submit = async (event: Event) => {
     event.preventDefault();
     if (text.trim() === "") {
-      // Return in the section's name: next, what goes in it.
       focusBox();
       return;
     }
@@ -582,10 +542,6 @@ function useAddItems(slug: string, onAdded: () => Promise<void>, focusBox: () =>
   return { text, setText, section, setSection, newSection, setNewSection, target, error, submit };
 }
 
-/**
- * The add box: Return adds what's typed (commas add several) and clears it. Beside it, the
- * section to add to; a new one gets its heading with the first item.
- */
 function AddItems(props: {
   slug: string;
   title: string;
@@ -627,15 +583,10 @@ function AddItems(props: {
   );
 }
 
-/**
- * Tasks' add box: the line goes through the capture parser as a reminder, so "call mum fri"
- * is due Friday. New tasks go to the inbox note.
- */
 function AddTask({ onAdded }: { onAdded: () => Promise<void> }) {
   const { token, isPhone } = useApp();
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
-  // One id per line typed, so a retried send makes one task.
   const requestId = useRef(randomKey());
   const submit = async (event: Event) => {
     event.preventDefault();
@@ -677,7 +628,6 @@ function AddButton() {
   );
 }
 
-/** The section to add to: a pill that opens a small menu of the list's headings. */
 function SectionPick(props: {
   sections: string[];
   value: string;
@@ -691,7 +641,6 @@ function SectionPick(props: {
       choices={[
         { value: "", label: "No section" },
         ...props.sections.map((title) => ({ value: title, label: title })),
-        // "New section…" hands the keyboard to the name box.
         { value: NEW_SECTION, label: "New section…", apart: true, handsOff: true },
       ]}
       onChange={props.onChange}
@@ -699,10 +648,6 @@ function SectionPick(props: {
   );
 }
 
-/**
- * One item: a tap ticks it. Open items have a handle beside them: drag it to another section,
- * or focus it and press the arrow keys.
- */
 function ItemRow(props: {
   item: ListItemView;
   onTick: (item: ListItemView, done: boolean) => void;

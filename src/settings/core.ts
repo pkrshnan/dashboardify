@@ -1,7 +1,3 @@
-// The core settings: one row with the time zone, tasks inbox, tailnet sign-in and where place
-// searches look first. GeneralSettings reads it through a cache that reloads when the database
-// changes, so a write from the CLI or the API is seen on the next request.
-
 import type { Place } from "../places/place";
 import { SettingsStore } from "./store";
 
@@ -31,13 +27,10 @@ SettingsStore.register("core", [
 ]);
 
 export interface StoredSettings {
-  /** IANA zone; unset means the server's own zone. */
   timeZone?: string;
   tasksInbox: string;
-  /** An IP address, or "gateway" for the Docker bridge. */
   tailnetProxy?: string;
   tailnetLogins: string[];
-  /** Place searches look near here first. */
   placesNear?: Place;
   updateTime: string;
 }
@@ -86,7 +79,6 @@ export class GeneralSettings {
     return this.cached;
   }
 
-  /** Writes the given fields; `undefined` for an optional field clears it. */
   update(change: SettingsChange): StoredSettings {
     if (change.timeZone !== undefined) {
       checkTimeZone(change.timeZone, "Settings");
@@ -109,7 +101,6 @@ export class GeneralSettings {
   }
 }
 
-/** Throws with where the bad value came from, e.g. "Settings time zone". */
 export function checkTimeZone(timeZone: string, source: string): void {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone });

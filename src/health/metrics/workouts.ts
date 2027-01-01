@@ -1,8 +1,3 @@
-// Workouts: stretches where HR is well above your own awake baseline, or up while you move, that
-// were either hard or had lifting's spike-and-calm rhythm. Then told apart by how you stepped and
-// moved. The strap gives a step counter and a motion intensity about once a second, far too coarse
-// for reps or individual swings, so this names whole sessions. See docs/health-metrics.md.
-
 import type { MinuteHr } from "./heart-rate";
 import type { SetClimb } from "./sets";
 import { bucket, mean, median, percentile } from "./stats";
@@ -10,43 +5,22 @@ import { reserve, type Sex, strain, trimp } from "./strain";
 import type { Motion, Span } from "./types";
 import { MINUTE_MS } from "./types";
 
-/**
- * Your awake baseline is the 25th percentile of the day's awake minutes: mostly sitting, even on an
- * active day. A minute is active 20 bpm above it, or 8 above it while moving.
- */
 const BASELINE_PERCENTILE = 25;
 const ELEVATED_BPM = 20;
 const MOVING_ELEVATED_BPM = 8;
 const MOVING_MOTION = 0.08;
-/** A cardio workout is hard for part of the time, at half of heart-rate reserve or more. */
 const HARD_RESERVE = 0.5;
 const MIN_HARD_MIN = 5;
-/**
- * Lifting rarely gets that hard. It shows instead as big HR climbs, one a set, that keep coming:
- * at least 2 every 10 minutes. Sitting still has climbs of 10 bpm several times every 10 minutes
- * from ordinary HR swings, but rarely of 25.
- */
 export const BIG_CLIMB_BPM = 25;
 const MIN_CLIMBS_PER_10_MIN = 2;
-/** And enough of them to be a session, not a few stairs: about half an hour of sets. */
 const MIN_CLIMBS = 6;
-/** Rests between sets or games drop HR for a few minutes; longer gaps end the workout. */
 const MAX_REST_MIN = 5;
 const MIN_WORKOUT_MIN = 15;
-/**
- * A strap that isn't moving can't be exercising. High HR from a still strap is an optical glitch,
- * like one seen at 2 am. Awake and sitting is about 0.03.
- */
 const MIN_MEDIAN_MOTION = 0.02;
 
-/**
- * Cadence bands in steps per minute. Brisk walking is 100–130 (Tudor-Locke 2018); running is
- * rarely under 140, even slow. Under 20 is standing in place.
- */
 const RUN_SPM = 140;
 const WALK_SPM = 90;
 const STILL_SPM = 20;
-/** Motion of a burst of play. Brisk walking on the bicep reads 0.25–0.33. */
 const BURST_MOTION = 0.35;
 
 export type WorkoutKind = "running" | "walking" | "volleyball" | "lifting" | "workout";
@@ -58,38 +32,30 @@ export interface Workout {
   minutes: number;
   avgHr: number;
   maxHr: number;
-  /** Steps per minute, median over the workout. */
   cadence: number;
   trimp: number;
   strain: number;
-  /** Null here; dayMetrics fills it in when calories can be worked out. */
   kcal: number | null;
-  /** Runs recorded in Strava only (see runs.ts). */
   distanceMeters?: number;
   stravaId?: number;
 }
 
 export interface WorkoutInput {
   minutes: MinuteHr[];
-  /** The day's HR climbs of 25+ bpm (see climbs in sets.ts). */
   climbs: SetClimb[];
-  /** Steps per minute, keyed by minute start (see stepsPerMinute). */
   steps: Map<number, number>;
   motion: Motion[];
   restingHr: number;
   maxHr: number;
   sex: Sex;
-  /** Time that can't be a workout, such as last night's sleep. */
   exclude: Span[];
 }
 
-/** One minute inside a workout, with what the strap saw. */
 interface Minute extends MinuteHr {
   steps: number;
   motion: number;
 }
 
-/** The day's workouts, oldest first. */
 export function workouts(input: WorkoutInput): Workout[] {
   const minutes = input.minutes.filter((m) => !input.exclude.some((s) => inSpan(m.ts, s)));
   const baseline = percentile(
@@ -105,7 +71,6 @@ export function workouts(input: WorkoutInput): Workout[] {
     steps: input.steps.get(m.ts) ?? 0,
     motion: motion.get(m.ts) ?? 0,
   }));
-  // A minute where a big climb peaks is active too, so a set always belongs to its session.
   const peaks = new Set(input.climbs.map((c) => Math.floor(c.peak / MINUTE_MS) * MINUTE_MS));
   const active = withData.filter(
     (m) =>
@@ -126,16 +91,8 @@ export function workouts(input: WorkoutInput): Workout[] {
   return results;
 }
 
-/**
- * Moving in place, for finding a lifting session the note says happened. Lifting often never lifts
- * HR to a workout's level, but the arm keeps moving between sets while the feet stay put.
- */
 const IN_PLACE_MOTION = 0.06;
 
-/**
- * The longest stretch of moving in place: minutes with motion of 0.06 or more and under 20 steps,
- * joined across rests of up to 5 minutes, at least 15 minutes long. Null when there is none.
- */
 export function movingInPlace(
   motion: Motion[],
   steps: Map<number, number>,
@@ -154,7 +111,6 @@ export function movingInPlace(
     );
 }
 
-/** Active minutes joined across rests of up to 5 minutes. */
 function activeSpans(active: { ts: number }[]): Span[] {
   const spans: Span[] = [];
   for (const m of active) {
@@ -168,11 +124,6 @@ function activeSpans(active: { ts: number }[]): Span[] {
   return spans;
 }
 
-/**
- * HR lags effort both ways: it takes a minute or two to climb, and many more to come back down
- * afterwards, often while you walk away. So a workout runs from its first to its last minute of
- * real effort: hard HR, a burst of movement or a big climb, not for as long as HR stays up.
- */
 function trimToEffort(minutes: Minute[], effort: (m: Minute) => boolean): Minute[] {
   const first = minutes.findIndex(effort);
   let last = minutes.length - 1;
@@ -182,11 +133,6 @@ function trimToEffort(minutes: Minute[], effort: (m: Minute) => boolean): Minute
   return first === -1 ? [] : minutes.slice(first, last + 1);
 }
 
-/**
- * A workout from a candidate stretch, or null when it was neither hard nor lifting. A hard workout
- * is trimmed to its hard minutes and bursts of movement; a climb in the warm-up or the recovery
- * doesn't stretch it. Only failing that is it checked for lifting, trimmed to its climbs too.
- */
 function toWorkout(candidate: Minute[], input: WorkoutInput): Workout | null {
   const hard = (m: Minute) => reserve(m.bpm, input.restingHr, input.maxHr) >= HARD_RESERVE;
   const burst = (m: Minute) => m.motion >= BURST_MOTION;
@@ -202,7 +148,6 @@ function toWorkout(candidate: Minute[], input: WorkoutInput): Workout | null {
     if (workout.kind !== "lifting") {
       return workout;
     }
-    // Hard lifting still has sets that weren't hard, like a warm-up. Their climbs show them.
     const sets = session(widen(candidate, cardio, climbing));
     const widened = sets && describe(sets, true, input);
     return widened?.kind === "lifting" ? widened : workout;
@@ -211,10 +156,6 @@ function toWorkout(candidate: Minute[], input: WorkoutInput): Workout | null {
   return lifting && rhythm(lifting) ? describe(lifting, true, input) : null;
 }
 
-/**
- * The session widened over climbs each within a rest of its edge, as sets go. A climb further out
- * is standing up or walking off afterwards, not a set.
- */
 function widen(candidate: Minute[], s: Session, climbing: (m: Minute) => boolean): Minute[] {
   const rest = MAX_REST_MIN * MINUTE_MS;
   let first = candidate.indexOf(s.inside[0] as Minute);
@@ -242,7 +183,6 @@ interface Session {
   length: number;
 }
 
-/** The trimmed minutes as a session, or null when too short or the strap wasn't moving. */
 function session(inside: Minute[]): Session | null {
   const first = inside[0];
   const last = inside[inside.length - 1];
@@ -272,11 +212,6 @@ function describe(s: Session, rhythm: boolean, input: WorkoutInput): Workout {
   };
 }
 
-/**
- * Running and walking are steady strides. Volleyball is stop-and-go: short shuffles, bursts of
- * hard movement and breaks between rallies. Lifting is standing in place, with HR spiking each set
- * and calming between (`rhythm`).
- */
 export function classify(minutes: Minute[], rhythm: boolean): WorkoutKind {
   const share = (test: (m: Minute) => boolean) =>
     minutes.filter(test).length / Math.max(1, minutes.length);
@@ -296,7 +231,6 @@ export function classify(minutes: Minute[], rhythm: boolean): WorkoutKind {
   return "workout";
 }
 
-/** Mean motion intensity per minute, keyed by minute start. */
 function minuteMotion(samples: Motion[]): Map<number, number> {
   return new Map(
     [...bucket(samples, MINUTE_MS)].map(([key, group]) => [

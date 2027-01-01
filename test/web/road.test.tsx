@@ -22,7 +22,6 @@ const LUNCH = event("Lunch", 12 * 60, 13 * 60);
 const DAY = [GYM, STANDUP, LUNCH];
 const NOW = 9 * 60 + 12;
 
-/** Twelve events, on the hour from 08:00. */
 const PACKED = Array.from({ length: 12 }, (_, i) =>
   event(`E${i}`, (8 + i) * 60, (8 + i) * 60 + 30),
 );

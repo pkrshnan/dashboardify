@@ -14,7 +14,6 @@ import type { ApiRequests } from "./requests";
 const MAX_DAYS = 92;
 const HR_STEP_MS = 15_000;
 const HR_MARGIN_MS = 5 * 60_000;
-/** A walk this close to a Strava run is the same outing (as walks.ts counts it). */
 const OUTING_GAP_MS = 3 * 60_000;
 const LB_PER_KG = 2.20462;
 
@@ -23,13 +22,10 @@ export interface ActivityDeps {
   raw: RawStore;
   vault: Vault;
   timeZone: string;
-  /** Recomputes a local date's health summary, so a review shows straight away. */
   recompute: (date: string) => Promise<unknown>;
-  /** Epoch ms, for cutting today's trace at now. */
   now?: () => number;
 }
 
-/** Workouts, walks, lifting logs and nights from the computed health tables, and reviews. */
 export class ActivityService {
   constructor(private readonly deps: ActivityDeps) {}
 
@@ -135,13 +131,12 @@ export class ActivityService {
       cadence: num(row.cadence_spm),
       strain: num(row.strain),
       calories: typeof row.kcal === "number" ? row.kcal : undefined,
-      // Rows from before Strava have no such columns; null is "not from Strava" too.
+      // why: rows from before Strava have no such columns
       distanceMeters: typeof row.distance_m === "number" ? row.distance_m : undefined,
       stravaActivityId: typeof row.strava_id === "number" ? row.strava_id : undefined,
     };
   }
 
-  /** The stored workout a name points at, or 404. */
   private async find(name: string): Promise<{ date: string; row: DerivedRow }> {
     const match = /^days\/(\d{4}-\d{2}-\d{2})\/workouts\/(\d{2})(\d{2})$/.exec(name ?? "");
     if (!(match && isIsoDate(match[1]))) {
@@ -157,10 +152,6 @@ export class ActivityService {
     return { date, row };
   }
 
-  /**
-   * The workout's span, widened over the walks either side of a Strava run, so its heart rate
-   * shows the whole outing.
-   */
   private async outing(date: string, row: DerivedRow): Promise<{ start: number; end: number }> {
     let start = num(row.start_ts);
     let end = num(row.end_ts);
@@ -183,7 +174,7 @@ export class ActivityService {
   }
 }
 
-/** Rows from before sleep stages (H9) have no stage columns, so those fields stay unset. */
+// why: rows from before sleep stages have no stage columns
 function nightResource(name: string, row: DerivedRow, runs: DerivedRow[]) {
   return {
     name,
@@ -240,7 +231,7 @@ function setResource(row: DerivedRow) {
     warmUp: row.warm_up === 1,
     startTime: typeof row.start_ts === "number" ? iso(row.start_ts) : undefined,
     peakTime: typeof row.peak_ts === "number" ? iso(row.peak_ts) : undefined,
-    // Rows from before motion edges have no end; the peak was the end then.
+    // why: rows from before motion edges have no end
     endTime: endOf(row),
     peakHeartRate: typeof row.peak_hr === "number" ? row.peak_hr : undefined,
   };
@@ -256,7 +247,6 @@ function pounds(row: DerivedRow): number {
   return row.unit === "kg" ? weight * LB_PER_KG : weight;
 }
 
-/** Mean HR every 15 seconds from `start` to `end`; 0 where there were no samples. */
 function every(samples: { ts: number; bpm?: unknown }[], start: number, end: number): number[] {
   const sums = new Map<number, { sum: number; n: number }>();
   for (const s of samples) {

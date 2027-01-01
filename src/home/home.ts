@@ -1,5 +1,3 @@
-// Gathers everything the home screen shows into one HomeView.
-
 import { FactReader, type ReadingSource } from "../habits/facts";
 import { HabitProgress } from "../habits/habit-progress";
 import { HabitStore } from "../habits/habit-store";
@@ -20,16 +18,12 @@ export interface HomeDeps {
   tasks: TaskStore;
   health: HealthHistory;
   calendar: CalendarSource;
-  /** When strap data last arrived. */
   sync: () => Promise<HealthSync | null>;
-  /** The strap's latest battery report. */
   battery: (now: number) => Promise<StrapBattery | null>;
-  /** Habits with their progress; shared with the HabitService. */
   habits: HabitProgress;
   timeZone: string;
 }
 
-/** The home screen's sources, read from the server's stores. */
 export function storeHomeDeps(stores: {
   vault: Vault;
   tasks: TaskStore;
@@ -37,7 +31,6 @@ export function storeHomeDeps(stores: {
   derived: DerivedStore;
   calendar: CalendarSource;
   timeZone: string;
-  /** Readwise, for the reading facts; left out, they stay pending. */
   reading?: ReadingSource;
 }): HomeDeps {
   const { vault, tasks, raw, derived, calendar, timeZone, reading } = stores;
@@ -61,10 +54,6 @@ function calendarSyncView(status: CalendarStatus | undefined): CalendarSyncView 
   return status ? { lastSync: status.lastSyncTime ?? null, hasErrors: status.hasErrors } : null;
 }
 
-/**
- * The home view as of `now`. `asOf`, a YYYY-MM-DD day, ends the health metrics there instead, for
- * the Health page's past nights; one after today is today, since there is no data yet.
- */
 export async function homeView(deps: HomeDeps, now: Date, asOf?: string): Promise<HomeView> {
   const zoned = Temporal.Instant.fromEpochMilliseconds(now.getTime()).toZonedDateTimeISO(
     deps.timeZone,
@@ -121,7 +110,6 @@ function healthSyncView(sync: HealthSync | null, battery: StrapBattery | null) {
   };
 }
 
-/** The habits due today or already done, in Habits.md's order; paused and archived ones aren't. */
 async function todaysHabits(progress: HabitProgress, now: Date): Promise<HomeHabit[]> {
   const today = progress.today(now);
   const { habits } = await progress.all(today, today);

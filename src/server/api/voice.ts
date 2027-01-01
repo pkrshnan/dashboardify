@@ -20,7 +20,6 @@ import { validateMessage } from "./protobuf-validation";
 import type { ApiRequests, CheckinInput } from "./requests";
 import type { TasksService } from "./tasks";
 
-/** Siri's loose text inputs are translated into the resource services here. */
 export class VoiceService {
   constructor(
     private readonly tasks: TasksService,

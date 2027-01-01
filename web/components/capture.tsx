@@ -1,8 +1,3 @@
-// One box for events and reminders (the Main artboard). As you type it highlights the time, the
-// people and the place, says whether the line will be an event or a reminder and why, which
-// calendar it goes on, and which real place "at …" was found as. Return adds it. Until a calendar is connected, Event is off and everything becomes
-// a reminder.
-
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { CaptureKind } from "../../src/capture/parse";
 import type { CaptureHints } from "../../src/home/calendar";
@@ -21,26 +16,20 @@ import {
 import { alpha, CATEGORY, TEXT_2 } from "../lib/colors";
 import { type PlaceResults, usePlaces } from "../lib/use-places";
 
-/** A line just added, shown under the box with Undo. */
 interface Added {
   key: string;
   title: string;
   when: string;
   where: string;
-  /** The calendar's colour for events; undefined for reminders. */
   color?: string;
   result: CaptureResult;
 }
 
 interface Props {
-  /** For looking up the line's place as it is typed. */
   token: Token;
   timeZone: string;
-  /** Writable calendars and the guess's history, or null with no calendar connected. */
   hints: CaptureHints | null;
-  /** On the phone the kind switch moves under the text, next to an Add button. */
   isPhone: boolean;
-  /** Saves the line (the server parses it again) and returns what was made. */
   onAdd: (box: BoxState, shown: Preview, requestId: string) => Promise<CaptureResult>;
   onUndo: (result: CaptureResult) => Promise<void>;
   newRequestId: () => string;
@@ -105,7 +94,6 @@ export function Capture(props: Props) {
   );
 }
 
-/** The line's place, looked up as it is typed, and the preview with the match that will be saved. */
 function useShownPlace(token: Token, box: BoxState, base: Preview | undefined) {
   const query = base?.parse.place;
   const results = usePlaces(token, query ?? "");
@@ -119,7 +107,6 @@ function useShownPlace(token: Token, box: BoxState, base: Preview | undefined) {
   };
 }
 
-/** "📍 Dishoom · 7 Boundary Street, Whitechapel", with the next match a click away. */
 function PlaceLine(props: {
   query: string | undefined;
   results: PlaceResults;
@@ -167,7 +154,6 @@ function PinIcon() {
   );
 }
 
-/** On the phone: the kind switch under the text, with an Add button. */
 function PhoneActions(props: { kindSwitch: preact.ComponentChildren; disabled: boolean }) {
   return (
     <div class="capture-actions">
@@ -180,7 +166,6 @@ function PhoneActions(props: { kindSwitch: preact.ComponentChildren; disabled: b
   );
 }
 
-/** The box takes the calendar's colour while the line reads as an event. */
 function formStyle(color: string | undefined) {
   return color
     ? { borderColor: alpha(color, 0.7), boxShadow: `0 0 0 3px ${alpha(color, 0.16)}` }
@@ -198,7 +183,6 @@ function RetryNote({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-/** Sending a line, the last few added (for Undo), and whether the last try failed. */
 function useAdding({
   onAdd,
   onUndo,
@@ -207,7 +191,7 @@ function useAdding({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [added, setAdded] = useState<Added[]>([]);
-  // Kept across a Retry, so a request that did reach the server isn't added twice.
+  // why: kept across a Retry, so a request that got through isn't added twice
   const requestId = useRef(newRequestId());
 
   const add = async (box: BoxState, shown: Preview): Promise<boolean> => {
@@ -266,18 +250,12 @@ function AddedRow({ row, onUndo }: { row: Added; onUndo: () => void }) {
 interface MirrorProps {
   text: string;
   shown: Preview | undefined;
-  /** The calendar's colour while it reads as an event. */
   color: string | undefined;
   input: { current: HTMLInputElement | null };
   busy: boolean;
   onInput: (text: string) => void;
 }
 
-/**
- * A transparent input over a copy of its text, so phrases can be highlighted as you type. Once
- * the line is wider than the box the input scrolls to keep the caret in view, and the copy has
- * to scroll with it, or the caret drifts off the text and the end of the line can't be seen.
- */
 function Mirror({ text, shown, color, input, busy, onInput }: MirrorProps) {
   const copy = useRef<HTMLDivElement | null>(null);
   useScrollWith(input, copy, text);
@@ -312,11 +290,7 @@ function Mirror({ text, shown, color, input, busy, onInput }: MirrorProps) {
   );
 }
 
-/**
- * Moves `copy` by the input's horizontal scroll. The browser scrolls the input after it lays out
- * the new text, and moving the caret by tap, arrow or the iOS cursor drag scrolls it without an
- * input event, so this follows the input's own scroll events as well as each change of text.
- */
+// why: the browser also scrolls the input without an input event
 function useScrollWith(
   input: { current: HTMLInputElement | null },
   copy: { current: HTMLElement | null },
@@ -349,7 +323,6 @@ function useScrollWith(
   }, [input, copy, text]);
 }
 
-/** Event phrases are filled with the calendar's colour; reminders keep the dashed outline. */
 function markStyle(kind: "when" | "who" | "where" | undefined, color: string | undefined) {
   if (!(kind && color)) {
     return undefined;
@@ -440,7 +413,6 @@ function PreviewLine({
   shown: Preview;
   busy: boolean;
   onCycle: () => void;
-  /** The place line, for events at a place. */
   children?: preact.ComponentChildren;
 }) {
   const title = shown.parse.title;
@@ -471,7 +443,6 @@ function hint(shown: Preview): string {
   return shown.calendar ? "Saving to iCloud…" : "Adding…";
 }
 
-/** Focuses the input when `key` is pressed anywhere outside a text field. */
 function useFocusKey(key: string) {
   const ref = useRef<HTMLInputElement | null>(null);
   useEffect(() => {

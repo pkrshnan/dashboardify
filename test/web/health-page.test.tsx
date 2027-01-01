@@ -30,7 +30,6 @@ afterEach(() => {
   globalThis.fetch = original;
 });
 
-/** GET /v1/home as of a day in November: HRV reads the day's number. */
 function pastHome(day: number) {
   return {
     name: "home",
@@ -74,7 +73,7 @@ function page(query: Record<string, string>, isPhone: boolean) {
   );
 }
 
-// One function for every render, as the shell's is, so a rerender doesn't refetch.
+// why: one function for every render, or a rerender refetches
 const onUnauthorized = () => undefined;
 
 function showPage(query: Record<string, string> = {}, isPhone = false) {

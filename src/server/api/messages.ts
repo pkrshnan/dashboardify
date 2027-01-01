@@ -9,7 +9,6 @@ import { filterItems } from "./filter";
 import { paginate } from "./pagination";
 import type { ApiRequests } from "./requests";
 
-/** Stores local message resources and includes legacy Markdown history. */
 export class MessagesService {
   constructor(private readonly vault: Vault) {}
 

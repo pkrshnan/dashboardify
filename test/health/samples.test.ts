@@ -3,7 +3,6 @@ import { mergeColumns, mergeSamples, type Upload } from "../../src/health/sample
 
 const T0 = Date.parse("2026-11-02T00:00:00Z");
 
-/** An upload for one day: a header after `ts`, and one row of values per sample. */
 const upload = (header: string[], ...rows: (number | string | null)[][]): Upload => ({
   header: ["ts", ...header],
   samples: rows.map((values, i) => ({ ts: T0 + i * 1000, values })),

@@ -1,5 +1,3 @@
-// Small controls shared by the Settings › Calendars screens.
-
 import type { CalendarView } from "../api";
 import { CATEGORY } from "../lib/colors";
 import { CATEGORIES } from "./calendar-helpers";
@@ -27,7 +25,6 @@ export function CategoryPicker(props: {
   );
 }
 
-/** On is grey, not green: the design keeps green for health status. */
 export function Switch(props: { on: boolean; label: string; onChange: (on: boolean) => void }) {
   return (
     <button
@@ -43,7 +40,6 @@ export function Switch(props: { on: boolean; label: string; onChange: (on: boole
   );
 }
 
-/** The app-specific password field, with how to make one and the server's refusal if any. */
 export function PasswordField(props: {
   value: string;
   onInput: (value: string) => void;

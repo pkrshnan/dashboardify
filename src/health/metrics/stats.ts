@@ -1,5 +1,3 @@
-// Small statistics helpers shared by the metric calculations. Pure functions on plain arrays.
-
 export function mean(values: number[]): number | null {
   if (values.length === 0) {
     return null;
@@ -7,7 +5,6 @@ export function mean(values: number[]): number | null {
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
-/** Sample standard deviation (n − 1). Null for fewer than two values. */
 export function sd(values: number[]): number | null {
   const m = mean(values);
   if (m === null || values.length < 2) {
@@ -17,7 +14,6 @@ export function sd(values: number[]): number | null {
   return Math.sqrt(squares / (values.length - 1));
 }
 
-/** The p-th percentile (0–100), linearly interpolated between the closest ranks. */
 export function percentile(values: number[], p: number): number | null {
   if (values.length === 0) {
     return null;
@@ -35,10 +31,7 @@ export function median(values: number[]): number | null {
   return percentile(values, 50);
 }
 
-/**
- * The standard normal cumulative distribution Φ(x): the share of a bell curve below x.
- * Abramowitz & Stegun 7.1.26, accurate to about 1e-7.
- */
+// why: Abramowitz & Stegun 7.1.26, accurate to about 1e-7
 export function normalCdf(x: number): number {
   const z = Math.abs(x) / Math.SQRT2;
   const t = 1 / (1 + 0.3275911 * z);
@@ -49,7 +42,6 @@ export function normalCdf(x: number): number {
   return x >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
 }
 
-/** Group timestamped values into fixed buckets (e.g. minutes) by `Math.floor(ts / size)`. */
 export function bucket<T extends { ts: number }>(items: T[], sizeMs: number): Map<number, T[]> {
   const buckets = new Map<number, T[]>();
   for (const item of items) {
@@ -72,7 +64,6 @@ export function round(value: number | null, digits: number): number | null {
   return Math.round(value * factor) / factor;
 }
 
-/** Ranks from 1, with tied values sharing the average of their ranks. */
 export function ranks(values: number[]): number[] {
   const order = values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
   const result = new Array<number>(values.length).fill(0);
@@ -90,7 +81,6 @@ export function ranks(values: number[]): number[] {
   return result;
 }
 
-/** Pearson correlation of two equal-length lists. Null when either doesn't vary. */
 export function correlation(xs: number[], ys: number[]): number | null {
   const mx = mean(xs);
   const my = mean(ys);
@@ -109,15 +99,10 @@ export function correlation(xs: number[], ys: number[]): number | null {
   return sxx === 0 || syy === 0 ? null : sxy / Math.sqrt(sxx * syy);
 }
 
-/**
- * Spearman rank correlation: do higher xs go with higher ys, whatever the shape? Used to ask
- * whether recovery agrees with how you felt, since a 1–5 rating has no meaningful spacing.
- */
 export function rankCorrelation(xs: number[], ys: number[]): number | null {
   return correlation(ranks(xs), ranks(ys));
 }
 
-/** Solve A·x = b by Gaussian elimination with partial pivoting. Null if A is singular. */
 export function solveLinear(a: number[][], b: number[]): number[] | null {
   const n = b.length;
   const m = a.map((row, i) => [...row, b[i] ?? 0]);
@@ -143,7 +128,6 @@ function pivotRow(m: number[][], col: number): number {
   return best;
 }
 
-/** Zero column `col` in every row except row `col`. */
 function eliminate(m: number[][], col: number): void {
   const pivot = m[col] ?? [];
   m.forEach((row, r) => {
@@ -153,7 +137,6 @@ function eliminate(m: number[][], col: number): void {
   });
 }
 
-/** row -= factor × pivot, from column `from` on. */
 function subtractScaled(row: number[], pivot: number[], factor: number, from: number): void {
   for (let k = from; k < row.length; k++) {
     row[k] = (row[k] ?? 0) - factor * (pivot[k] ?? 0);

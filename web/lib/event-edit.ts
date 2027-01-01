@@ -1,14 +1,9 @@
-// The event panel's form, as plain data so the rules can be tested: times are edited as wall
-// clocks in the server's time zone, moving the start keeps the length, and only changed fields
-// are sent.
-
 import { hhmm, instantAt, isoDate, wallClock } from "../../src/capture/zone";
 import type { EventDetail } from "../api";
 import { addDays, dateSpan, shortDate } from "./format";
 
 export interface EventForm {
   title: string;
-  /** "YYYY-MM-DDTHH:MM", as a datetime-local input holds it. */
   start: string;
   end: string;
   location: string;
@@ -19,7 +14,6 @@ export type EventChange = Partial<
   Pick<EventDetail, "title" | "startTime" | "endTime" | "location" | "notes">
 >;
 
-/** Why the event can't be changed here, or null when it can. */
 export function readOnlyReason(event: EventDetail): string | null {
   if (event.recurring) {
     return "This event repeats. Change it in Apple Calendar.";
@@ -30,12 +24,11 @@ export function readOnlyReason(event: EventDetail): string | null {
   return null;
 }
 
-/** "Tue 3 Nov · 12:30–13:30", "Tue 3 Nov, 23:00 – Wed 4 Nov, 01:00", or "Tue 3 Nov · All day". */
 export function whenLabel(event: EventDetail, timeZone: string): string {
   const start = local(new Date(event.startTime), timeZone);
   const end = local(new Date(event.endTime), timeZone);
   if (event.allDay) {
-    // All-day ends are the midnight after the last day.
+    // why: an all-day end is the midnight after the last day
     const last = addDays(end.date, -1);
     return `${last > start.date ? dateSpan(start.date, last) : shortDate(start.date)} · All day`;
   }
@@ -55,7 +48,6 @@ export function formFor(event: EventDetail, timeZone: string): EventForm {
   };
 }
 
-/** A new start moves the end with it, so the event keeps its length. */
 export function moveStart(form: EventForm, start: string, timeZone: string): EventForm {
   const from = fromInput(form.start, timeZone);
   const to = fromInput(start, timeZone);
@@ -67,7 +59,6 @@ export function moveStart(form: EventForm, start: string, timeZone: string): Eve
   return { ...form, start, end: localInput(moved, timeZone) };
 }
 
-/** The fields that differ from the event, or an error to show instead. */
 export function changeFrom(
   event: EventDetail,
   form: EventForm,
@@ -107,7 +98,7 @@ function timeChange(
   if (end <= start) {
     return { error: "It has to end after it starts." };
   }
-  // The form holds whole minutes; an event stored with seconds is unchanged until moved.
+  // why: the form holds whole minutes, so stored seconds count as unchanged
   if (!sameMinute(start, event.startTime)) {
     change.startTime = start.toISOString();
   }

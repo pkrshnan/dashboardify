@@ -25,9 +25,6 @@ import {
 const window = { start: T0, end: T0 + 2 * HOUR };
 const half = T0 + HOUR;
 
-// First hour deep-like: HR 58, big regular swings with breathing (high RMSSD). Second hour
-// REM-like: HR 63 that jumps about, small swings (low RMSSD). 63 stays under the awake line
-// (20% over the night's sleeping level), so both hours score asleep.
 const deepBeats = breathingBeats(T0, HOUR, { base: 1035, swing: 60, noise: 4 });
 const remBeats = breathingBeats(half, HOUR, { base: 950, swing: 4, noise: 6 });
 const jumpy = random(5);
@@ -51,7 +48,6 @@ function features(
   });
 }
 
-/** The mean of a feature over the epochs that have it, from `from` to `to`. */
 function average(
   rows: EpochFeatures[],
   key: "hrZ" | "hrvZ" | "breathingZ" | "dfaZ",
@@ -65,7 +61,6 @@ function average(
   return mean(values) ?? Number.NaN;
 }
 
-/** Beats with no breathing rhythm: each gap 1000 ms ± 80 ms at random. */
 function noisyBeats(start: number, durationMs: number): RrInterval[] {
   const rand = random(11);
   const beats: RrInterval[] = [];
@@ -80,7 +75,6 @@ function noisyBeats(start: number, durationMs: number): RrInterval[] {
 
 describe("epoch features", () => {
   test("line up with scoreEpochs and carry its awake epochs through", () => {
-    // Two epochs, so rescoring doesn't treat it as a lone flicker.
     const changes = [
       { ts: T0 + 30 * 60_000 + 5_000, change: 20 },
       { ts: T0 + 30 * 60_000 + 35_000, change: 8 },
@@ -101,7 +95,6 @@ describe("epoch features", () => {
   test("a low, steady HR with high RMSSD scores deep-like; the other way scores REM-like", () => {
     const rows = features([...deepBeats, ...remBeats]);
 
-    // Leave out the 5 minutes either side of the switch, where windows straddle both.
     const deep = { hr: average(rows, "hrZ", T0, half - 5 * 60_000) };
     const rem = { hr: average(rows, "hrZ", half + 5 * 60_000, window.end) };
     const deepHrv = average(rows, "hrvZ", T0 + 5 * 60_000, half - 5 * 60_000);
@@ -163,7 +156,6 @@ describe("epoch features", () => {
   });
 });
 
-/** The beats with each beat at `at` missed: its gap is merged into the next one. */
 function missedBeats(beats: RrInterval[], at: number[]): RrInterval[] {
   return beats.flatMap((b, i) => {
     if (at.includes(i)) {
@@ -175,7 +167,6 @@ function missedBeats(beats: RrInterval[], at: number[]): RrInterval[] {
 }
 
 describe("DFA α1 per epoch", () => {
-  // First hour uncorrelated (deep-like, α1 about 0.5), second hour 1/f (REM-like, about 1.0).
   const white = seriesBeats(T0, whiteNoise(3_600, 3), 1000, 20);
   const last = white[white.length - 1]?.ts ?? T0;
   const pink = seriesBeats(last, pinkNoise(3_600, 3), 1000, 20);
@@ -196,7 +187,6 @@ describe("DFA α1 per epoch", () => {
   });
 
   test("a lone dropped gap is bridged; two in a row end the run", () => {
-    // A missed beat merges two gaps into one about twice as long, which cleaning drops.
     const beats = seriesBeats(T0, whiteNoise(160, 4));
     const one = missedBeats(beats, [75]);
     const two = missedBeats(beats, [75, 77]);

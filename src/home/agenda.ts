@@ -1,7 +1,3 @@
-// Calendar events and tasks, sorted into the home screen's places. Each item has one home
-// (docs/design/README.md): an event today is on the road, a timed task in the
-// reminders, and anything without a time in the task list only.
-
 import type { FoundTask } from "../vault/task-store";
 import type { CalendarEvent } from "./calendar";
 import type {
@@ -16,7 +12,6 @@ import type {
 const DAY_MIN = 1440;
 export const WEEK_DAYS = 7;
 
-/** Seven days from `today`, each with its events, timed tasks and dated tasks. */
 export function buildDays(
   today: string,
   timeZone: string,
@@ -54,11 +49,7 @@ export function buildDays(
   });
 }
 
-/**
- * A timed event from one local midnight to another as an all-day one. Free/busy feeds such as
- * Google's send an all-day "Busy" block this way, which would otherwise fill the day and be
- * "on now" all day.
- */
+// why: Google's free/busy feeds send an all-day block as midnight to midnight
 function wholeDays(e: CalendarEvent, timeZone: string): CalendarEvent {
   if (e.allDay) {
     return e;
@@ -104,7 +95,6 @@ function agendaEvent(e: CalendarEvent, midnight: number, timeZone: string): Agen
   };
 }
 
-/** The event on now, or else the next one today. */
 export function nextEvent(today: DayAgenda | undefined, nowMin: number): NextEvent | null {
   const event = today?.events.find((e) => e.endMin > nowMin);
   if (!event) {
@@ -121,7 +111,6 @@ export function nextEvent(today: DayAgenda | undefined, nowMin: number): NextEve
   };
 }
 
-/** Open tasks for the task list, leaving out today's timed ones (they're in its reminders). */
 export function groupTasks(tasks: FoundTask[], today: string): TaskGroup[] {
   const groups = new Map<TaskGroupName, { sortKey: string; item: TaskItem }[]>();
   for (const t of tasks) {
@@ -186,7 +175,6 @@ export function daysBetween(from: string, to: string): number {
   return Temporal.PlainDate.from(from).until(to, { largestUnit: "days" }).days;
 }
 
-/** "HH:MM" as minutes after midnight. */
 export function clockMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number);
   return (h ?? 0) * 60 + (m ?? 0);

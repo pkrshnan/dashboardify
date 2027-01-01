@@ -25,7 +25,6 @@ const SHOPPING = {
   ],
 };
 
-/** The calls the page made, answered with the Shopping list above. */
 let calls: { method: string; url: string; body: unknown }[];
 let original: typeof fetch;
 
@@ -58,7 +57,6 @@ const HOME = {
 
 function showList(
   isPhone = false,
-  /** null for #/lists, with no list in the address. */
   list: string | null = "shopping",
   home = null as LoadedHome | null,
 ) {
@@ -81,7 +79,6 @@ describe("Lists page", () => {
     await page.findByText("Spinach");
 
     expect(page.getByText("2 left")).toBeTruthy();
-    // Only "3d late" is a late note.
     expect(page.getByText("a plate").className).toBe("list-note");
     expect(page.getByText("Done · 1")).toBeTruthy();
     expect(page.getByRole("link", { name: /Shopping/ }).getAttribute("aria-current")).toBe("page");
@@ -151,7 +148,7 @@ describe("Lists page", () => {
     await add("Kale");
     choose("New section…");
     fireEvent.input(page.getByLabelText("New section's name"), { target: { value: "Bakery" } });
-    // Two boxes: browsers submit on Return only when the form has a submit button.
+    // why: browsers submit on Return only when the form has a submit button
     expect(box.closest("form")?.querySelector('button[type="submit"]')).toBeTruthy();
     await add("Bread");
 
@@ -167,7 +164,6 @@ describe("Lists page", () => {
 
     expect(page.getByRole("button", { name: "Move Spinach" })).toBeTruthy();
     expect(page.queryByRole("button", { name: "Move Lemons" })).toBeNull();
-    // Already at the top: nothing to send.
     fireEvent.keyDown(coffee, { key: "ArrowUp" });
     await act(async () => {
       fireEvent.keyDown(coffee, { key: "ArrowDown" });
@@ -200,7 +196,6 @@ describe("Tasks, pinned in Lists", () => {
     expect(page.getByRole("link", { name: /Tasks/ }).getAttribute("aria-current")).toBe("page");
     expect(page.getByText("Overdue")).toBeTruthy();
     expect(page.getByText("3d late")).toBeTruthy();
-    // Nothing to move between or clear: tasks aren't one note.
     expect(page.queryByRole("button", { name: /^Move/ })).toBeNull();
     expect(page.queryByRole("button", { name: "Section" })).toBeNull();
   });

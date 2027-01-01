@@ -1,11 +1,3 @@
-// Reading and writing tasks. Pure functions only; see task-store.ts for the code that finds
-// tasks in the vault and edits them.
-//
-// A task is a checkbox line with its details as sub-bullets (docs/fields.md):
-//   - [ ] Call the bank <!-- id:k7f3a2 -->
-//   	- due: 2026-11-03 09:00
-//   	- repeat: every week
-
 import { formatFields, readFields } from "./fields";
 
 export type Priority = "highest" | "high" | "medium" | "low" | "lowest";
@@ -13,17 +5,14 @@ export type Priority = "highest" | "high" | "medium" | "low" | "lowest";
 export interface Task {
   done: boolean;
   description: string;
-  /** HH:MM, only meaningful with a due date. */
   time?: string;
   priority?: Priority;
-  /** Recurrence rule, e.g. "every week". */
   recurrence?: string;
   due?: string;
   completed?: string;
   id?: string;
 }
 
-/** The sub-bullet keys a task owns, in the order they're written. */
 export const TASK_KEYS = ["due", "repeat", "priority", "done"] as const;
 
 const PRIORITIES: readonly Priority[] = ["highest", "high", "medium", "low", "lowest"];
@@ -32,7 +21,6 @@ const ID = /\s*<!--\s*id:([A-Za-z0-9_-]+)\s*-->\s*$/u;
 const DATE = String.raw`(\d{4}-\d{2}-\d{2})`;
 const DUE = new RegExp(String.raw`^${DATE}(?:\s+(\d{2}:\d{2}))?$`, "u");
 const DONE = new RegExp(String.raw`^${DATE}$`, "u");
-/** The task at `index` with its sub-bullet fields, or null when the line isn't a task. */
 export function parseTask(lines: string[], index: number): Task | null {
   const task = parseTaskLine(lines[index] ?? "");
   if (!task) {
@@ -57,7 +45,6 @@ export function parseTask(lines: string[], index: number): Task | null {
   return task;
 }
 
-/** Parse a checklist line on its own, without its fields. Returns null for other lines. */
 export function parseTaskLine(line: string): Task | null {
   const match = CHECKBOX.exec(line);
   if (!match) {
@@ -74,7 +61,6 @@ export function parseTaskLine(line: string): Task | null {
   return task;
 }
 
-/** A task's line and its fields. `indent` keeps a nested task's leading whitespace. */
 export function formatTask(task: Task, indent = ""): string[] {
   const id = task.id ? ` <!-- id:${task.id} -->` : "";
   const line = `${indent}- [${task.done ? "x" : " "}] ${task.description}${id}`;
@@ -88,7 +74,6 @@ export function formatTask(task: Task, indent = ""): string[] {
   return [line, ...formatFields(fields, TASK_KEYS, indent)];
 }
 
-/** The leading whitespace of a line. */
 export function indentOf(line: string): string {
   return /^\s*/.exec(line)?.[0] ?? "";
 }
@@ -96,11 +81,6 @@ export function indentOf(line: string): string {
 const RULE = /^every (?:(\d+) )?(day|week|month|year)s?$/;
 const UNITS = { day: "days", week: "weeks", month: "months", year: "years" } as const;
 
-/**
- * The next due date for a recurring task, counted from its due date the way Tasks does.
- * Supports "every [N] day|week|month|year(s)" and "every weekday"; returns null for anything
- * else, so the caller can complete the task without guessing.
- */
 export function nextDue(rule: string, due: string): string | null {
   const date = Temporal.PlainDate.from(due);
   if (rule === "every weekday") {

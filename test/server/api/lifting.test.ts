@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { DerivedStore } from "../../../src/health/derived-store";
 import { useApi } from "./helpers";
 
-// The test clock is 3 November 2026.
 const OCT_27 = "## Workouts\n- Chest Press\n    - 60lbs, 1x10, warm-up\n    - 80lbs, 2x10, 1x9\n";
 const NOV_1 = "## Workouts\n- Chest Press\n    - 60lbs, 1x10, warm-up\n    - 80lbs, 3x10\n";
 const MIN = 60_000;

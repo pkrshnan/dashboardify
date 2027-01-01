@@ -9,13 +9,11 @@ interface Phase {
   bpm: number;
   spm: number;
   motion: number;
-  /** A big HR climb peaks in the phase's last minute, like the end of a set. */
   climb?: boolean;
 }
 
 const REST: Phase = { minutes: 30, bpm: 75, spm: 0, motion: 0.03 };
 
-/** A day built from phases, one value per minute each, with a quiet half hour either side. */
 function day(phases: Phase[], overrides: Partial<WorkoutInput> = {}): WorkoutInput {
   const input: WorkoutInput = {
     minutes: [],
@@ -42,16 +40,11 @@ function day(phases: Phase[], overrides: Partial<WorkoutInput> = {}): WorkoutInp
   return input;
 }
 
-/** Hard play broken by breaks between games. */
 const volleyball: Phase[] = Array.from({ length: 4 }, () => [
   { minutes: 10, bpm: 160, spm: 50, motion: 0.6 },
   { minutes: 4, bpm: 120, spm: 0, motion: 0.1 },
 ]).flat();
 
-/**
- * Sets and rests in place. HR never gets near a cardio workout's level, but it spikes each set and
- * calms after, like the real session on 8 November.
- */
 const lifting: Phase[] = Array.from({ length: 10 }, () => [
   { minutes: 2, bpm: 100, spm: 2, motion: 0.15, climb: true },
   { minutes: 3, bpm: 88, spm: 0, motion: 0.08 },
@@ -77,7 +70,6 @@ describe("workouts", () => {
 
     expect(found).toHaveLength(1);
     expect(found[0]?.kind).toBe("volleyball");
-    // The last break is above the active line but has no effort in it, so it is trimmed off.
     expect(found[0]?.minutes).toBe(52);
   });
 
@@ -96,12 +88,10 @@ describe("workouts", () => {
     const found = workouts(day(lifting));
 
     expect(found.map((w) => w.kind)).toEqual(["lifting"]);
-    // From the first set's spike to the last's.
     expect(found[0]?.minutes).toBe(46);
   });
 
   test("hard lifting starts at its warm-up set, though that set wasn't hard", () => {
-    // Like 9 November: a warm-up set under half of reserve, then sets that went over it.
     const warmUp: Phase[] = [
       { minutes: 2, bpm: 120, spm: 2, motion: 0.15, climb: true },
       { minutes: 3, bpm: 105, spm: 0, motion: 0.1 },
@@ -114,7 +104,6 @@ describe("workouts", () => {
     expect(found?.start).toBe(T0 + (30 + 1) * MINUTE_MS);
     expect(found?.minutes).toBe(51);
 
-    // A climb well after the last set, still sweaty, is standing up, not a set.
     const after: Phase[] = [
       { minutes: 10, bpm: 100, spm: 0, motion: 0.05 },
       { minutes: 1, bpm: 110, spm: 0, motion: 0.1, climb: true },
@@ -173,8 +162,6 @@ describe("workouts", () => {
   test("steps per minute come from the raw counter", () => {
     const counts = [100, 102, 105, 65_535, 4].map((count, i) => ({ ts: T0 + i * 20_000, count }));
 
-    // +2 and +3 in the first minute; the jump to 65,535 is too fast to be real, so it is dropped;
-    // the wrap to 4 adds 5 in the second minute.
     expect([...stepsPerMinute(counts)]).toEqual([
       [T0, 5],
       [T0 + MINUTE_MS, 5],

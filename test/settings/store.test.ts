@@ -30,7 +30,6 @@ describe("SettingsStore.open", () => {
   test("creates settings.db with the core tables, readable only by the owner", async () => {
     const store = await SettingsStore.open(dir, box());
 
-    // Other modules' tables are here too when their migrations are registered.
     expect(tables(store)).toEqual(
       expect.arrayContaining(["meta", "schema_migrations", "settings"]),
     );

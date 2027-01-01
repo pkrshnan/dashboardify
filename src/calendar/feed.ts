@@ -1,7 +1,3 @@
-// Fetches a calendar link (an ICS URL, such as Outlook's "Publish calendar" link). The URL is a
-// secret, since anyone with it can read the calendar: it only goes over HTTPS, every redirect must
-// stay on HTTPS, and errors and logs name the host, never the path or query.
-
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
 const TIMEOUT_MS = 30_000;
@@ -10,15 +6,13 @@ export type FeedResult =
   | { kind: "not-modified" }
   | { kind: "ok"; ics: string; etag?: string; lastModified?: string };
 
-/** The link stopped working (401, 403, 404, 410): it was unpublished or changed. */
 export class FeedGone extends Error {}
 
-/** Anything else: a bad URL, a network failure, too big, not iCalendar. */
+// why: an ICS URL is a secret, so messages and logs name only its host
 export class FeedError extends Error {}
 
 type Fetch = (request: Request) => Promise<Response>;
 
-/** "webcal://…" → "https://…". Plain http and other schemes are refused. */
 export function feedUrl(input: string): URL {
   let url: URL;
   try {
@@ -91,7 +85,6 @@ async function read(response: Response, url: URL): Promise<FeedResult> {
   };
 }
 
-/** Reads at most 10 MB, so a huge or endless response can't fill memory. */
 async function readCapped(response: Response, url: URL): Promise<string> {
   const reader = response.body?.getReader();
   if (!reader) {
@@ -110,7 +103,6 @@ async function readCapped(response: Response, url: URL): Promise<string> {
   return new TextDecoder().decode(Buffer.concat(chunks));
 }
 
-/** The feed's own name (X-WR-CALNAME), to suggest in Settings. */
 export function feedName(ics: string): string | undefined {
   return /^X-WR-CALNAME:(.+)$/im.exec(ics)?.[1]?.trim() || undefined;
 }

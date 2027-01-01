@@ -16,10 +16,6 @@ type Look = Pick<EpochFeatures, "hrZ" | "hrvZ" | "breathingZ" | "dfaZ">;
 const DEEP: Look = { hrZ: -1.2, hrvZ: 1, breathingZ: 1, dfaZ: -0.8 };
 const REM: Look = { hrZ: 1, hrvZ: -0.8, breathingZ: -1, dfaZ: 0.8 };
 
-/**
- * An all-asleep night, onset at the first epoch, with features scattered ±0.3 around 0 (light),
- * and `marked` stretches (in minutes since onset) that look like a stage.
- */
 function night(marked: { from: number; to: number; look: Look }[] = []): EpochFeatures[] {
   const rand = random(9);
   const jitter = () => (rand() - 0.5) * 0.6;
@@ -40,7 +36,6 @@ function night(marked: { from: number; to: number; look: Look }[] = []): EpochFe
   });
 }
 
-/** The share of epochs from `from` to `to` minutes decoded as `stage`. */
 function share(stages: Stage[], stage: Stage, from: number, to: number): number {
   const slice = stages.slice(from * 2, to * 2);
   return slice.filter((s) => s === stage).length / slice.length;
@@ -113,7 +108,6 @@ describe("sleep stages", () => {
     expect(
       (result?.lightMin ?? 0) + (result?.deepMin ?? 0) + (result?.remMin ?? 0) + awakeMin,
     ).toBe(NIGHT_MIN);
-    // Awake before onset is fixed; after it, the decoder may carry it on an epoch or two.
     expect(runs[0]).toMatchObject({ start: T0, stage: "awake" });
     expect(runs[0]?.end ?? 0).toBeGreaterThanOrEqual(T0 + 6 * EPOCH_MS);
     expect(runs[runs.length - 1]?.end).toBe(T0 + NIGHT_MIN * 60_000);
@@ -122,7 +116,6 @@ describe("sleep stages", () => {
   });
 
   test("a night with lab-like shares is plausible; one with no deep or REM isn't", () => {
-    // 75 min deep (16%) early, 110 min REM (23%) through the night: 61% light.
     const cycles = night([
       { from: 20, to: 65, look: DEEP },
       { from: 110, to: 140, look: DEEP },

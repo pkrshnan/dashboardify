@@ -1,11 +1,7 @@
-// strava-cache.db: your Strava runs as the list endpoint last described them. Derived and
-// disposable: deleting the file makes the next sync fetch the last 90 days again.
-
 import { Database } from "bun:sqlite";
 import { chmod, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
-/** Bump when the table changes; an older file is dropped and refilled by the next sync. */
 const SCHEMA_VERSION = 1;
 
 export interface Run {
@@ -13,7 +9,6 @@ export interface Run {
   athleteId: number;
   name: string;
   sportType: string;
-  /** Start, UTC milliseconds. */
   start: number;
   elapsedSeconds: number;
   movingSeconds: number;
@@ -63,7 +58,6 @@ export class RunCache {
     this.db.close();
   }
 
-  /** Runs that start in [from, to), oldest first. */
   between(from: number, to: number): Run[] {
     return this.db
       .query<Row, [number, number]>(
@@ -73,7 +67,6 @@ export class RunCache {
       .map(toRun);
   }
 
-  /** The newest run's start, if any. */
   newest(): number | undefined {
     const row = this.db
       .query<{ start: number | null }, []>("SELECT MAX(start_ms) AS start FROM runs")
@@ -81,10 +74,6 @@ export class RunCache {
     return row?.start ?? undefined;
   }
 
-  /**
-   * Makes the cache say exactly `runs` for starts from `from` on, and returns every run added,
-   * changed or removed, in both its old and new form.
-   */
   replaceFrom(from: number, runs: Run[]): Run[] {
     const before = new Map(this.between(from, Number.MAX_SAFE_INTEGER).map((r) => [r.id, r]));
     const put = runs.filter((run) => {
@@ -104,7 +93,6 @@ export class RunCache {
     return [...replaced, ...put, ...gone];
   }
 
-  /** Forgets every run not by this athlete (all of them when none); returns what went. */
   keepOnly(athleteId: number | undefined): Run[] {
     const gone = this.db
       .query<Row, [number]>("SELECT * FROM runs WHERE athlete_id != ?")

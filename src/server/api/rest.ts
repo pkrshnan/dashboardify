@@ -8,7 +8,6 @@ type WireObject = Record<string, unknown>;
 
 type Execute = (input: WireObject) => Promise<Message>;
 
-/** Translate the HTTP annotation's path, query and body into an RPC request. */
 export function registerRest(
   routes: Hono<AuthEnv>,
   method: DescMethod,
@@ -51,7 +50,6 @@ function bindResourceName(
     return;
   }
   let name = resource.prefix;
-  // A path with no parameter names a singleton, such as `home` or `settings`.
   if (binding.path.includes("/:")) {
     name += pathId(context);
   }
@@ -69,7 +67,6 @@ function bindResourceName(
   request[resource.field] = name;
 }
 
-/** The resource's id from the path: `{id}`, or `{day}` and its `{workout}`, less any `:verb`. */
 function pathId(context: Context<AuthEnv>): string {
   const id = context.req.param("id")?.split(":")[0];
   if (id) {
@@ -79,8 +76,6 @@ function pathId(context: Context<AuthEnv>): string {
   return `${context.req.param("day")}${workout ? `/workouts/${workout}` : ""}`;
 }
 
-/** Query parameters as request fields. A dotted name such as `start_date.year` sets a field of a
- * message field, as in Google's HTTP transcoding. */
 function fromQuery(method: DescMethod, query: Record<string, string>): WireObject {
   const request: WireObject = {};
   for (const [name, value] of Object.entries(query)) {
@@ -96,7 +91,6 @@ function fromQuery(method: DescMethod, query: Record<string, string>): WireObjec
   return request;
 }
 
-/** Query strings are text; a boolean field needs `true` or `false` as JSON. */
 function queryValue(method: DescMethod, name: string, value: string): unknown {
   const field = method.input.fields.find((f) => f.jsonName === name);
   const isBool = field?.fieldKind === "scalar" && field.scalar === ScalarType.BOOL;

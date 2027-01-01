@@ -1,15 +1,3 @@
-// What each 30-second epoch of the night looks like, for telling light, deep and REM apart (H9).
-//
-// The stages differ in how the autonomic nervous system runs the heart and lungs. As NREM sleep
-// deepens, vagal drive rises: heart rate falls, beat-to-beat variability rises and breathing
-// becomes very regular. REM is autonomic instability: heart rate is higher and jumps about,
-// variability falls, and breathing turns irregular, while the body barely moves (Fonseca 2017;
-// Gutierrez 2016 for breathing). Adding HR to motion lifts NREM/REM accuracy by 15–25 points
-// over motion alone, the weakest single signal for it (Walch 2019). DFA α1 adds how correlated
-// the gaps are, low in deep sleep and high in REM (dfa.ts). Each feature is a z-score against
-// the night's asleep epochs, since the stages are relative to your own night, not to fixed
-// numbers. See docs/health-metrics.md.
-
 import { SAMPLE_HZ, sharpestPeak, windowSpectrum } from "./breathing";
 import { dfaAlpha1 } from "./dfa";
 import { type CleanBeat, continuityBreaks, MIN_BEATS, timedDiffs } from "./hrv";
@@ -18,67 +6,34 @@ import { arousals, EPOCH_MS, type Epoch, epochSignals } from "./sleep-epochs";
 import { mean, sd } from "./stats";
 import type { HeartRate, RrInterval, Span } from "./types";
 
-/** RMSSD over the 5 minutes around each epoch, the standard short-term length. */
 const HRV_HALF_MS = 150_000;
-/**
- * At least 60 successive differences, the bar a night window has in hrv.ts: about a minute of
- * clean beats, and RMSSD over 60 s agrees well with 5 min (Esco & Flatt 2014; Munoz 2015).
- */
 const MIN_DIFFS = MIN_BEATS;
-/**
- * A run of up to this many dropped gaps is left out and the beats either side joined; a longer
- * one, or a missing beat, ends the run. A lone dropped gap is usually one missed or extra beat;
- * 1–3% of them bias α1 only a little (Rogers 2021, Sensors 21:821), and they are rarer than
- * that on the strap's nights. Bridging them lifts the epochs with α1 by about 10 points.
- */
 const DFA_MAX_BRIDGED = 1;
-/** Breathing over the 2 minutes around each epoch: 24–60 breaths, enough for a clear peak. */
 const BREATH_HALF_MS = 60_000;
-/** 110 s of the 120 s window, so every epoch's bins line up (1/110 Hz apart). */
 const BREATH_SAMPLES = SAMPLE_HZ * 110;
-/** Kept beats must cover 80% of the window, as hrv.ts asks of a night window's beats. */
 const MIN_BREATH_COVERAGE = 0.8;
 
 export interface EpochFeatures {
   ts: number;
-  /** As scoreEpochs scored it. Before onset its awake epochs stay awake. */
   asleep: boolean;
-  /** HR jumped above its surroundings or sat well above sleeping level, as scoreEpochs saw it. */
   arousal: boolean;
-  /** Mean HR, as a z-score. Null with no HR. */
   hrZ: number | null;
-  /** ln(RMSSD) over the surrounding 5 minutes, as a z-score. Null with under 60 differences. */
   hrvZ: number | null;
-  /**
-   * DFA α1 over the longest run of clean, consecutive beats in the surrounding 5 minutes, as a
-   * z-score. Null under 100 beats.
-   */
   dfaZ: number | null;
-  /**
-   * ln(peak ÷ median power) of the 2-minute breathing spectrum, as a z-score. Higher is more
-   * regular.
-   */
   breathingZ: number | null;
-  /** The largest 5-second arm angle change in the epoch, in degrees. */
   movementDeg: number;
-  /** Minutes from sleep onset to the epoch's start; negative before it, null with no onset. */
   sinceOnsetMin: number | null;
 }
 
 export interface FeatureInput {
   window: Span;
-  /** scoreEpochs for the same window, changes and heart rate. */
   epochs: Epoch[];
-  /** Sleep onset from sleepTimes. */
   onset: number | null;
-  /** rawAngleChanges, as scoreEpochs was given. */
   changes: AngleChange[];
   heartRate: HeartRate[];
-  /** cleanRr of the night's beats, sorted by ts. */
   beats: CleanBeat[];
 }
 
-/** Features for every epoch of the window, in the same order as scoreEpochs. */
 export function epochFeatures(input: FeatureInput): EpochFeatures[] {
   const signals = epochSignals(input.window, input.changes, input.heartRate);
   const asleep = signals.map((_, i) => input.epochs[i]?.asleep === true);
@@ -105,7 +60,6 @@ export function epochFeatures(input: FeatureInput): EpochFeatures[] {
   }));
 }
 
-/** ln(RMSSD) around each centre, from running sums of squared differences: linear in beats. */
 export function epochLnRmssd(beats: CleanBeat[], centres: number[]): (number | null)[] {
   const diffs = timedDiffs(beats);
   const squares = runningSums(diffs.map((d) => d.ms * d.ms));
@@ -119,7 +73,6 @@ export function epochLnRmssd(beats: CleanBeat[], centres: number[]): (number | n
   });
 }
 
-/** Raw DFA α1 around each centre, over the window's longest run of clean beats. */
 export function epochDfa(
   beats: CleanBeat[],
   centres: number[],
@@ -131,10 +84,6 @@ export function epochDfa(
   );
 }
 
-/**
- * Which run each beat is in: a new run starts at a break and after more than maxBridged
- * dropped gaps in a row.
- */
 function runIds(beats: CleanBeat[], breaks: boolean[], maxBridged: number): number[] {
   let id = 0;
   let dropped = 0;
@@ -151,7 +100,6 @@ function runIds(beats: CleanBeat[], breaks: boolean[], maxBridged: number): numb
   });
 }
 
-/** The kept gaps of the longest run within beats[from, to). */
 function longestRun(beats: CleanBeat[], ids: number[], from: number, to: number): number[] {
   let best: number[] = [];
   let run: number[] = [];
@@ -171,7 +119,6 @@ function longestRun(beats: CleanBeat[], ids: number[], from: number, to: number)
   return best;
 }
 
-/** How sharp the breathing peak is around each centre, as ln(peak ÷ the band's median power). */
 export function epochBreathing(beats: CleanBeat[], centres: number[]): (number | null)[] {
   const covered = runningSums(beats.map((b) => (b.kept ? b.ms : 0)));
   return windows(beats, centres, BREATH_HALF_MS).map(([from, to]) => {
@@ -188,10 +135,6 @@ export function epochBreathing(beats: CleanBeat[], centres: number[]): (number |
   });
 }
 
-/**
- * For each centre (ascending), the index range [from, to) of the items within ± halfMs. Both
- * ends only move forward, so the whole night is one pass.
- */
 function windows(items: RrInterval[], centres: number[], halfMs: number): [number, number][] {
   let from = 0;
   let to = 0;
@@ -207,7 +150,6 @@ function windows(items: RrInterval[], centres: number[], halfMs: number): [numbe
   });
 }
 
-/** sums[i] is the total of the first i values. */
 function runningSums(values: number[]): number[] {
   const sums = [0];
   for (const v of values) {
@@ -216,10 +158,7 @@ function runningSums(values: number[]): number[] {
   return sums;
 }
 
-/**
- * Each value against the mean and SD of the asleep epochs' values. Null where it can't be. With
- * no spread every value is at the mean, so 0: null would read as no HR, a cue for awake.
- */
+// why: no spread gives 0, since null would read as no HR, a cue for awake
 export function zScores(values: (number | null)[], asleep: boolean[]): (number | null)[] {
   const reference = values.filter((v, i): v is number => v !== null && asleep[i] === true);
   const m = mean(reference);

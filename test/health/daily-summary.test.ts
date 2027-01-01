@@ -14,9 +14,8 @@ import { accelDay, breathingBeats, HOUR, heartRate } from "./metrics/fixtures";
 
 const TZ = "America/Los_Angeles";
 const DATE = "2026-11-02";
-// 6 pm the evening before DATE, Los Angeles time (UTC−7 until Nov 1, then UTC−8).
 const EVENING = Date.parse("2026-11-01T18:00:00-08:00");
-const SLEEP = { start: EVENING + 5 * HOUR, end: EVENING + 13 * HOUR }; // 23:00 to 07:00
+const SLEEP = { start: EVENING + 5 * HOUR, end: EVENING + 13 * HOUR };
 
 let dir: string;
 let raw: RawStore;
@@ -34,7 +33,6 @@ beforeEach(async () => {
 });
 afterEach(() => rm(dir, { recursive: true, force: true }));
 
-/** Store rows the way an upload would: one file per UTC day. */
 async function put(stream: string, header: string[], rows: Sample[]): Promise<void> {
   const first = rows[0]?.ts ?? 0;
   const last = rows[rows.length - 1]?.ts ?? 0;
@@ -70,8 +68,6 @@ async function putNight(): Promise<void> {
   await put("temperature", ["celsius"], [{ ts: SLEEP.start + HOUR, values: [34.5] }]);
 }
 
-/** A 40-minute run at 18:00, with a quiet half hour either side so it stands apart from the
- * fixture's all-day 110 bpm. */
 async function putRun(): Promise<void> {
   const start = Date.parse(`${DATE}T17:30:00-08:00`);
   const seconds = Array.from({ length: 100 * 60 }, (_, i) => i);
@@ -82,7 +78,6 @@ async function putRun(): Promise<void> {
     ["bpm"],
     seconds.map((i) => ({ ts: at(i), values: [running(i) ? 165 : 80] })),
   );
-  // 165 steps a minute while running; the counter holds still otherwise.
   const count = (i: number) => Math.floor(2.75 * Math.min(Math.max(i - 30 * 60, 0), 40 * 60));
   await put(
     "steps",
@@ -96,7 +91,6 @@ async function putRun(): Promise<void> {
   );
 }
 
-/** The night after DATE, 23:00 to 07:00, with data from 20:00 so it doesn't overlap putRun. */
 async function putNextNight(): Promise<void> {
   const from = EVENING + 26 * HOUR;
   const to = EVENING + 44 * HOUR;
@@ -141,15 +135,12 @@ describe("DailySummary", () => {
     expect(note?.frontmatter.recovery_pct).toBeUndefined();
     expect(note?.body).toContain("<!-- cc:health -->\n## Health\n\n- Recovery calibrating, 0/14");
     expect(note?.body).toContain("- Sleep **100** · 8h 00m of 8h 00m · 23:00–07:00");
-    // The block sits above the journal, so journal lines never land inside it.
     expect(note?.body.indexOf("## Health")).toBeLessThan(note?.body.indexOf("## Journal") ?? 0);
 
     expect((await derived.read("nights", DATE))?.rhr_bpm).toBeCloseTo(52, 0);
     expect((await derived.read("days", DATE))?.algo_version).toBe(ALGO_VERSION);
-    // No earlier days, so no training load yet.
     expect(note?.body).not.toContain("- Load");
     expect(note?.frontmatter.load_ratio).toBeUndefined();
-    // No weight or height in the profile, so no calories.
     expect(note?.body).not.toContain("- Calories");
     expect(note?.frontmatter.kcal).toBeUndefined();
     expect((await derived.read("days", DATE))?.kcal).toBeNull();
@@ -167,7 +158,6 @@ describe("DailySummary", () => {
       throw new Error("expected a staged night");
     }
     const { lightMin, deepMin, remMin, runs } = stages;
-    // The fixture's HR is flat, so the stages rest on its near-constant beats: light-heavy.
     expect(stages.plausible).toBe(false);
     expect(lightMin + deepMin + remMin).toBe(night.asleepMin);
     const note = await vault.readDaily(DATE);
@@ -204,7 +194,6 @@ describe("DailySummary", () => {
     await putNight();
     await writeProfile();
     const before = (await summary.run(DATE))?.night?.stages?.deepMin ?? 0;
-    // Deep fits any level; light and REM only far-off ones, so nearly every epoch goes deep.
     const far = { mean: 4, sd: 0.3 };
     const any = { mean: 0, sd: 1 };
     const own = (g: typeof far) => ({ hrvZ: g, breathingZ: g, dfaZ: g });
@@ -252,7 +241,6 @@ describe("DailySummary", () => {
 
     const kcal = Math.round(result?.day.calories?.kcal ?? 0);
     const active = Math.round(result?.day.calories?.activeKcal ?? 0);
-    // Above BMR (1,730 kcal for this profile at 30) for a whole day awake at 110 bpm.
     expect(kcal).toBeGreaterThan(1730);
     expect(active).toBe(kcal - 1730);
     const note = await vault.readDaily(DATE);
@@ -273,7 +261,6 @@ describe("DailySummary", () => {
 
     const result = await morning.run(DATE);
 
-    // Six hours, all asleep: BMR 1,730 × 0.95 for 360 of 1,440 minutes.
     expect(result?.day.calories?.kcal).toBeCloseTo((1730 * 0.95 * 360) / 1440, 6);
     expect(result?.day.calories?.activeKcal).toBe(0);
   });
@@ -302,7 +289,6 @@ describe("DailySummary", () => {
   test("VO2max appears after the calories line with a measured max and two weeks of nights", async () => {
     await putNight();
     await writeProfile("weight_kg: 75\nheight_cm: 180\nhr_max_measured: 205\n");
-    // 13 stored nights at 58, then last night's 52: median 58 of 14.
     for (let i = 1; i <= 13; i++) {
       const date = Temporal.PlainDate.from(DATE).subtract({ days: i }).toString();
       await derived.write("nights", date, { rhr_bpm: 58 });
@@ -327,7 +313,6 @@ describe("DailySummary", () => {
     }
     expect((await summary.run(DATE))?.vo2max).toBeNull();
 
-    // A 14th night, but with no measured max HR in the profile.
     await derived.write("nights", "2026-10-19", { rhr_bpm: 58 });
     await writeProfile();
 
@@ -368,11 +353,9 @@ describe("DailySummary", () => {
     const rows = await derived.readAll("workouts", DATE);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ kind: "running", status: "detected", duration_min: 40 });
-    // No weight or height in the profile, so no calories on the line or the row.
     expect(note?.body).not.toContain("kcal");
     expect(rows[0]?.kcal).toBeNull();
     expect((await derived.read("days", DATE))?.workout_min).toBe(40);
-    // The run is fast stepping, but it is a workout, so it isn't also a walk.
     expect(await derived.readAll("walks", DATE)).toEqual([]);
   });
 
@@ -384,7 +367,6 @@ describe("DailySummary", () => {
     const result = await summary.run(DATE);
 
     const kcal = result?.day.workouts[0]?.kcal ?? 0;
-    // 40 minutes at 165 bpm, full Keytel: about 15 kcal a minute for this profile.
     expect(kcal).toBeGreaterThan(400);
     expect(kcal).toBeLessThan(result?.day.calories?.activeKcal ?? 0);
     const note = await vault.readDaily(DATE);
@@ -417,7 +399,6 @@ describe("DailySummary", () => {
     expect(rows).toEqual([
       expect.objectContaining({ status: "confirmed", strava_id: 42, distance_m: 5000 }),
     ]);
-    // The strap's minutes either side of the run are free again: five each, next to the run.
     const walks = await derived.readAll("walks", DATE);
     expect(walks.map((w) => w.duration_min)).toEqual([5, 5]);
   });
@@ -438,7 +419,6 @@ describe("DailySummary", () => {
 
     const result = await new DailySummary(raw, derived, vault, TZ, now, runs).run(DATE);
 
-    // 30 of the strap's 40 minutes, all at the same heart rate.
     const kcal = result?.day.workouts[0]?.kcal ?? 0;
     expect(kcal).toBeCloseTo((whole * 30) / 40, 0);
     const note = await vault.readDaily(DATE);
@@ -448,7 +428,6 @@ describe("DailySummary", () => {
   });
 
   test("a day with no night before borrows the closest night's resting HR", async () => {
-    // No night before DATE and no earlier nights, as on the day the strap was first worn.
     await writeProfile();
     await putRun();
     await putNextNight();

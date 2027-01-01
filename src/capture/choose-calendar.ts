@@ -1,25 +1,16 @@
-// Guesses which calendar a new event goes on. Shared by the web app (live, as you type) and
-// the server (for the write), so both pick the same calendar from the same hints.
-
-/** A calendar new events can go on. Read-only calendars are never in this list. */
 export interface WritableCalendar {
-  /** Resource name, e.g. "calendarAccounts/icloud/calendars/fitness". */
   name: string;
   displayName: string;
-  /** "fitness" lets sport words find it without a rule. */
   category?: string;
 }
 
-/** How often past events with this title were on a calendar. */
 export interface TitleHint {
   titleKey: string;
   calendar: string;
   count: number;
-  /** ISO time of the newest such event, to break ties. */
   lastTime: string;
 }
 
-/** "gym, run, swim → Fitness". */
 export interface KeywordRule {
   words: string[];
   calendar: string;
@@ -34,14 +25,11 @@ export interface CalendarHints {
 
 export interface CalendarGuess {
   calendar: string;
-  /** For the preview line, e.g. "Physio is usually on Fitness." */
   reason: string;
 }
 
-/** Sports that go on a Fitness calendar when no rule or past title says otherwise. */
 const FITNESS_WORDS = ["volleyball", "gym", "run", "swim", "yoga", "workout"];
 
-/** Lower-case words only, so "Physio 10:00!" and "physio" match. */
 export function titleKey(title: string): string {
   return title
     .toLowerCase()
@@ -50,10 +38,6 @@ export function titleKey(title: string): string {
     .trim();
 }
 
-/**
- * The calendar used most for a similar past title, else the first keyword rule that matches,
- * else a Fitness calendar for a sport, else the default calendar, else the first writable one. Undefined when nothing is writable.
- */
 export function chooseCalendar(title: string, hints: CalendarHints): CalendarGuess | undefined {
   const writable = new Map(hints.calendars.map((calendar) => [calendar.name, calendar]));
   const displayName = (name: string) => writable.get(name)?.displayName ?? name;
@@ -109,7 +93,6 @@ function fromPastTitles(
   return { calendar, phrase: exact.length > 0 ? key : firstWord };
 }
 
-/** The calendar with the most matching events; ties go to the one used most recently. */
 function mostUsed(hints: TitleHint[]): string | undefined {
   const totals = new Map<string, { count: number; lastTime: string }>();
   for (const hint of hints) {
@@ -129,7 +112,7 @@ function fromRules(
   rules: KeywordRule[],
   writable: Map<string, WritableCalendar>,
 ): { calendar: string; word: string } | undefined {
-  // Padded with spaces so "run" matches "Morning run" but not "Brunch", and "stand up" works.
+  // why: padded so "run" matches "Morning run" but not "Brunch"
   const padded = ` ${titleKey(title)} `;
   for (const rule of rules) {
     const word = rule.words.find((candidate) => {

@@ -1,13 +1,9 @@
-// Reads a year of computed health rows for the home screen's trends, and turns them into one
-// series per metric. Rows are cached by file modification time, so a reload only reads the days
-// the metrics job has rewritten since.
-
 import { stat } from "node:fs/promises";
 import type { DailyTable, DerivedRow, DerivedStore, Table } from "../health/derived-store";
 import { type MetricDef, trend } from "./trends";
 import type { MetricTrend } from "./types";
 
-/** A year for the 1Y chart, plus the 6 days before it that its first weekly mean needs. */
+// why: the 1Y chart's first weekly mean needs 6 more days
 export const HISTORY_DAYS = 371;
 
 export interface MetricSource extends MetricDef {
@@ -20,20 +16,17 @@ const column =
   (row: DerivedRow): number | null =>
     typeof row[name] === "number" ? (row[name] as number) : null;
 
-/** Zone 2 and up: minutes at 60% of max heart rate or more. */
 function zone2Plus(row: DerivedRow): number | null {
   const zones = ["zone2_min", "zone3_min", "zone4_min", "zone5_min"].map((k) => column(k)(row));
   return zones.every((z) => z === null) ? null : zones.reduce<number>((s, z) => s + (z ?? 0), 0);
 }
 
-/** The home screen's fifteen, in the design's order: heart, sleep, activity, vitals. */
 export const METRICS: MetricSource[] = [
   metric("recovery", "Recovery", "%", "heart", "days", column("recovery_pct"), { better: "up" }),
   metric("hrv", "HRV", "ms", "heart", "nights", column("rmssd_ms"), { better: "up" }),
   metric("restingHr", "Resting HR", "bpm", "heart", "nights", column("rhr_bpm"), {
     better: "down",
   }),
-  // No unit: "ml/kg/min" crowds the phone row, and the number is read on its own scale anyway.
   metric("vo2max", "VO2max", "", "heart", "days", column("vo2max"), {
     better: "up",
     format: "dec1",
@@ -66,12 +59,10 @@ export const METRICS: MetricSource[] = [
     better: "up",
     cumulative: true,
   }),
-  // Burning more isn't better or worse in itself, so grey like strain.
   metric("calories", "Calories", "kcal", "activity", "days", column("kcal"), {
     format: "thousands",
     cumulative: true,
   }),
-  // Both ways can be wrong: under 0.8 is easing off, over 1.5 a spike. So always grey.
   metric("loadRatio", "Training load", "", "activity", "days", column("load_ratio"), {
     format: "dec1",
   }),
@@ -101,7 +92,6 @@ export class HealthHistory {
 
   constructor(private readonly store: DerivedStore) {}
 
-  /** Each metric's trend for the HISTORY_DAYS ending on `today`; the home screen's by default. */
   async trends(today: string, metrics: MetricSource[] = METRICS): Promise<MetricTrend[]> {
     const dates = lastDays(today, HISTORY_DAYS);
     const rows = {
@@ -145,7 +135,6 @@ async function modified(path: string): Promise<number | null> {
   }
 }
 
-/** `count` dates ending on `today`, oldest first. */
 export function lastDays(today: string, count: number): string[] {
   const end = Temporal.PlainDate.from(today);
   return Array.from({ length: count }, (_, i) => end.subtract({ days: count - 1 - i }).toString());

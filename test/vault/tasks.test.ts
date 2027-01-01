@@ -114,7 +114,6 @@ describe("parseWhen", () => {
   });
 
   test("uses the local day, not UTC", () => {
-    // 07:30 UTC on Nov 3 is still Nov 2 in Los Angeles.
     expect(parseWhen("water plants tomorrow", new Date("2026-11-03T07:30:00Z"), zone).due).toBe(
       "2026-11-03",
     );

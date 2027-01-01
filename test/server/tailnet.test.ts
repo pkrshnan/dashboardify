@@ -60,7 +60,7 @@ describe("API sign-in through Tailscale", () => {
       dataPath: join(dir, "data"),
       tailnet: auth,
     };
-    // Bun passes its server to fetch; requestIP is how Hono reads the peer address.
+    // why: requestIP is how Hono reads the peer address
     const server = { requestIP: () => ({ address: peer, family: "IPv4", port: 50000 }) };
     const headers: Record<string, string> = login ? { "tailscale-user-login": login } : {};
     const res = await createApp(config, {

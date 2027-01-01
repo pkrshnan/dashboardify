@@ -14,12 +14,10 @@ interface Phase {
 }
 
 const REST: Phase = { minutes: 30, bpm: 75, spm: 0, motion: 0.03 };
-/** Brisk and uphill: hard enough on HR that the strap joins it to the run. */
 const WALK: Phase = { minutes: 15, bpm: 135, spm: 110, motion: 0.3 };
 const RUN: Phase = { minutes: 30, bpm: 160, spm: 165, motion: 0.5 };
 const PROFILE = { restingHr: 55, maxHr: 205, sex: "male" as const };
 
-/** Minutes from phases, with a quiet half hour first. Returns when each phase starts. */
 function day(phases: Phase[]) {
   const minutes: MinuteHr[] = [];
   const steps = new Map<number, number>();
@@ -41,7 +39,6 @@ function run(start: number, minutes: number, distanceMeters = 5100): RecordedRun
   return { start, end: start + minutes * MINUTE_MS, distanceMeters, stravaId: 42 };
 }
 
-/** What the day summary does: workouts with runs put in, then walks around them. */
 function activity(d: ReturnType<typeof day>, runs: RecordedRun[]) {
   const found = workouts({ ...d, ...PROFILE, climbs: [], exclude: [] });
   const all = withRuns(found, runs, { ...d, ...PROFILE });
@@ -55,7 +52,6 @@ describe("withRuns", () => {
 
     const { found, all, walks: around } = activity(d, [run(runStart, 30)]);
 
-    // Without Strava, the strap calls the whole hour a run.
     expect(found.map((w) => [w.kind, w.minutes])).toEqual([["running", 60]]);
     expect(all).toHaveLength(1);
     expect(all[0]).toMatchObject({

@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { shortHash } from "../../vault/task-store";
 import type { Vault } from "../../vault/vault";
 
-/** Read legacy message notes too, so switching endpoints preserves history. */
 export async function legacyMessages(vault: Vault) {
   let files: string[];
   try {

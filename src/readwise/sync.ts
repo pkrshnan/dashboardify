@@ -1,8 +1,3 @@
-// Keeps readwise-cache.db in step with Readwise every 30 minutes (docs/readwise.md): your Books
-// shelf and goal, how long Books says you read each day, and highlights kept by id, so edits and
-// deletions move or drop them. It looks for the account every minute, so connecting syncs at once
-// rather than at the next half hour.
-
 import { localDate } from "../vault/time";
 import type { ReadwiseAccounts } from "./account";
 import type { ReadingCache } from "./cache";
@@ -16,14 +11,11 @@ import {
 } from "./client";
 
 const POLL_MS = 30 * 60_000;
-/** How often it checks whether a pass is due: reading settings.db is cheap. */
 const CHECK_MS = 60_000;
 const MAX_BACKOFF_MS = 6 * 60 * 60_000;
-/** Ask from a little before the last pass, so a change made while it ran isn't missed. */
+// why: a change made while the last pass ran would otherwise be missed
 const OVERLAP_MS = 10 * 60_000;
-/** How far back Books is read on the first pass: the habit history's 400 days. */
 const FIRST_DAYS = 400;
-/** Later passes re-read the last few days, for sessions logged late. */
 const RECENT_DAYS = 3;
 
 export interface SyncDeps {
@@ -55,7 +47,6 @@ export class ReadwiseSync {
     this.check();
   }
 
-  /** Runs a pass when one is due: never synced (just connected), or the interval is up. */
   check(): Promise<void> {
     const account = this.deps.accounts.get();
     const due =
@@ -70,7 +61,6 @@ export class ReadwiseSync {
     clearInterval(this.timer);
   }
 
-  /** One pass. Overlapping calls share the pass already running. */
   tick(): Promise<void> {
     this.running ??= this.pass().finally(() => {
       this.running = undefined;
@@ -85,7 +75,6 @@ export class ReadwiseSync {
       this.deps.cache.clear();
       return;
     }
-    // A refused token stops polling until you connect again.
     if (account.status === "auth_failed") {
       return;
     }
@@ -108,10 +97,6 @@ export class ReadwiseSync {
     this.backoff = undefined;
   }
 
-  /**
-   * Each part runs even if one before it fails, so one bad endpoint doesn't hide the rest, unless
-   * Readwise refused the token or asked us to wait. Returns the error that matters most.
-   */
   private async runParts(started: number): Promise<Error | undefined> {
     let first: Error | undefined;
     for (const part of [
@@ -131,7 +116,6 @@ export class ReadwiseSync {
     return first;
   }
 
-  /** A refused token waits for a new connect; anything else backs off, at least as long as asked. */
   private failed(error: Error): void {
     this.deps.accounts.failed(error.message);
     if (error instanceof ReadwiseAuthFailed) {
@@ -151,13 +135,12 @@ export class ReadwiseSync {
     const { cache, client } = this.deps;
     const today = Temporal.PlainDate.from(this.today());
     const back = cache.cursor("books") ? RECENT_DAYS : FIRST_DAYS;
-    // Books answers at most 366 days at a time.
     for (let end = today, left = back; left > 0; ) {
       const span = Math.min(left, MAX_DAYS);
       const start = end.subtract({ days: span - 1 });
       const days = await client.booksDays(start.toString(), end.toString());
       if (days === null) {
-        return; // No Readwise Books on this account.
+        return;
       }
       for (const day of days) {
         cache.setBooks(day.date, day.total_time_seconds);
@@ -177,7 +160,6 @@ export class ReadwiseSync {
     cache.setCursor("highlights", new Date(started).toISOString());
   }
 
-  /** The books on your shelf and this year's goal. */
   private async shelf(started: number): Promise<void> {
     const { cache, client } = this.deps;
     const after = cache.cursor("shelf");
@@ -188,7 +170,7 @@ export class ReadwiseSync {
     for (const book of books) {
       cache.putBook(this.cachedBook(book));
     }
-    // Only this year's: Readwise answers 400 for a year still to come.
+    // why: Readwise answers 400 for a year still to come
     const { year } = Temporal.PlainDate.from(this.today());
     const summary = await client.yearSummary(year);
     cache.setGoal(year, summary?.target_books_read ?? null);
@@ -205,7 +187,7 @@ export class ReadwiseSync {
       status: book.status,
       progress: book.progress ?? undefined,
       started: local(book.started_reading_at),
-      // A book marked finished without a date counts on the day its status changed.
+      // why: Books can mark a book finished without a date
       finished: local(
         book.finished_reading_at ??
           (book.status === "finished" ? (book.status_changed_at ?? null) : null),
@@ -226,7 +208,6 @@ export class ReadwiseSync {
   }
 }
 
-/** A refused token, or a 429's Retry-After: asking for anything else now would be wrong. */
 function stopsPass(error: unknown): boolean {
   return (
     error instanceof ReadwiseAuthFailed ||

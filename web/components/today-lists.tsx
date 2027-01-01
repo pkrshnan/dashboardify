@@ -1,16 +1,11 @@
-// Under the road on Today: the first few tasks, the day's reminders and all-day events, and
-// today's habits. The whole task list is on the Lists page.
-
 import type { ComponentChildren } from "preact";
 import type { DayAgenda, HomeHabit, TaskGroup } from "../../src/home/types";
 import { href } from "../lib/router";
 import { EventName } from "./event-open";
 import { Panel } from "./panel";
 
-/** More than this and the lists would push the page past one screen. */
 const SHOWN = 3;
 
-/** The phone's line under the road: "9 tasks, 1 late" and "Habits 1 of 5". */
 export function Tally({ groups, habits }: { groups: TaskGroup[]; habits: HomeHabit[] }) {
   const count = groups.reduce((sum, g) => sum + g.tasks.length, 0);
   const late = groups.find((g) => g.name === "Overdue")?.tasks.length ?? 0;
@@ -30,7 +25,6 @@ export function Tally({ groups, habits }: { groups: TaskGroup[]; habits: HomeHab
 }
 
 interface Tick {
-  /** Ticked here and not yet confirmed, by task id. */
   ticked: Map<string, boolean>;
   complete: (id: string) => void;
   reopen: (id: string) => void;

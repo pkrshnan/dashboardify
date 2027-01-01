@@ -1,5 +1,3 @@
-// Settings, at `#/settings/<section>` (web/settings/). It doesn't wait for the home view.
-
 import { knownSection } from "../settings/sections";
 import { Settings } from "../settings/settings";
 import { useApp } from "./context";

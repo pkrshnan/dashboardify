@@ -1,7 +1,3 @@
-// More, at `#/more`: on the phone, the pages that don't fit in the tab bar. It has no nav entry
-// of its own; the tab bar shows a More tab only while there is something under it. The module
-// list is passed in, since index.ts lists this module too.
-
 import { PageHead } from "../components/page-head";
 import { href } from "../lib/router";
 import { pagePath, phoneTabs } from "./nav";

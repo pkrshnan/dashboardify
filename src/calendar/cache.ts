@@ -1,7 +1,3 @@
-// calendar-cache.db: what the calendar server last said, so the home screen never waits on it.
-// It is derived and disposable: deleting the file makes the next sync fetch everything again.
-// Each .ics resource is kept whole with its etag, beside the occurrences expanded from it.
-
 import { Database } from "bun:sqlite";
 import { createHash } from "node:crypto";
 import { chmod, mkdir } from "node:fs/promises";
@@ -9,7 +5,6 @@ import { join } from "node:path";
 import { titleKey } from "../capture/choose-calendar";
 import type { Occurrence } from "./ical";
 
-/** Bump when the tables change; an older file is dropped and rebuilt by the next sync. */
 const SCHEMA_VERSION = 2;
 
 export interface SyncState {
@@ -19,7 +14,6 @@ export interface SyncState {
   lastError?: string;
 }
 
-/** An occurrence as stored, with where it came from. */
 export interface CachedEvent extends Occurrence {
   eventId: string;
   accountId: string;
@@ -27,7 +21,6 @@ export interface CachedEvent extends Occurrence {
   href: string;
 }
 
-/** What the reader needs to know about each calendar: "<account>/<calendar>" → info. */
 export type CalendarInfo = Map<string, { writable: boolean; enabled: boolean; sort: number }>;
 
 interface OccurrenceRow {
@@ -113,7 +106,6 @@ export class EventCache {
       );
   }
 
-  /** href → etag for every stored resource of a calendar. */
   etags(accountId: string, calendarId: string): Map<string, string> {
     const rows = this.db
       .query<{ href: string; etag: string }, [string, string]>(
@@ -123,7 +115,6 @@ export class EventCache {
     return new Map(rows.map((row) => [row.href, row.etag]));
   }
 
-  /** One stored resource: its etag and text, for editing it. */
   resource(
     accountId: string,
     calendarId: string,
@@ -138,7 +129,6 @@ export class EventCache {
     );
   }
 
-  /** Every stored resource, for expanding again into a new window. */
   resources(): {
     accountId: string;
     calendarId: string;
@@ -161,7 +151,6 @@ export class EventCache {
       }));
   }
 
-  /** Stores a resource and replaces its occurrences, in one transaction. */
   put(
     resource: { accountId: string; calendarId: string; href: string; etag: string; ics: string },
     occurrences: Occurrence[],
@@ -217,7 +206,6 @@ export class EventCache {
     })();
   }
 
-  /** Forgets a calendar (or, with no calendar, a whole account) that no longer exists. */
   forget(accountId: string, calendarId?: string): void {
     const where = calendarId ? "account_id = ? AND calendar_id = ?" : "account_id = ?";
     const args = calendarId ? [accountId, calendarId] : [accountId];
@@ -228,11 +216,6 @@ export class EventCache {
     })();
   }
 
-  /**
-   * Occurrences overlapping [from, to) on enabled calendars, by start time. An event on several
-   * calendars (same UID and recurrence-id) appears once: the writable copy, else the first
-   * calendar in Settings order.
-   */
   between(from: Date, to: Date, calendars: CalendarInfo): CachedEvent[] {
     const rows = this.db
       .query<OccurrenceRow, [number, number]>(
@@ -254,7 +237,6 @@ export class EventCache {
     return [...best.values()].sort((a, b) => a.start_ms - b.start_ms).map(toEvent);
   }
 
-  /** How often each title was on each calendar in [since, until), most frequent first. */
   titleCounts(
     since: Date,
     until: Date,
@@ -305,10 +287,6 @@ function better(
 
 const BASE32 = "abcdefghijklmnopqrstuvwxyz234567";
 
-/**
- * A stable id for one occurrence: the first 16 base32 characters of SHA-256 over
- * "account/calendar/uid/recurrence-id". The client can work it out before the server answers.
- */
 export function eventId(
   accountId: string,
   calendarId: string,

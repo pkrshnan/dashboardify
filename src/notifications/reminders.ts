@@ -1,7 +1,3 @@
-// Which reminders fall due between two moments, and what they say. Pure: the sender (scheduler.ts)
-// passes the window, the events and tasks, and the settings, and keeps the log of what went.
-// A reminder's key holds the thing's id and time, so a moved event or task gets new ones.
-
 import { instantAt } from "../capture/zone";
 import type { CalendarEvent } from "../home/calendar";
 import type { FoundTask } from "../vault/task-store";
@@ -10,27 +6,19 @@ import type { PushMessage } from "./notifier";
 import type { NotificationPrefs } from "./push-store";
 
 const MINUTE_MS = 60_000;
-/** A task reminder is kept this long for a phone that is offline. */
 const TASK_TTL_S = 3600;
-/**
- * A lock screen shows a line or two of the title and about four of the body. Clipping there
- * also keeps the payload far under Web Push's 4 KB, whatever notes an event carries.
- */
+// why: a lock screen shows about four lines, and a push holds 4 KB
 const TITLE_CHARS = 120;
 const BODY_CHARS = 240;
 
 export interface Reminder {
-  /** Stable across checks and restarts, for the sent log. */
   key: string;
   message: PushMessage;
-  /** Seconds the push service may hold it. */
   ttl: number;
 }
 
 export interface Window {
-  /** Exclusive, epoch ms: the last check, or no earlier than the late limit. */
   from: number;
-  /** Inclusive: now. */
   to: number;
 }
 
@@ -57,10 +45,6 @@ export function dueReminders(
   return [...fromEvents, ...fromTasks];
 }
 
-/**
- * The nearest offset whose moment passed in the window, so an event added eight minutes before
- * it starts gets one reminder, not two. None once the event has started.
- */
 function eventReminder(
   event: CalendarEvent,
   offsets: number[],
@@ -83,7 +67,7 @@ function eventReminder(
     message: {
       title: clip(event.title || "Event", TITLE_CHARS),
       body: clip([inMinutes(left), span, event.detail].filter(Boolean).join(" · "), BODY_CHARS),
-      // The same tag for every offset, so the 10-minute reminder replaces the hour one.
+      // why: one tag for every offset, so the 10-minute reminder replaces the hour one
       tag: `event:${id}:${event.start}`,
       url: event.event ? `/#/?event=${encodeURIComponent(event.event)}` : "/#/",
     },
@@ -126,7 +110,6 @@ function clock(at: number, timeZone: string): string {
   return localTime(new Date(at), timeZone);
 }
 
-/** At most `max` characters, ending in an ellipsis when cut. Counts code points, not halves. */
 function clip(text: string, max: number): string {
   const chars = [...text];
   return chars.length <= max
@@ -137,7 +120,6 @@ function clip(text: string, max: number): string {
         .trimEnd()}…`;
 }
 
-/** "In 10 min", "In 1 hour", "In 1 h 30 min". */
 export function inMinutes(minutes: number): string {
   if (minutes < 60) {
     return `In ${minutes} min`;

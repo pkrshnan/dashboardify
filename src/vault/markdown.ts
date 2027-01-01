@@ -1,6 +1,3 @@
-// Pure helpers for reading and rewriting Markdown notes.
-// Nothing here touches the filesystem, so it is easy to test.
-
 import matter from "gray-matter";
 import { parse, stringify } from "yaml";
 
@@ -11,8 +8,7 @@ export interface Note {
   body: string;
 }
 
-// gray-matter finds and strips the `---` block; the `yaml` package does the YAML itself, because
-// it keeps dates like `2026-11-02` as plain strings (gray-matter's default turns them into Dates).
+// why: gray-matter's own YAML turns a date like 2026-11-02 into a Date
 const MATTER_OPTIONS = {
   engines: {
     yaml: {
@@ -22,7 +18,6 @@ const MATTER_OPTIONS = {
   },
 };
 
-/** Split a note into its frontmatter and body. A note without frontmatter has `{}`. */
 export function parseNote(text: string): Note {
   const { data, content } = matter(text, MATTER_OPTIONS);
   if (typeof data !== "object" || Array.isArray(data)) {
@@ -31,7 +26,6 @@ export function parseNote(text: string): Note {
   return { frontmatter: data, body: content };
 }
 
-/** Join frontmatter and body back into a note. Empty frontmatter is left out entirely. */
 export function renderNote(note: Note): string {
   if (Object.keys(note.frontmatter).length === 0) {
     return note.body;
@@ -39,25 +33,15 @@ export function renderNote(note: Note): string {
   return matter.stringify({ content: note.body }, note.frontmatter, MATTER_OPTIONS);
 }
 
-/** Shallow-merge fields into frontmatter. `undefined` values are ignored. */
 export function mergeFrontmatter(note: Note, fields: Frontmatter): Note {
   const defined = Object.entries(fields).filter(([, value]) => value !== undefined);
   return { ...note, frontmatter: { ...note.frontmatter, ...Object.fromEntries(defined) } };
 }
 
-/**
- * Parse a note, apply `edit`, and render it again: the one place notes are rewritten.
- * `text` is null for a note that doesn't exist yet, in which case `empty` is the starting point.
- */
 export function editNote(text: string | null, empty: Note, edit: (note: Note) => Note): string {
   return renderNote(edit(text === null ? empty : parseNote(text)));
 }
 
-/**
- * Replace the machine-owned region `<!-- cc:name -->…<!-- /cc:name -->`.
- * If the region does not exist it is appended to the end of the body.
- * Text outside the markers is never touched.
- */
 export function replaceBlock(body: string, name: string, content: string): string {
   const open = `<!-- cc:${name} -->`;
   const close = `<!-- /cc:${name} -->`;
@@ -70,10 +54,6 @@ export function replaceBlock(body: string, name: string, content: string): strin
   return `${body}${blankLineBefore(body)}${block}\n`;
 }
 
-/**
- * Like replaceBlock, but a new region goes right under the note's `# title`, above the sections
- * people append to (a region at the end would sit inside the last section, e.g. `## Journal`).
- */
 export function replaceBlockAtTop(body: string, name: string, content: string): string {
   if (body.includes(`<!-- cc:${name} -->`)) {
     return replaceBlock(body, name, content);
@@ -92,7 +72,6 @@ export function replaceBlockAtTop(body: string, name: string, content: string): 
   return `${head}\n\n${block}${rest === "" ? "" : `\n${rest}`}`;
 }
 
-/** What to add to the end of `body` so the next thing starts after exactly one blank line. */
 function blankLineBefore(body: string): string {
   if (body === "" || body.endsWith("\n\n")) {
     return "";
@@ -100,10 +79,6 @@ function blankLineBefore(body: string): string {
   return body.endsWith("\n") ? "\n" : "\n\n";
 }
 
-/**
- * Append a line at the end of the `## heading` section, before the next heading of the same or
- * higher level. Creates the section at the end of the body if it's missing.
- */
 export function appendToSection(body: string, heading: string, line: string): string {
   const lines = body.split("\n");
   const title = `## ${heading}`;
@@ -119,7 +94,6 @@ export function appendToSection(body: string, heading: string, line: string): st
   const inserted = isEmptySection ? ["", line] : [line];
   lines.splice(insertAt, 0, ...inserted);
 
-  // Keep one blank line before the next heading.
   const after = insertAt + inserted.length;
   if (after < lines.length && (lines[after] ?? "").trim() !== "") {
     lines.splice(after, 0, "");
@@ -127,7 +101,6 @@ export function appendToSection(body: string, heading: string, line: string): st
   return lines.join("\n");
 }
 
-/** The lines under `## heading`, up to the next heading of the same or higher level; null if missing. */
 export function sectionLines(body: string, heading: string): string[] | null {
   const lines = body.split("\n");
   const headingIndex = lines.findIndex((l) => l.trim() === `## ${heading}`);
@@ -136,13 +109,11 @@ export function sectionLines(body: string, heading: string): string[] | null {
     : lines.slice(headingIndex + 1, sectionEnd(lines, headingIndex));
 }
 
-/** Index of the next `#` or `##` heading after `headingIndex`, or the end of the lines. */
 function sectionEnd(lines: string[], headingIndex: number): number {
   const next = lines.findIndex((l, i) => i > headingIndex && /^#{1,2} /.test(l));
   return next === -1 ? lines.length : next;
 }
 
-/** Index just after the section's last non-blank line. */
 function lastContentLine(lines: string[], headingIndex: number, end: number): number {
   let index = end;
   while (index > headingIndex + 1 && (lines[index - 1] ?? "").trim() === "") {

@@ -1,6 +1,3 @@
-// Finds, adds and completes tasks: every checkbox in the inbox note, and elsewhere those with a
-// due date or an id, so a trip's packing list stays a note. Tasks stay where you put them; the
-// server only appends new ones to the inbox file and edits a task's line and fields in place.
 import { createHash } from "node:crypto";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -10,13 +7,11 @@ import { fieldLines, replaceItem } from "./fields";
 import { formatTask, indentOf, nextDue, parseTask, TASK_KEYS, type Task } from "./tasks";
 import type { Vault } from "./vault";
 export interface FoundTask {
-  /** The task's id, or a stable reference derived from its file and text when it has none. */
   ref: string;
   path: string;
   task: Task;
 }
 export interface NewTask {
-  /** Device-generated key; the same key always maps to the same id, so retries are safe. */
   key: string;
   description: string;
   due?: string;
@@ -43,10 +38,9 @@ export type CompleteResult =
       status: "not_found";
     };
 export class TaskStore {
-  /** listPolled()'s notes as last read: their size and modified time, and every task in them. */
+  // why: for reminders only; an edit goes through list(), which always rereads
   private readonly polled = new Map<string, { stamp: string; tasks: FoundTask[] }>();
 
-  /** `inbox` may be a function, so a change in Settings applies to the next new task. */
   constructor(
     private readonly vault: Vault,
     private readonly inbox: string | (() => string),
@@ -56,11 +50,6 @@ export class TaskStore {
     return typeof this.inbox === "string" ? this.inbox : this.inbox();
   }
 
-  /**
-   * Every task in the vault's Markdown files: all of the inbox's checkboxes, and elsewhere those
-   * with a due date or an id. Hidden folders (.obsidian, .trash, .cc) are skipped, and so is
-   * Lists/: a list's `- [ ]` lines are list items, not tasks.
-   */
   async list(): Promise<FoundTask[]> {
     const found: FoundTask[] = [];
     const inbox = this.inboxPath;
@@ -70,11 +59,6 @@ export class TaskStore {
     return found;
   }
 
-  /**
-   * The same tasks as list(), but a note is read again only when its size or modified time has
-   * changed since the last call, so a reader that polls every minute (reminders) costs a stat
-   * per note, not a read. Edits use list(), which always reads.
-   */
   async listPolled(): Promise<FoundTask[]> {
     const found: FoundTask[] = [];
     const inbox = this.inboxPath;
@@ -98,7 +82,6 @@ export class TaskStore {
     return found;
   }
 
-  /** Every note that can hold tasks; Lists/ holds list items instead. */
   private async *notes(): AsyncGenerator<string> {
     for await (const path of new Bun.Glob("**/*.md").scan({ cwd: this.vault.root })) {
       if (!path.startsWith(`${LISTS_FOLDER}/`)) {
@@ -106,7 +89,6 @@ export class TaskStore {
       }
     }
   }
-  /** Append a task to the inbox, unless a task with the same id already exists anywhere. */
   async add(input: NewTask): Promise<AddResult> {
     const id = shortHash(input.key);
     const existing = (await this.list()).find((t) => t.task.id === id);
@@ -167,12 +149,8 @@ export class TaskStore {
     const lines = ((await this.vault.read(target.path)) ?? "").split("\n");
     return etagAt(lines, indexOf(lines, target.path, target.ref));
   }
-  /**
-   * Tick a task off and stamp `done:` today. A recurring task gets its next occurrence inserted above
-   * it, as Tasks does. Completing an already-done task changes nothing.
-   */
   async complete(ref: string, today: string, etag?: string): Promise<CompleteResult> {
-    // Without an id, a done task and its next occurrence share a ref, so prefer the open one.
+    // why: without an id, a done task shares its ref with its next occurrence
     const matches = (await this.list()).filter((t) => t.ref === ref);
     const target = matches.find((t) => !t.task.done) ?? matches[0];
     if (!target) {
@@ -208,7 +186,6 @@ function tasksIn(path: string, text: string): FoundTask[] {
   }
   return found;
 }
-/** Tick off the line for `ref` inside `text`. Returns null text when nothing should be written. */
 function completeIn(
   text: string,
   path: string,
@@ -252,7 +229,6 @@ function nextOccurrence(task: Task): Task | null {
   const id = task.id ? shortHash(`${task.id}:${due}`) : undefined;
   return { ...task, due, id, completed: undefined };
 }
-/** The line of the first task with `ref` that passes `filter`, or -1. */
 function indexOf(
   lines: string[],
   path: string,
@@ -264,12 +240,10 @@ function indexOf(
     return task !== null && (task.id ?? derivedRef(path, task)) === ref && filter(task);
   });
 }
-/** A hash of the task's line and its fields, so an edit to either makes an older etag stale. */
 function etagAt(lines: string[], index: number): string {
   const own = [index, ...(index < 0 ? [] : fieldLines(lines, index, TASK_KEYS))];
   return shortHash(own.map((i) => lines[i] ?? "").join("\n"));
 }
-/** A stable reference for a task without an id, from its file and description. */
 function derivedRef(path: string, task: Task): string {
   return `h${shortHash(`${path}\n${task.description}`)}`;
 }
@@ -284,7 +258,6 @@ function appendLines(text: string | null, lines: string[]): string {
   return `${text.endsWith("\n") ? text : `${text}\n`}${block}`;
 }
 
-/** All of the inbox's tasks; elsewhere only those with a due date or an id. */
 function kept(path: string, inbox: string, tasks: FoundTask[]): FoundTask[] {
   return path === inbox ? tasks : tasks.filter(({ task }) => task.due || task.id);
 }

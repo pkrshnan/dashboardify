@@ -13,7 +13,6 @@ import {
   withPending,
 } from "../../web/lib/capture";
 
-// Tuesday 10 November 2026, 08:00 in London.
 const context = { now: new Date("2026-11-10T08:00:00Z"), timeZone: "Europe/London" };
 const PERSONAL = "calendarAccounts/icloud/calendars/home";
 const FITNESS = "calendarAccounts/icloud/calendars/fitness";

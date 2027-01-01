@@ -2,13 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { alignSets, sessionRun } from "../../../src/health/metrics/set-align";
 import type { SetClimb } from "../../../src/health/metrics/sets";
 
-/** "14:37" on a fixed day, in ms. */
 function at(clock: string): number {
   const [h, m] = clock.split(":").map(Number);
   return Date.UTC(2026, 10, 14, h ?? 0, m ?? 0);
 }
 
-/** "14:37+26": a climb of 26 bpm peaking at 14:37. */
 function climbs(spec: string): SetClimb[] {
   return spec.split(" ").map((c) => {
     const [clock = "", rise = "0"] = c.split("+");
@@ -16,7 +14,6 @@ function climbs(spec: string): SetClimb[] {
   });
 }
 
-/** Sets per exercise, in order: [4, 4, 3] is three exercises. */
 function sets(perExercise: number[]) {
   return perExercise.flatMap((n, exerciseIndex) =>
     Array.from({ length: n }, () => ({ exerciseIndex })),
@@ -27,7 +24,6 @@ function times(matched: SetClimb[] | null): string[] | null {
   return matched?.map((c) => new Date(c.peak).toISOString().slice(11, 16)) ?? null;
 }
 
-// The climbs around real sessions, as the strap saw them.
 const NOV_14 = climbs(
   "14:37+26 14:38+7 14:40+22 14:42+11 14:43+36 14:44+23 14:47+7 14:50+22 14:52+24 14:55+12 " +
     "14:56+8 14:58+12 14:59+23 15:01+22 15:02+14 15:04+19 15:06+35 15:07+30 15:09+22 15:11+9 " +
@@ -40,14 +36,12 @@ const NOV_9 = climbs(
 
 describe("the run of climbs around a session", () => {
   test("reaches back for sets the strap trimmed off, but barely past the end", () => {
-    // 14 November: the strap found 14:44–15:12; you lifted about 14:35–15:10.
     const run = sessionRun({ start: at("14:44"), end: at("15:12") }, NOV_14);
 
     expect(times([run[0], run[run.length - 1]] as SetClimb[])).toEqual(["14:37", "15:12"]);
   });
 
   test("stops where climbs stop coming", () => {
-    // 9 November: 17:19 is five minutes after 17:14, so the run ends there.
     const run = sessionRun({ start: at("16:51"), end: at("17:13") }, NOV_9);
 
     expect(times([run[0], run[run.length - 1]] as SetClimb[])).toEqual(["16:43", "17:14"]);
@@ -103,7 +97,6 @@ describe("lining sets up with climbs", () => {
 
   test("fewer climbs than sets, or a fit that doesn't hold, matches nothing", () => {
     expect(alignSets(climbs("10:00+40 10:02+40"), sets([3]))).toBeNull();
-    // Three sets of one exercise, but a minute apart and then half an hour later.
     expect(alignSets(climbs("10:00+40 10:01+40 10:30+40"), sets([3]))).toBeNull();
   });
 });

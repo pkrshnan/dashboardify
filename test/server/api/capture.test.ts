@@ -3,7 +3,6 @@ import { FakeCalDav } from "../../calendar/fake-caldav";
 import { DISHOOM, FakePhoton } from "../../places/fake-photon";
 import { useApi } from "./helpers";
 
-// The helper's clock: Tuesday 3 November 2026, 12:00 UTC, and the server's zone is UTC.
 let server: FakeCalDav;
 let photon: FakePhoton;
 

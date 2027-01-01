@@ -1,6 +1,3 @@
-// The Devices section's dialogs, as plain state so the rules can be tested: a new token lives
-// only in the "created" state, and closing drops it; revoking this device needs a tick first.
-
 import type { DeviceView } from "../api";
 
 export type Dialog =
@@ -9,17 +6,14 @@ export type Dialog =
   | { kind: "created"; displayName: string; token: string }
   | { kind: "revoke"; device: DeviceView; understood: boolean };
 
-/** Closing forgets everything in the dialog, including a token still on screen. */
 export function closed(): Dialog {
   return { kind: "closed" };
 }
 
-/** Another device: one confirmation. This one: only once "I'll be signed out" is ticked. */
 export function canRevoke(dialog: Dialog): boolean {
   return dialog.kind === "revoke" && (!dialog.device.current || dialog.understood);
 }
 
-/** "Just now", "Today 09:10", "3 Nov", or "Never" for a device never used. */
 export function whenLabel(iso: string | undefined, now: Date): string {
   if (!iso) {
     return "Never";

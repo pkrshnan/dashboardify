@@ -1,6 +1,3 @@
-// Fit the sleep stages to your nights, then hold the result to guardrails before it can be
-// applied, as recovery's re-fit is. EM itself is in stage-em.ts. See docs/health-feedback.md.
-
 import type { EpochFeatures } from "../metrics/sleep-features";
 import {
   FITTED_FEATURES,
@@ -17,22 +14,12 @@ export interface StageNight {
   features: EpochFeatures[];
 }
 
-/**
- * No fit before this many nights. Each feature is z-scored within its night, so a night says
- * only how it splits its own epochs; five give some 4,000 asleep epochs, several hundred even
- * for the rarest stage, enough to outweigh the 200-epoch prior, and no one odd night is more
- * than a fifth of the data.
- */
+// why: then no one odd night is more than a fifth of the data
 export const MIN_NIGHTS = 5;
-/**
- * The most any mean may move in one apply, in night SDs: well under the hand-set gaps between
- * stages (0.6–1.4), so a fit has to hold over more than one apply to move a stage far.
- */
 export const MAX_MEAN_STEP = 0.5;
-/** At least this share of the fitting nights must decode to plausible shares. */
 export const MIN_PLAUSIBLE = 0.75;
 
-/** What the literature fixes, which a fit may not turn round (Penzel 2003; Fonseca 2017). */
+// why: the literature fixes these (Penzel 2003; Fonseca 2017)
 const ORDER: { key: FittedFeature; low: SleepStage; high: SleepStage }[] = [
   { key: "dfaZ", low: "deep", high: "light" },
   { key: "dfaZ", low: "light", high: "rem" },
@@ -50,18 +37,13 @@ export interface Shares {
 }
 
 export interface StageFit {
-  /** Empty when the fit may be applied. */
   failed: Guardrail[];
   nights: number;
   current: StageEmissions;
-  /** After the step cap; equal to `current` when there were too few nights. */
   fitted: StageEmissions;
   em: EmFit | null;
-  /** The log-likelihood with the capped emissions, which may be under EM's own. */
   logLik: number | null;
-  /** Means held to MAX_MEAN_STEP, as "deep dfaZ". */
   capped: string[];
-  /** Orderings the fit broke, as "dfaZ deep < light". */
   disordered: string[];
   perNight: { date: string; before: Shares | null; after: Shares | null }[];
   plausibleBefore: number;
@@ -118,7 +100,6 @@ function failedGuardrails(disordered: string[], plausible: number, nights: numbe
   return failed;
 }
 
-/** Each mean within MAX_MEAN_STEP of the current one; values rounded for the params file. */
 export function capSteps(
   fitted: StageEmissions,
   current: StageEmissions,
@@ -138,7 +119,6 @@ export function capSteps(
   return { emissions: { light: one("light"), deep: one("deep"), rem: one("rem") }, capped };
 }
 
-/** The orderings in ORDER that `emissions` breaks. */
 export function outOfOrder(emissions: StageEmissions): string[] {
   return ORDER.filter(
     ({ key, low, high }) => emissions[low][key].mean >= emissions[high][key].mean,

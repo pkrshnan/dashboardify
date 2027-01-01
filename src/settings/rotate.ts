@@ -1,7 +1,3 @@
-// Replaces secret.key with a new one. Every registered sealed column and the key check are
-// re-sealed in one transaction. The new key is written beside the old one first and renamed into
-// place last, so a crash in between leaves the right key on disk as secret.key.new.
-
 import type { Database } from "bun:sqlite";
 import { randomBytes } from "node:crypto";
 import { chmod, rename } from "node:fs/promises";
@@ -13,7 +9,6 @@ import { type Registry, registry, type SealedColumns, type SettingsStore } from 
 const KEY_CHECK_AAD = "meta/key_check/value";
 
 export interface Rotated {
-  /** How many sealed values were re-sealed, not counting the key check. */
   values: number;
   key: Uint8Array;
 }
@@ -40,7 +35,6 @@ export async function rotateKey(
   return { values, key };
 }
 
-/** Re-seals one table's sealed columns; returns how many values there were. */
 function reseal(
   db: Database,
   { table, idColumn, columns }: SealedColumns,
@@ -73,12 +67,10 @@ function resealKeyCheck(db: Database, old: SecretBox, next: SecretBox): void {
   }
 }
 
-/** The server holds this while running, so rotate-key can refuse. */
 export function lockPath(dataPath: string): string {
   return join(dataPath, "server.lock");
 }
 
-/** The pid in server.lock, if that process is still running. */
 export async function serverRunning(dataPath: string): Promise<number | undefined> {
   const file = Bun.file(lockPath(dataPath));
   if (!(await file.exists())) {

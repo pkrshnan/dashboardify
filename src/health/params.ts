@@ -1,17 +1,8 @@
-// Tunable numbers behind the scores, kept in one versioned file so the feedback loop can propose
-// new values, test them on past nights and apply them without a code change.
-//
-// The live set is health-derived/params/current.json. Without it, the defaults below are used.
-// Every derived row records the params version that produced it. Recovery's weights and the
-// sleep stages' own emissions share the file and its version, so that one number says which
-// params made a row.
-
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { isObject } from "../parsed";
 import { FITTED_FEATURES, SLEEP_STAGES, type StageEmissions } from "./metrics/sleep-stages";
 
-/** How much each overnight signal counts toward recovery. Only their ratios matter. */
 export interface RecoveryWeights {
   hrv: number;
   rhr: number;
@@ -20,14 +11,11 @@ export interface RecoveryWeights {
 }
 
 export interface HealthParams {
-  /** Bumped on every applied change: "1", "2", … */
   version: string;
   recovery: RecoveryWeights;
-  /** Your HRV, breathing and DFA α1 levels per sleep stage (fit-stages.ts); absent: hand-set. */
   stages?: StageEmissions;
 }
 
-/** HRV dominates, as Whoop describes. See docs/health-metrics.md. */
 export const DEFAULT_PARAMS: HealthParams = {
   version: "1",
   recovery: { hrv: 0.5, rhr: 0.25, sleep: 0.15, breathing: 0.1 },
@@ -42,7 +30,6 @@ export class ParamsStore {
     return join(this.root, "params", "current.json");
   }
 
-  /** The live params, or the defaults when none were ever applied. */
   async load(): Promise<HealthParams> {
     let text: string;
     try {
@@ -60,7 +47,6 @@ export class ParamsStore {
     return parsed;
   }
 
-  /** Make `params` live. The previous version is kept beside it as v<version>.json. */
   async save(params: HealthParams): Promise<void> {
     const archive = join(this.root, "params", `v${params.version}.json`);
     await mkdir(dirname(this.path), { recursive: true });
@@ -94,7 +80,6 @@ export function parseParams(value: unknown): HealthParams | null {
   };
 }
 
-/** A mean and a positive SD for every stage and fitted feature, or null. */
 function parseStages(value: unknown): StageEmissions | null {
   const valid =
     isObject(value) &&
@@ -115,7 +100,6 @@ function isGaussian(value: unknown): boolean {
   );
 }
 
-/** The next version string after `version` ("3" → "4"). */
 export function nextVersion(version: string): string {
   const n = Number.parseInt(version, 10);
   return Number.isFinite(n) ? String(n + 1) : `${version}.1`;

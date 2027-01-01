@@ -73,7 +73,6 @@ describe("reading Walch nights", () => {
   });
 });
 
-/** A night of `stages`, asleep except where the stage is awake, HR z by stage. */
 function labelled(stages: Stage[], hrBy: Record<Stage, number>): LabelledNight {
   const features: EpochFeatures[] = stages.map((s, i) => ({
     ts: T0 + i * EPOCH_MS,
@@ -148,7 +147,6 @@ describe("scoring", () => {
 
     expect(accuracy(matrix)).toBeCloseTo(3 / 5, 9);
     expect(recall(matrix)).toEqual([1, 0.5, 1, 0]);
-    // Chance: (1·1 + 2·2 + 1·2 + 1·0) / 25 = 7/25.
     expect(kappa(matrix)).toBeCloseTo((3 / 5 - 7 / 25) / (1 - 7 / 25), 9);
     expect(kappa(confusion([{ ...held, predicted: held.truth.map((t) => t ?? "awake") }]))).toBe(1);
   });

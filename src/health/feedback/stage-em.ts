@@ -1,12 +1,3 @@
-// Fitting the sleep stages' HRV, breathing and DFA α1 Gaussians to your own nights by EM
-// (Baum–Welch), with everything else in the model held at its trained values.
-//
-// No night has labels, so each round asks the full current model how likely each epoch is to be
-// each stage (forward–backward), then re-estimates the three features' means and SDs from those
-// weighted epochs. HR, movement, transitions and the time of night stay as sleep-lab nights
-// trained them (H12), which is what keeps "deep" meaning deep while the rest moves.
-// See docs/health-feedback.md.
-
 import type { EpochFeatures } from "../metrics/sleep-features";
 import {
   detrendHr,
@@ -24,41 +15,26 @@ import {
   trainedModel,
 } from "../metrics/sleep-stages";
 
-/**
- * The current values count as this many epochs of evidence for every mean and SD: 100 minutes,
- * about one night's deep sleep. One odd night can move a stage at most about halfway, while a
- * week of nights (some 1,000 epochs of each stage) outweighs it five to one. The same idea as
- * the 100 epochs each transition bin leans on in staging/fit.ts.
- */
+// why: about one night's deep sleep, so an odd night moves a stage at most halfway
 export const PRIOR_EPOCHS = 200;
-/**
- * No SD below this, during the fit and after. A feature z-scored per night has SD 1 over the
- * night; a stage narrower than a third of that would mean the fit has wrapped itself around a
- * handful of epochs, and any epoch outside it would be all but ruled out of that stage.
- */
+// why: a narrower stage has wrapped itself round a handful of epochs
 export const SD_FLOOR = 0.3;
-/** Stop once a round adds less log-likelihood than this, in nats over all nights. */
 const TOLERANCE = 0.01;
 const MAX_ITERATIONS = 200;
 
 export interface Posteriors {
-  /** P(state | the whole night) per epoch, in STATES order. */
   gamma: number[][];
-  /** log P(the night's features), up to a constant shared by every model. */
   logLik: number;
 }
 
 export interface EmFit {
   emissions: StageEmissions;
-  /** Summed over the nights: at the start, and with the fitted emissions. */
   logLik: { start: number; end: number };
   iterations: number;
   converged: boolean;
-  /** Stage-feature pairs held up by SD_FLOOR, as "deep dfaZ". */
   floored: string[];
 }
 
-/** Forward–backward in log space over a night already detrended as sleepStages does. */
 export function posteriors(features: EpochFeatures[], model: StageModel): Posteriors {
   const steps = features.map((_, i) => (i > 0 ? model.transitions(epochTime(features, i)) : []));
   const emit = features.map((f) => STATES.map((_, s) => emission(model, s, f)));
@@ -113,7 +89,6 @@ function logSumExp(values: number[]): number {
   return top + Math.log(values.reduce((sum, v) => sum + Math.exp(v - top), 0));
 }
 
-/** EM from `prior` (the live emissions), which the MAP updates also lean on. */
 export function fitEmissions(nights: EpochFeatures[][], prior: StageEmissions): EmFit {
   const prepared = nights.map(detrendHr);
   let emissions = prior;
@@ -138,7 +113,6 @@ export function fitEmissions(nights: EpochFeatures[][], prior: StageEmissions): 
   };
 }
 
-/** The log-likelihood of `nights` (detrended) under `emissions`, with each night's posteriors. */
 function expectation(nights: EpochFeatures[][], emissions: StageEmissions) {
   const model = trainedModel(STAGE_PARAMS, emissions);
   const passes = nights.map((features) => posteriors(features, model));
@@ -148,7 +122,6 @@ function expectation(nights: EpochFeatures[][], emissions: StageEmissions) {
   };
 }
 
-/** The log-likelihood of raw (not yet detrended) nights under `emissions`. */
 export function logLikelihood(nights: EpochFeatures[][], emissions: StageEmissions): number {
   return expectation(nights.map(detrendHr), emissions).logLik;
 }
@@ -169,10 +142,6 @@ function maximisation(
   return { light: one("light"), deep: one("deep"), rem: one("rem") };
 }
 
-/**
- * The MAP mean and SD under a normal–inverse-χ² prior worth PRIOR_EPOCHS epochs drawn from
- * `prior`: as if that many extra epochs sat at the prior's mean with the prior's spread.
- */
 function update(
   nights: EpochFeatures[][],
   gammas: number[][][],
@@ -190,7 +159,6 @@ function update(
   return { mean, sd: Math.max(SD_FLOOR, Math.sqrt(spread / total)) };
 }
 
-/** Each epoch's value of `key` with its weight for `state`; null values are left out. */
 function weighted(
   nights: EpochFeatures[][],
   gammas: number[][][],

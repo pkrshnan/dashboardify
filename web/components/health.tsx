@@ -1,6 +1,3 @@
-// Health trends as panels (docs/scenery.md): a metric's number, its usual one and its chart, for the
-// Health page (web/modules/health.tsx); and when the strap last synced, which Today shows too.
-
 import { LOW_BATTERY_PCT } from "../../src/health/battery";
 import { lag, shortDuration } from "../../src/health/sync";
 import type { BatteryView, HealthSyncView, MetricTrend } from "../../src/home/types";
@@ -17,7 +14,6 @@ export const RANGES: { value: Range; label: string }[] = [
   { value: "1y", label: "1Y" },
 ];
 
-/** When the strap last synced, and its battery. */
 export function StrapStatus({ sync, timeZone }: { sync: HealthSyncView; timeZone: string }) {
   return (
     <p class="strap-status">
@@ -27,7 +23,6 @@ export function StrapStatus({ sync, timeZone }: { sync: HealthSyncView; timeZone
   );
 }
 
-/** "Synced 14:02" while data is fresh; "Synced 5h ago" in orange once it lags. */
 function Synced({ sync, timeZone }: { sync: HealthSyncView; timeZone: string }) {
   const latest = new Date(sync.latestSample);
   const behind = lag(latest.getTime(), Date.now());
@@ -45,7 +40,6 @@ function Synced({ sync, timeZone }: { sync: HealthSyncView; timeZone: string }) 
   );
 }
 
-/** "Strap 64%", with a bolt while charging; orange once it runs low off the charger. */
 function Battery({ battery, timeZone }: { battery: BatteryView; timeZone: string }) {
   const percent = Math.round(battery.percent);
   const low = !battery.charging && battery.percent <= LOW_BATTERY_PCT;
@@ -61,7 +55,6 @@ function Battery({ battery, timeZone }: { battery: BatteryView; timeZone: string
   );
 }
 
-/** One metric: its number, what's usual, and its chart. */
 export function TrendPanel(props: {
   metric: MetricTrend;
   range: Range;
@@ -82,7 +75,6 @@ export function TrendPanel(props: {
   );
 }
 
-/** "62%", "52 ms", or "–" without data. */
 export function valueText(metric: MetricTrend): string {
   if (!metric.value) {
     return "–";
@@ -90,12 +82,10 @@ export function valueText(metric: MetricTrend): string {
   return `${metric.value}${/^[%/]/.test(metric.unit) ? "" : " "}${metric.unit}`.trim();
 }
 
-/** "6,287 yesterday", for totals still running. */
 function yesterdayText(metric: MetricTrend): string {
   return `${metric.yesterdayValue ?? "–"} yesterday`;
 }
 
-/** The accent for recovery, which leads the page; the group's colour otherwise. */
 function trendColor(metric: MetricTrend): string {
   return metric.key === "recovery" ? "var(--accent)" : HEALTH[metric.group];
 }

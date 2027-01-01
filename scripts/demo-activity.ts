@@ -1,9 +1,3 @@
-// Three months of made-up workouts and walks for the demo's Activity page: runs on Tuesdays,
-// Thursdays and Saturdays, lifting on Mondays, volleyball on Wednesdays, and an unnamed workout on
-// Fridays that the strap wasn't sure of; Saturday's run is from Strava, walked to and from. Older Fridays are already reviewed in their daily notes;
-// the last two, and this morning's gym session, are left to review. Each workout has heart rate,
-// so its chart draws, and reviews are applied to these rows rather than recomputed from the strap.
-
 import type { DerivedRow, DerivedStore } from "../src/health/derived-store";
 import type { RawStore } from "../src/health/raw-store";
 import { type Review, reviewFor, type WorkoutStatus } from "../src/health/reviews";
@@ -20,13 +14,10 @@ const MARGIN_MS = 5 * 60_000;
 interface Plan {
   kind: string;
   status: WorkoutStatus;
-  /** Local start hour, e.g. 18.5 for 18:30. */
   from: number;
   minutes: number;
-  /** Heart rate at each second into the workout. */
   heartRate: (second: number) => number;
   sets?: SetPlan[];
-  /** Recorded in Strava, with a walk either side. */
   meters?: number;
 }
 
@@ -43,7 +34,6 @@ interface Options {
   vault: Vault;
   timeZone: string;
   today: Temporal.PlainDate;
-  /** Workouts and walks ending after this are left out. */
   now: number;
 }
 
@@ -54,15 +44,9 @@ interface Reviewed {
   kind: ReviewKind;
 }
 
-/**
- * Writes the workouts, walks and lifting sets for the last three months, with heart rate for
- * each workout. Its `recompute` applies a daily note's reviews to the day's workouts.
- */
 export class DemoActivity {
   private readonly noise = seeded(11);
-  /** Each day's workouts as the strap found them, before reviews. */
   private readonly found = new Map<string, DerivedRow[]>();
-  /** Heart rate by UTC day, as the raw store keeps it. */
   private readonly heartRate = new Map<string, Sample[]>();
   private readonly reviewed: Reviewed[] = [];
 
@@ -113,7 +97,6 @@ export class DemoActivity {
     const sets = timed.flatMap(({ plan, start }) =>
       setRows(plan.sets ?? [], start, plan.heartRate),
     );
-    // Fridays over two weeks back are already reviewed: alternately a workout, and not one.
     if (back >= 14) {
       for (const { start, end } of timed.filter((t) => t.plan.kind === "workout")) {
         this.reviewed.push({ date: day, start, end, kind: back % 14 < 7 ? "workout" : "none" });
@@ -133,7 +116,6 @@ export class DemoActivity {
     );
   }
 
-  /** The workout's row, keeping its heart rate to store. */
   private workout(plan: Plan, start: number, end: number): DerivedRow {
     const bpm = samples(start, end, plan.heartRate);
     for (const sample of bpm) {
@@ -173,7 +155,6 @@ export class DemoActivity {
     );
   }
 
-  /** A local hour on `date` as epoch ms. */
   private at(date: string, hour: number): number {
     return Temporal.PlainDate.from(date).toZonedDateTime({
       timeZone: this.opts.timeZone,
@@ -186,7 +167,6 @@ export class DemoActivity {
   }
 }
 
-/** The week's plan for an ISO day of the week, 1 for Monday. */
 function weekday(dayOfWeek: number, noise: () => number): Plan[] {
   switch (dayOfWeek) {
     case 1:
@@ -217,7 +197,6 @@ function easyRun(from: number, minutes: number, noise: () => number): Plan {
   };
 }
 
-/** A run you recorded in Strava, about 6:10 a km, walked to and from. */
 function stravaRun(from: number, minutes: number, noise: () => number): Plan {
   return {
     ...easyRun(from, minutes, noise),
@@ -226,7 +205,6 @@ function stravaRun(from: number, minutes: number, noise: () => number): Plan {
   };
 }
 
-/** The walks to and from a Strava run, as the strap's steps find them. */
 function outingWalks(start: number, end: number): { start_ts: number; end_ts: number }[] {
   const spans: [number, number][] = [
     [start - 15 * 60_000, start],
@@ -246,7 +224,6 @@ function outingWalks(start: number, end: number): { start_ts: number; end_ts: nu
   });
 }
 
-/** 6 × 4 minutes hard, 2 easy, after a 10-minute warm-up. */
 function intervals(from: number, noise: () => number): Plan {
   const hard = 168 + 4 * noise();
   return {
@@ -271,7 +248,6 @@ function volleyball(from: number, noise: () => number): Plan {
     status: "detected",
     from,
     minutes: 85 + Math.round(10 * noise()),
-    // Rallies every minute or so, with breaks between games.
     heartRate: (s) => {
       const rally = Math.max(0, Math.sin(s / 11)) * (s % 1500 < 1320 ? 1 : 0.2);
       return ramp(s, 90, 118, 240) + (peak - 118) * rally ** 2 + wobble(s);
@@ -279,7 +255,6 @@ function volleyball(from: number, noise: () => number): Plan {
   };
 }
 
-/** Something the strap couldn't name, around climbing time. */
 function unsure(from: number, noise: () => number): Plan {
   return {
     kind: "workout",
@@ -306,7 +281,6 @@ const SESSION: SetPlan[] = [
 const SET_EVERY_S = 240;
 const SET_LENGTH_S = 45;
 
-/** A logged session, matched to the climbs in heart rate, so it's confirmed. */
 function lifting(from: number, noise: () => number): Plan {
   const base = 98 + 4 * noise();
   return {
@@ -319,7 +293,6 @@ function lifting(from: number, noise: () => number): Plan {
   };
 }
 
-/** This morning's gym session, as on the calendar, with nothing logged: worth asking about. */
 function gymThisMorning(noise: () => number): Plan {
   const base = 100 + 4 * noise();
   return {
@@ -331,7 +304,6 @@ function gymThisMorning(noise: () => number): Plan {
   };
 }
 
-/** A climb to a peak at the end of each set, then a slow fall through the rest. */
 function liftingHeartRate(second: number, base: number): number {
   const into = (second - 60) % SET_EVERY_S;
   const index = Math.floor((second - 60) / SET_EVERY_S);
@@ -366,7 +338,6 @@ function setRows(sets: SetPlan[], start: number, heartRate: (s: number) => numbe
   });
 }
 
-/** A walk to work on weekdays, a lunch walk most days, and a long one on Sundays. */
 function walks(
   date: Temporal.PlainDate,
   at: (hour: number) => number,
@@ -397,7 +368,6 @@ function walks(
   });
 }
 
-/** Samples every 5 seconds from 5 minutes before `start` to 5 minutes after `end`. */
 function samples(start: number, end: number, heartRate: (s: number) => number): Sample[] {
   const out: Sample[] = [];
   for (let ts = start - MARGIN_MS; ts < end + MARGIN_MS; ts += HR_STEP_MS) {
@@ -413,22 +383,18 @@ function strainFor(plan: Plan): number {
   return Math.min(18, (perHour[plan.kind] ?? 6) * Math.sqrt(plan.minutes / 60));
 }
 
-/** Roughly what Keytel's equation gives a 75 kg man at this heart rate. */
 function kcalFor(minutes: number, avgHr: number): number {
   return Math.round(minutes * Math.max(2, (avgHr - 70) * 0.13));
 }
 
-/** From `from` to `to` over `seconds`, then `to`. */
 function ramp(second: number, from: number, to: number, seconds: number): number {
   return from + (to - from) * Math.min(1, Math.max(0, second / seconds));
 }
 
-/** A few beats of beat-to-beat wobble, the same every run. */
 function wobble(second: number): number {
   return 2 * Math.sin(second / 7) + 1.5 * Math.sin(second / 23 + 1);
 }
 
-/** A repeatable source of numbers from -0.5 to 0.5. */
 function seeded(seed: number): () => number {
   let state = seed;
   return () => {
@@ -437,7 +403,6 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** "18:30" as 18.5. */
 function hours(time: string): number {
   const [h = 0, m = 0] = time.split(":").map(Number);
   return h + m / 60;

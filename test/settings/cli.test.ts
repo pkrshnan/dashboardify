@@ -34,7 +34,6 @@ async function settings(...args: string[]) {
   return { stdout, stderr, code };
 }
 
-/** The store as the server would open it, with the key now on disk. */
 async function open(): Promise<SettingsStore> {
   return SettingsStore.open(dir, new SecretBox(await loadKey({ dataPath: dir })));
 }

@@ -48,7 +48,6 @@ function sync(): ReadwiseSync {
   });
 }
 
-/** Moves the clock on by `minutes`. */
 function later(minutes: number): void {
   now += minutes * 60_000;
 }
@@ -88,7 +87,6 @@ describe("ReadwiseSync", () => {
 
   test("highlights count on their local day; deleting one drops it", async () => {
     readwise.highlights = [
-      // 23:30 in Toronto on the 29th.
       { id: 1, highlighted_at: "2026-12-30T04:30:00Z", updated_at: "2026-12-30T04:30:00Z" },
       { id: 2, highlighted_at: "2026-12-30T14:00:00Z", updated_at: "2026-12-30T14:00:00Z" },
     ];
@@ -160,7 +158,6 @@ describe("ReadwiseSync", () => {
     });
     readwise.pageSize = 1;
     readwise.books = [
-      // 21:00 in Toronto on 31 Dec 2025, so last year's.
       book(1, "finished", { finished_reading_at: "2026-01-01T02:00:00Z" }),
       book(2, "finished", { finished_reading_at: "2026-03-01T15:00:00Z", author: "Ada" }),
       book(3, "currently_reading", {
@@ -197,7 +194,7 @@ describe("ReadwiseSync", () => {
     expect(accounts.get()?.lastSyncTime).toBe(new Date(now).toISOString());
     expect([cache.goal(2026), cache.goal(2027)]).toEqual([20, undefined]);
 
-    now = Date.parse("2027-01-01T05:30:00Z"); // 00:30 in Toronto.
+    now = Date.parse("2027-01-01T05:30:00Z");
     readwise.currentYear = 2027;
     await s.tick();
 

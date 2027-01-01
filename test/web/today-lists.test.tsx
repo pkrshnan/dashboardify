@@ -76,7 +76,6 @@ test("a habit's button ticks and unticks it", () => {
   fireEvent.click(page.getByRole("button", { name: /Read/, pressed: true }));
   fireEvent.click(page.getByRole("button", { name: /Lift/, pressed: false }));
 
-  // Lift ticks itself from the day's workouts, and says so.
   expect(page.getByText("ticks itself")).toBeTruthy();
   expect(onTick.mock.calls).toEqual([
     [HABITS[0], false],

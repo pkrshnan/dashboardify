@@ -1,7 +1,3 @@
-// Lifting, at `#/lifting/<exercise>`: each exercise's history from the daily notes' Workouts
-// (docs/lifting.md). Desktop shows the exercises, grouped by the day last done, beside the open
-// one; the phone shows the list at `#/lifting` and one exercise at `#/lifting/<exercise>`.
-
 import { useCallback, useEffect, useState } from "preact/hooks";
 import {
   type ExerciseView,
@@ -87,7 +83,6 @@ function LiftingPage({ params, route, home }: PageProps) {
   );
 }
 
-/** `?range=`; three months when it is missing or unknown. */
 export function chartRange(value: string | undefined): ChartRange {
   return value === "1y" || value === "all" ? value : "3m";
 }
@@ -200,14 +195,12 @@ function ExerciseScreen(props: { slug: string; range: ChartRange; today: string;
   );
 }
 
-/** "13 sessions since 5 Oct" */
 function sessionsTitle(sessions: SessionView[]): string {
   const first = sessions.at(-1);
   const count = `${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}`;
   return first && sessions.length > 1 ? `${count} since ${dayMonth(first.date)}` : count;
 }
 
-/** The weight and reps to try, why, and the rep range they come from. */
 function NextTime(props: { exercise: ExerciseView; onChanged: (e: ExerciseView) => void }) {
   const { exercise } = props;
   const [editing, setEditing] = useState(false);
@@ -240,7 +233,6 @@ function NextTime(props: { exercise: ExerciseView; onChanged: (e: ExerciseView) 
   );
 }
 
-/** Low, high and step; Return or Save writes them to the exercise's note. */
 function RangeForm(props: { exercise: ExerciseView; onDone: (e: ExerciseView | null) => void }) {
   const { token } = useApp();
   const [error, setError] = useState<string | null>(null);
@@ -302,7 +294,6 @@ function RangeForm(props: { exercise: ExerciseView; onDone: (e: ExerciseView | n
   );
 }
 
-/** The last session set by set, with how it went; "Today" once today's is logged. */
 function LastSession({ exercise, today }: { exercise: ExerciseView; today: string }) {
   const session = exercise.sessions[0];
   if (!session) {
@@ -339,7 +330,6 @@ function LastSession({ exercise, today }: { exercise: ExerciseView; today: strin
   );
 }
 
-/** The estimated one-rep max as one wide area. */
 function Estimate(props: { exercise: ExerciseView; range: ChartRange; today: string }) {
   const chart = estimateChart(inRange(props.exercise.sessions, props.range, props.today));
   if (!chart) {
@@ -474,7 +464,6 @@ function Records({ exercise }: { exercise: ExerciseView }) {
   const { heaviest, est1rm, atTop } = exercise.records;
   const top = exercise.sessions[0]?.topWeight ?? null;
   const unit = exercise.unit;
-  // Reps only: the weight is in the label.
   const atTopSets = atTop?.reps.map((reps) => ({ weight: null, reps, warmUp: false })) ?? [];
   return (
     <dl class="lift-records">

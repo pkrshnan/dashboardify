@@ -7,7 +7,6 @@ import { invalidArgument } from "./errors";
 import { paginate } from "./pagination";
 import type { ApiRequests } from "./requests";
 
-/** Appends and reads timestamped entries under the daily Journal heading. */
 export class JournalService {
   constructor(
     private readonly vault: Vault,

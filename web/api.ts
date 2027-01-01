@@ -1,7 +1,3 @@
-// Talks to the server's v1 API. Opened through Tailscale, the server knows who you are and no
-// token is needed. Anywhere else (local development, the demo) the server answers 401, and the
-// sign-in screen asks for a device token, which is kept in localStorage.
-
 import { fromJson, type JsonValue } from "@bufbuild/protobuf";
 import {
   DayTraceSchema,
@@ -27,7 +23,6 @@ import type { DayMark, FactView, HabitDayView, HabitSchedule, HabitView } from "
 const TOKEN_KEY = "dashboardify.token";
 
 export class Unauthorized extends Error {
-  /** The server is waiting for its first-run setup code. */
   constructor(readonly setup = false) {
     super("unauthorized");
   }
@@ -49,7 +44,7 @@ export function saveToken(token: string | null): void {
       localStorage.removeItem(TOKEN_KEY);
     }
   } catch {
-    // Private mode: the token lasts until the page closes.
+    // why: private mode refuses storage, so the token lasts until the page closes
   }
 }
 
@@ -90,7 +85,6 @@ function headline(h: { title: string; detail: string } | undefined): Headline {
   return { title: h?.title ?? "", detail: h?.detail ?? "" };
 }
 
-/** The home view; with `asOf` (YYYY-MM-DD), its health metrics end on that day instead. */
 // biome-ignore lint/complexity/noExcessiveLinesPerFunction: explicit conversion from protobuf dates, times and enums into the existing presentation model
 export async function fetchHome(token: Token, asOf?: string): Promise<HomeView> {
   const path = asOf ? `/v1/home?${dateQuery("asOfDate", asOf)}` : "/v1/home";
@@ -224,16 +218,11 @@ export function reopenTask(token: Token, id: string): Promise<unknown> {
 }
 
 export interface CaptureResult {
-  /** "events/{id}" or "tasks/{id}", for Undo. */
   name: string;
   kind: "event" | "reminder";
   message: string;
 }
 
-/**
- * One line from the capture box. The server parses it again with its own clock; `kind` and
- * `calendar` are sent only when picked by hand. The same request id makes one event or task.
- */
 export async function capture(
   token: Token,
   request: {
@@ -241,7 +230,6 @@ export async function capture(
     requestId: string;
     kind?: "event" | "reminder";
     calendar?: string;
-    /** The place the box showed for the line's "at …". */
     place?: PlaceView;
   },
 ): Promise<CaptureResult> {
@@ -261,12 +249,9 @@ export async function capture(
     : { name: result.task?.name ?? "", kind: "reminder", message: result.message };
 }
 
-/** One event as the event panel shows and edits it. */
 export interface EventDetail {
-  /** "events/{id}". */
   name: string;
   title: string;
-  /** ISO times. */
   startTime: string;
   endTime: string;
   allDay: boolean;
@@ -303,7 +288,6 @@ export async function getEvent(token: Token, name: string): Promise<EventDetail>
   );
 }
 
-/** Changes only the fields in `change`, and only if the event is still at `etag`. */
 export async function updateEvent(
   token: Token,
   event: { name: string; etag: string },
@@ -320,10 +304,6 @@ export async function updateEvent(
   );
 }
 
-/**
- * Deletes an event: Undo for one the capture box just added, or Delete in the event panel.
- * `name` is "events/{id}"; with `etag`, only if it hasn't changed since.
- */
 export function deleteEvent(token: Token, name: string, etag?: string): Promise<unknown> {
   return call(token, "/dashboardify.v1.EventService/DeleteEvent", {
     method: "POST",
@@ -331,7 +311,6 @@ export function deleteEvent(token: Token, name: string, etag?: string): Promise<
   });
 }
 
-/** Undo for a task the capture box just added. `name` is "tasks/{id}". */
 export function deleteTask(token: Token, name: string): Promise<unknown> {
   return call(token, "/dashboardify.v1.TaskService/DeleteTask", {
     method: "POST",
@@ -339,15 +318,12 @@ export function deleteTask(token: Token, name: string): Promise<unknown> {
   });
 }
 
-/** The server's settings, as the Settings page shows them. */
 export interface SettingsView {
   timeZone: string;
   tasksInbox: string;
   tailnet: { proxy: string; allowedLogins: string[] };
-  /** Place searches look near here first. */
   placesNear?: PlaceView;
   etag: string;
-  /** Fields the last change needs a restart for. */
   restartRequired: string[];
 }
 
@@ -375,7 +351,6 @@ export async function getSettings(token: Token): Promise<SettingsView> {
   );
 }
 
-/** Changes the given fields only, e.g. `{ timeZone: "Europe/London" }`. */
 export async function updateSettings(
   token: Token,
   change: Partial<Pick<SettingsView, "timeZone" | "tasksInbox" | "tailnet" | "placesNear">>,
@@ -391,7 +366,6 @@ export async function updateSettings(
   );
 }
 
-/** A real place, from place search. */
 export interface PlaceView {
   displayName: string;
   address: string;
@@ -411,7 +385,6 @@ function placeView(json: Partial<PlaceView>): PlaceView {
   };
 }
 
-/** Places matching what was typed, nearest to Settings' places_near first. */
 export async function searchPlaces(token: Token, query: string): Promise<PlaceView[]> {
   const { places } = await call<{ places?: Partial<PlaceView>[] }>(
     token,
@@ -422,12 +395,10 @@ export async function searchPlaces(token: Token, query: string): Promise<PlaceVi
 }
 
 export interface DeviceView {
-  /** "devices/{id}" */
   name: string;
   displayName: string;
   createTime: string;
   lastUsedTime?: string;
-  /** The device making this request. */
   current: boolean;
 }
 
@@ -446,7 +417,6 @@ export async function listDevices(token: Token): Promise<DeviceView[]> {
   }));
 }
 
-/** Adds a device; the response's token is the only time it is shown. */
 export async function createDevice(
   token: Token,
   displayName: string,
@@ -474,10 +444,8 @@ export type CalendarCategory =
   | "focus";
 
 export interface CalendarAccountView {
-  /** "calendarAccounts/{id}" */
   name: string;
   kind: "KIND_CALDAV" | "KIND_ICS";
-  /** Links: the URL's host, the only part of it shown. */
   feedHost?: string;
   displayName: string;
   username: string;
@@ -487,7 +455,6 @@ export interface CalendarAccountView {
 }
 
 export interface CalendarView {
-  /** "calendarAccounts/{a}/calendars/{c}"; empty in a preview */
   name: string;
   displayName: string;
   serverColor?: string;
@@ -545,7 +512,6 @@ export async function listCalendarAccounts(token: Token): Promise<CalendarAccoun
   return (r.calendarAccounts ?? []).map(accountView);
 }
 
-/** Signs in to iCloud. With `validateOnly`, saves nothing and returns what it found. */
 export async function connectICloud(
   token: Token,
   login: { username: string; password: string },
@@ -559,7 +525,6 @@ export async function connectICloud(
   return { account: accountView(r), calendars: (r.calendars ?? []).map(calendarView) };
 }
 
-/** Checks a calendar link (`validateOnly`) or adds it. The URL is never sent back. */
 export async function addCalendarLink(
   token: Token,
   link: { feedUrl: string; displayName?: string },
@@ -653,13 +618,8 @@ export async function updateCalendarPreferences(
   return { defaultCalendar: r.defaultCalendar ?? "", keywordRules: r.keywordRules ?? [] };
 }
 
-/** The error a service sent ("tasks_inbox must be a .md file…"), to show beside a field. */
 export class ServiceError extends Error {}
 
-/**
- * First run: adds this device using the setup code the server printed, and returns the new
- * device's token to keep.
- */
 export async function setUpDevice(code: string, displayName: string): Promise<string> {
   const device = await call<{ token: string }>(
     code,
@@ -672,7 +632,7 @@ export async function setUpDevice(code: string, displayName: string): Promise<st
   return device.token;
 }
 
-/** randomUUID needs HTTPS; over plain HTTP on the tailnet fall back to random bytes. */
+// why: randomUUID needs HTTPS, and the tailnet may be plain HTTP
 export function randomKey(): string {
   if (typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -681,7 +641,6 @@ export function randomKey(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Each day's workouts and walks from `start` to `end` (YYYY-MM-DD, inclusive). */
 export async function fetchActivity(
   token: Token,
   start: string,
@@ -716,12 +675,10 @@ export async function fetchActivity(
   }));
 }
 
-/** One workout with its heart rate and, for lifting, its sets. */
 export async function fetchWorkout(token: Token, name: string): Promise<WorkoutDetail> {
   return workoutDetail(fromJson(WorkoutSchema, await call<JsonValue>(token, `/v1/${name}`)));
 }
 
-/** Say what a workout was: a kind, "none" for not a workout, or "" to take it back. */
 export async function reviewWorkout(
   token: Token,
   name: string,
@@ -734,7 +691,6 @@ export async function reviewWorkout(
 
 export type SleepStage = "awake" | "light" | "deep" | "rem";
 
-/** A night's sleep; times are epoch ms. Stage fields are null for a night without stages. */
 export interface NightView {
   name: string;
   bed: number;
@@ -756,7 +712,6 @@ const STAGES: Record<number, SleepStage> = {
   [StageRun_Stage.REM]: "rem",
 };
 
-/** The night you woke from on `date` (YYYY-MM-DD), with its stage runs. */
 export async function fetchNight(token: Token, date: string): Promise<NightView> {
   const n = fromJson(NightSchema, await call<JsonValue>(token, `/v1/days/${date}/night`));
   return {
@@ -770,7 +725,6 @@ export async function fetchNight(token: Token, date: string): Promise<NightView>
     deepMin: n.deepMinutes ?? null,
     remMin: n.remMinutes ?? null,
     stagesPlausible: n.stagesPlausible ?? null,
-    // An unspecified stage would be a server bug; leaving it out keeps the hypnogram honest.
     stages: n.stages.flatMap((r) => {
       const stage = STAGES[r.stage];
       return stage ? [{ start: ms(r.startTime), end: ms(r.endTime), stage }] : [];
@@ -778,7 +732,6 @@ export async function fetchNight(token: Token, date: string): Promise<NightView>
   };
 }
 
-/** One signal over the day: a value per bucket from the day's start, null where none came. */
 export interface TraceSeriesView {
   bucketMin: number;
   values: (number | null)[];
@@ -788,12 +741,10 @@ export type TraceSpanKind = "sleep" | "workout" | "walk" | "notWorn";
 
 export interface DayTraceView {
   start: number;
-  /** The next midnight, or now for today. */
   end: number;
   heartRate: TraceSeriesView & { low: (number | null)[]; high: (number | null)[] };
   steps: TraceSeriesView;
   skinTemp: TraceSeriesView;
-  /** What zones are measured against; null without a profile. */
   maxHr: number | null;
   spans: { kind: TraceSpanKind; start: number; end: number; workoutKind: string }[];
 }
@@ -805,7 +756,6 @@ const SPAN_KINDS: Record<number, TraceSpanKind> = {
   [TraceSpan_Kind.NOT_WORN]: "notWorn",
 };
 
-/** A day of heart rate, steps and skin temperature (docs/day-trace.md). */
 export async function fetchDayTrace(token: Token, date: string): Promise<DayTraceView> {
   const t = fromJson(DayTraceSchema, await call<JsonValue>(token, `/v1/days/${date}/trace`));
   const kind = (k: TraceSeries_Kind) => t.series.find((s) => s.kind === k);
@@ -900,10 +850,7 @@ function ms(t: { seconds: bigint; nanos: number } | undefined): number {
   return Number(t?.seconds ?? 0n) * 1000 + Math.floor((t?.nanos ?? 0) / 1e6);
 }
 
-// ---- Lists (docs/lists.md) ----
-
 export interface ListItemView {
-  /** "lists/shopping/items/k3f9a2"; changes when the text does. */
   name: string;
   text: string;
   note: string;
@@ -912,12 +859,10 @@ export interface ListItemView {
 }
 
 export interface ListView {
-  /** "shopping", for the address: #/lists/shopping. */
   slug: string;
   title: string;
   path: string;
   openCount: number;
-  /** Empty in fetchLists; the sections in note order otherwise. Title "" is before any heading. */
   sections: { title: string; items: ListItemView[] }[];
   etag: string;
 }
@@ -969,7 +914,6 @@ export async function createList(token: Token, title: string): Promise<ListView>
   return listView(await call<ListJson>(token, "/v1/lists", { method: "POST", body }));
 }
 
-/** Adds what was typed; commas add several. `section` "" is before the first heading. */
 export async function addListItems(
   token: Token,
   slug: string,
@@ -980,7 +924,6 @@ export async function addListItems(
   return call(token, `/v1/lists/${encodeURIComponent(slug)}/items`, { method: "POST", body });
 }
 
-/** Moves an item to the end of `section` ("" is before the first heading). */
 export function moveListItem(token: Token, name: string, section: string): Promise<unknown> {
   return call(token, `/v1/${name}?updateMask=section`, {
     method: "PATCH",
@@ -1003,8 +946,6 @@ export async function clearDoneItems(token: Token, slug: string): Promise<ListVi
     }),
   );
 }
-
-// ---- Habits (docs/habits.md) ----
 
 interface DateJson {
   year?: number;
@@ -1060,7 +1001,7 @@ function habitView(json: HabitJson): HabitView {
   };
 }
 
-/** Protobuf JSON leaves out zeros and falses. */
+// why: protobuf JSON leaves out zeros and falses
 function progressView(p: NonNullable<HabitJson["progress"]>): HabitView["progress"] {
   return {
     day: isoDate(p.day),
@@ -1093,7 +1034,6 @@ function scheduleJson(schedule: HabitSchedule) {
   return { kind: "KIND_DAILY" };
 }
 
-/** What the form sends when adding or editing a habit. */
 export interface HabitInput {
   displayName: string;
   schedule: HabitSchedule;
@@ -1116,7 +1056,6 @@ export async function fetchHabits(token: Token): Promise<HabitView[]> {
   return (body.habits ?? []).map(habitView);
 }
 
-/** How each day went from `from` to `to`, for the grid. */
 export async function fetchHabitDays(
   token: Token,
   id: string,
@@ -1137,7 +1076,6 @@ export async function fetchHabitDays(
   }));
 }
 
-/** Ticks or unticks a day by hand. */
 export async function markHabit(
   token: Token,
   id: string,
@@ -1158,7 +1096,6 @@ export async function createHabit(token: Token, input: HabitInput): Promise<Habi
   return habitView(await call<HabitJson>(token, "/v1/habits", { method: "POST", body }));
 }
 
-/** Changes the fields given; a masked field left empty (no rule, no colour) clears it. */
 export async function updateHabit(
   token: Token,
   id: string,
@@ -1184,17 +1121,13 @@ export async function fetchHabitFacts(token: Token): Promise<FactView[]> {
   }));
 }
 
-// ---- Lifting (docs/lifting.md) ----
-
 export interface WorkSetView {
-  /** Null for bodyweight. */
   weight: number | null;
   reps: number;
   warmUp: boolean;
 }
 
 export interface SessionView {
-  /** YYYY-MM-DD */
   date: string;
   sets: WorkSetView[];
   topWeight: number | null;
@@ -1203,19 +1136,16 @@ export interface SessionView {
   progress: "weight" | "reps" | "same" | "down" | "";
   restSeconds: number | null;
   peakHr: number | null;
-  /** "heaviest", "est_one_rep_max", "at_top": the records first reached that day. */
   records: string[];
 }
 
 export interface ExerciseView {
-  /** "chest-press", for the address: #/lifting/chest-press. */
   slug: string;
   title: string;
   aliases: string[];
   path: string;
   unit: "lb" | "kg";
   range: { low: number; high: number; step: number };
-  /** Newest first; only the last one in fetchExercises. */
   sessions: SessionView[];
   records: {
     heaviest: { value: number; date: string } | null;
@@ -1308,7 +1238,6 @@ function recordsView(r: NonNullable<ExerciseJson["records"]>): ExerciseView["rec
   };
 }
 
-/** With `before` (YYYY-MM-DD), only sessions before that day count, as the log screen needs. */
 export async function fetchExercises(token: Token, before?: string): Promise<ExerciseView[]> {
   const [year, month, day] = (before ?? "").split("-");
   const query = before
@@ -1322,7 +1251,6 @@ export async function fetchExercise(token: Token, slug: string): Promise<Exercis
   return exerciseView(await call<ExerciseJson>(token, `/v1/exercises/${encodeURIComponent(slug)}`));
 }
 
-/** Writes `reps` and `step` to the exercise's note. */
 export async function setRepRange(
   token: Token,
   slug: string,
@@ -1338,7 +1266,6 @@ export async function setRepRange(
 }
 
 export interface LoggedExerciseView {
-  /** "chest-press" */
   slug: string;
   title: string;
   unit: "lb" | "kg";
@@ -1346,7 +1273,6 @@ export interface LoggedExerciseView {
 }
 
 export interface WorkoutLogView {
-  /** YYYY-MM-DD */
   date: string;
   exercises: LoggedExerciseView[];
   etag: string;
@@ -1375,7 +1301,6 @@ export async function fetchWorkoutLog(token: Token, date: string): Promise<Worko
   return workoutLogView(await call<WorkoutLogJson>(token, `/v1/days/${date}/lifting`));
 }
 
-/** Replaces one exercise's sets in the day's note; `title` adds one never logged before. */
 export async function saveLoggedExercise(
   token: Token,
   date: string,
@@ -1402,19 +1327,15 @@ export async function removeLoggedExercise(
   return workoutLogView(await call<WorkoutLogJson>(token, path, { method: "DELETE" }));
 }
 
-/** When reminders go, for every device; `publicKey` is what a browser subscribes with. */
 export interface NotificationSettingsView {
   eventOffsetMinutes: number[];
   taskReminders: boolean;
   publicKey: string;
 }
 
-/** A browser that gets reminders. Its endpoint and keys are never returned. */
 export interface PushSubscriptionView {
-  /** "pushSubscriptions/{id}" */
   name: string;
   displayName: string;
-  /** `devices/<id>` or `tailnet:<login>`. */
   device: string;
   createTime: string;
 }
@@ -1440,7 +1361,6 @@ export async function getNotificationSettings(token: Token): Promise<Notificatio
   );
 }
 
-/** Changes the given fields only; empty offsets turn event reminders off. */
 export async function updateNotificationSettings(
   token: Token,
   change: Partial<Pick<NotificationSettingsView, "eventOffsetMinutes" | "taskReminders">>,
@@ -1465,7 +1385,6 @@ export async function listPushSubscriptions(token: Token): Promise<PushSubscript
   }));
 }
 
-/** Adds this browser for the signed-in device; the same endpoint again replaces its keys. */
 export function createPushSubscription(
   token: Token,
   subscription: { endpoint: string; p256dh: string; auth: string; displayName: string },
@@ -1477,7 +1396,6 @@ export function deletePushSubscription(token: Token, name: string): Promise<unkn
   return notifications(token, "DeletePushSubscription", { name });
 }
 
-/** Sends "Notifications work" to the signed-in device's browsers. */
 export async function testNotification(token: Token): Promise<{ sent: number; failed: number }> {
   const result = await notifications<{ sent?: number; failed?: number }>(
     token,
@@ -1487,7 +1405,6 @@ export async function testNotification(token: Token): Promise<{ sent: number; fa
   return { sent: result.sent ?? 0, failed: result.failed ?? 0 };
 }
 
-/** A book from Readwise Books. Dates are YYYY-MM-DD. */
 export interface BookView {
   title: string;
   author: string;
@@ -1497,13 +1414,11 @@ export interface BookView {
   cover: string | null;
 }
 
-/** A year of reading (docs/readwise.md#books-page). */
 export interface ReadingYearView {
   year: number;
   goal: number;
   finished: BookView[];
   reading: BookView[];
-  /** Minutes read in each month, January first. */
   monthMinutes: number[];
   readingDays: number;
 }
@@ -1517,7 +1432,6 @@ interface BookJson {
   coverUri?: string;
 }
 
-/** The year, or null while Readwise isn't connected. */
 export async function fetchReadingYear(
   token: Token,
   year: number,

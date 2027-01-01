@@ -1,11 +1,7 @@
-// DeviceService: add, list and revoke devices. A new device's token is in the CreateDevice
-// response only; it is never stored, so no later call can return it.
-
 import type { Device, DeviceStore } from "../../settings/devices";
 import { currentDevice } from "../request-context";
 import { ApiError } from "./errors";
 
-/** A retried CreateDevice with the same request id gets the same answer for this long. */
 const RETRY_WINDOW_MS = 10 * 60_000;
 
 type DeviceView = ReturnType<typeof view>;

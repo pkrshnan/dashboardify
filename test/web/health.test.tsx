@@ -44,7 +44,6 @@ describe("strap battery", () => {
 
 const DATE = "2026-11-09";
 
-/** A metric over 70 days, the last week up on the 60 before; or with no data at all. */
 function show(key: string, range: "2w" | "1m" = "1m", empty = false) {
   const def = METRICS.find((m) => m.key === key);
   if (!def) {

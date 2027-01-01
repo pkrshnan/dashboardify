@@ -1,5 +1,3 @@
-// Place search as you type: waits for a pause, and drops answers to anything but the latest text.
-
 import { useEffect, useState } from "preact/hooks";
 import { type PlaceView, searchPlaces, type Token } from "../api";
 
@@ -7,7 +5,6 @@ const PAUSE_MS = 300;
 
 export interface PlaceResults {
   places: PlaceView[];
-  /** The search failed, e.g. Photon is down. */
   error: string | null;
   searching: boolean;
 }

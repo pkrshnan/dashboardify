@@ -1,12 +1,3 @@
-// Command line: re-fit recovery's weights against your check-ins, test the result on past nights,
-// and (with --apply) make it live if it earned it. Uses the server's .env and Settings.
-//
-//   bun src/health/tune.ts                     last 180 days, report only
-//   bun src/health/tune.ts 2026-06-01 2026-11-03
-//   bun src/health/tune.ts --apply             apply if worth it, then rerun summarize.ts
-//
-// See docs/health-feedback.md.
-
 import { loadStartup } from "../server/config";
 import { configFromSettings } from "../settings/startup";
 import { isIsoDate, localDate } from "../vault/time";
@@ -72,7 +63,6 @@ function dateRange(args: string[], today: string): { from: string; to: string } 
   return isIsoDate(from) && isIsoDate(to) ? { from, to } : null;
 }
 
-/** Every stored night in the range, oldest first, with that morning's feel rating if any. */
 async function loadNights(
   derived: DerivedStore,
   vault: Vault,

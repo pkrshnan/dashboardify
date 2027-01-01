@@ -111,7 +111,6 @@ describe("Habits page", () => {
     await waitFor(() => expect(writes()).toHaveLength(1));
     fireEvent.click(page.getByRole("button", { name: "Lift, Thu 12 Nov · not done" }));
 
-    // Shown at once, before the server answers.
     expect(page.getByRole("button", { name: "Lift, Thu 12 Nov · done" })).toBeTruthy();
     expect(page.getByRole("button", { name: "Lift, Fri 13 Nov" })).toHaveProperty("disabled", true);
     await waitFor(() => expect(writes()).toHaveLength(2));
@@ -163,7 +162,7 @@ describe("Habits page", () => {
     await one.findByDisplayValue("Read");
     expect(one.getByRole("link", { name: "Close" }).getAttribute("href")).toBe("#/habits");
     expect(one.getByRole("link", { name: /^Read/ }).getAttribute("href")).toBe("#/habits");
-    // Again until it lands: Preact attaches the key handler after paint.
+    // why: Preact attaches the key handler after paint
     await waitFor(() => {
       fireEvent.keyDown(window, { key: "Escape" });
       expect(window.location.hash).toBe("#/habits");
@@ -190,7 +189,6 @@ describe("Habits page", () => {
       auto: "steps ≥ 8000",
       color: "",
     });
-    // Then a blank form for the next one.
     expect(await page.findByRole("status")).toHaveProperty("textContent", "Added Stretch.");
     expect(page.getByLabelText("Name")).toHaveProperty("value", "");
     expect(page.getByRole("button", { name: "Every day" }).getAttribute("aria-pressed")).toBe(
@@ -224,7 +222,6 @@ describe("Habits page", () => {
     list.unmount();
 
     const one = showHabits({ habit: "read" }, true);
-    // Done days fill with the habit's colour, so the panel carries it as the rows do.
     const tuesday = await one.findByRole("button", { name: "Tue 10 Nov · done" });
     const panel = tuesday.closest(".habit-panel") as HTMLElement;
     expect(panel.style.getPropertyValue("--habit-color")).toBe("#9CC8FF");

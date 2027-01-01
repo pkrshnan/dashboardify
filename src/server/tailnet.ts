@@ -1,24 +1,12 @@
-// Signing in through Tailscale instead of a token. Tailscale Serve proxies requests from your
-// tailnet to this server and adds a `Tailscale-User-Login` header naming who sent them (it drops
-// any such header the client sent). That header proves who you are only if the request really
-// came through Tailscale Serve, so it is trusted only from the proxy's address. Other containers
-// on the Docker network reach the server from their own addresses and still need a token.
-
 import { readFileSync } from "node:fs";
 
 export interface TailnetAuth {
-  /** The address Tailscale Serve's requests come from, as this server sees it. */
   proxy: string;
-  /** Tailnet logins allowed in, e.g. "pkrshnan@github". */
   users: Set<string>;
 }
 
 export const LOGIN_HEADER = "tailscale-user-login";
 
-/**
- * Settings' tailnet proxy (an IP, or "gateway") and allowed logins (comma-separated). Both are
- * needed; without them only tokens work.
- */
 export function parseTailnet(
   proxy: string | undefined,
   users: string | undefined,
@@ -40,7 +28,7 @@ export function parseTailnet(
   return { proxy: address, users: logins };
 }
 
-/** The logged-in tailnet user for a request, or undefined when it isn't from the proxy. */
+// why: other containers can forge the header, so only the proxy's address is trusted
 export function tailnetUser(
   auth: TailnetAuth | null,
   peer: string | undefined,
@@ -55,15 +43,11 @@ export function tailnetUser(
   return login;
 }
 
-/** "::ffff:172.18.0.1" -> "172.18.0.1" */
 function unmapped(address: string): string {
   return address.startsWith("::ffff:") ? address.slice("::ffff:".length) : address;
 }
 
-/**
- * The default gateway from /proc/net/route. In a Docker container that is the bridge's address,
- * which is where requests to a port published on the host appear to come from.
- */
+// why: in a container, requests to a published port come from the bridge
 export function defaultGateway(routes = readRoutes()): string | null {
   for (const line of routes.split("\n").slice(1)) {
     const [, destination, gateway] = line.trim().split(/\s+/);
@@ -82,7 +66,7 @@ function readRoutes(): string {
   }
 }
 
-/** /proc/net/route stores IPv4 addresses as little-endian hex. */
+// why: /proc/net/route stores addresses as little-endian hex
 function hexToIp(hex: string): string {
   const bytes = hex.match(/../g) ?? [];
   return bytes

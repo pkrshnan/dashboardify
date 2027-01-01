@@ -6,14 +6,12 @@ import { HOUR, random, T0 } from "./fixtures";
 
 const SLEEP = { start: T0 + 5 * HOUR, end: T0 + 13 * HOUR };
 const MIN = 60_000;
-/** REM stretches, in minutes after lying down: HR up and jumpier, as REM's is. */
 const REM = [
   { from: 100, to: 120 },
   { from: 200, to: 230 },
   { from: 300, to: 335 },
   { from: 400, to: 440 },
 ];
-/** A minute of fast beats: scoreEpochs alone counted that as a 1-minute awakening. */
 const TWITCH = 215 * MIN;
 const AWAKENING = { from: 350 * MIN, to: 355 * MIN };
 
@@ -21,7 +19,6 @@ const at = (ms: number) => SLEEP.start + ms;
 const inRem = (ts: number) => REM.some((r) => ts >= at(r.from * MIN) && ts < at(r.to * MIN));
 const within = (ts: number, from: number, to: number) => ts >= at(from) && ts < at(to);
 
-/** Restless before and after the window, still in it except where `moving` says. */
 function accel(moving: (ts: number) => boolean): Accel[] {
   const rand = random(3);
   const samples: Accel[] = [];

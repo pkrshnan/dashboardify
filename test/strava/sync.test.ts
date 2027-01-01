@@ -12,7 +12,6 @@ import { StravaSync } from "../../src/strava/sync";
 import { FakeStrava } from "./fake-strava";
 
 const ZONE = "America/Los_Angeles";
-/** 11 Nov 2026, 12:00 in Los Angeles. */
 const NOW = Date.parse("2026-11-11T20:00:00Z");
 
 let dir: string;
@@ -75,7 +74,6 @@ describe("StravaSync", () => {
       Date.parse("2026-11-11T18:42:00Z"),
     ]);
     expect(all()[1]).toMatchObject({ distanceMeters: 5100, elapsedSeconds: 32 * 60 });
-    // 06:30 UTC on the 10th is the evening of the 9th in Los Angeles.
     expect(changed).toEqual([["2026-11-09", "2026-11-11"]]);
     expect(accounts.get()?.lastSyncTime).toBe(new Date(NOW).toISOString());
   });
@@ -87,7 +85,6 @@ describe("StravaSync", () => {
     await s.tick();
     changed = [];
 
-    // Gone at Strava, but before the window, so it isn't asked about again.
     strava.activities.splice(strava.activities.indexOf(old), 1);
     await s.tick();
 

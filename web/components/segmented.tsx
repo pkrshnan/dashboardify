@@ -3,7 +3,6 @@ export interface Segment<T extends string> {
   label: string;
 }
 
-/** An Apple-style segmented control. */
 export function Segmented<T extends string>(props: {
   label: string;
   segments: Segment<T>[];

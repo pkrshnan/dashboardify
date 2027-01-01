@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { dfaAlpha1, MIN_DFA_BEATS } from "../../../src/health/metrics/dfa";
 import { pinkNoise, whiteNoise } from "./fixtures";
 
-/** The mean α1 over five seeds, since one 300-beat series wanders by about ±0.05. */
 function meanAlpha(make: (seed: number) => number[]): number {
   const values = [1, 2, 3, 4, 5].map((seed) => dfaAlpha1(make(seed)) ?? Number.NaN);
   return values.reduce((sum, v) => sum + v, 0) / values.length;
@@ -12,7 +11,6 @@ describe("DFA α1", () => {
   test("white noise is uncorrelated: about 0.5", () => {
     const alpha = meanAlpha((seed) => whiteNoise(300, seed));
 
-    // Short series run a little high (about 0.55 here), as at 4–16 beats everywhere.
     expect(alpha).toBeGreaterThan(0.45);
     expect(alpha).toBeLessThan(0.65);
   });

@@ -1,17 +1,10 @@
-// Reading and editing one list note (docs/lists.md): `##` headings are sections, `- [ ]` and
-// `- [x]` lines are items, and every other line is kept exactly as it is. Pure: list-store.ts
-// reads and writes the files.
-
 import { createHash } from "node:crypto";
 
 export interface ListItem {
-  /** Stable while the item's section and text stay the same (see itemId). */
   id: string;
   text: string;
-  /** A trailing "(…)" on the line, shown beside the item: "2 bags". */
   note: string | null;
   done: boolean;
-  /** The `##` heading it sits under, or null for the items before the first one. */
   section: string | null;
   line: number;
 }
@@ -19,7 +12,6 @@ export interface ListItem {
 export interface ParsedList {
   lines: string[];
   items: ListItem[];
-  /** Section names in note order, null first for the items before any heading. */
   sections: (string | null)[];
 }
 
@@ -53,7 +45,6 @@ export function parseList(text: string): ParsedList {
   return { lines, items, sections };
 }
 
-/** "Spinach (2 bags)" → text "Spinach", note "2 bags". */
 export function splitNote(entry: string): { text: string; note: string | null } {
   const trimmed = entry.trim();
   const match = NOTE.exec(trimmed);
@@ -67,14 +58,6 @@ export function itemLine(item: Pick<ListItem, "text" | "note" | "done">): string
   return `- [${item.done ? "x" : " "}] ${item.text}${note}`;
 }
 
-/**
- * Adds entries ("oat milk", "Spinach (2 bags)") to the list. One already on it and open is left
- * alone; one on it and ticked is unticked where it is, so it goes back to its section. Anything
- * else is a new line at the end of `section`, or of the block before the first heading when
- * there's none; a section that isn't there yet gets a heading at the end of the note. A ticked
- * match is moved to `section` when one is given. Returns the new text and each entry's item, in
- * the order given.
- */
 export function addItems(
   text: string,
   entries: string[],
@@ -113,11 +96,6 @@ function addOne(text: string, name: string, note: string | null, section: string
   return insertBlock(list, section, [itemLine({ text: name, note, done: false })]).text;
 }
 
-/**
- * Moves one item, with its indented lines, to the end of `section` (null: the block before the
- * first heading), making the heading if it isn't there. Its id changes with its section; the
- * moved item is returned. Null when no item has that id.
- */
 export function moveItem(
   text: string,
   id: string,
@@ -140,7 +118,6 @@ export function moveItem(
   return found ? { text: moved, item: found } : null;
 }
 
-/** Inserts `block` at the end of a section; `at` is the line its first line lands on. */
 function insertBlock(
   list: ParsedList,
   section: string | null,
@@ -156,14 +133,12 @@ function insertBlock(
 
 function insertAtTop(lines: string[], block: string[]): number {
   const at = topInsertIndex(lines);
-  // A blank line after a title, and before a section heading that would otherwise touch it.
   const lead = (lines[at - 1] ?? "").startsWith("# ") ? [""] : [];
   const tail = SECTION.test(lines[at] ?? "") ? [""] : [];
   lines.splice(at, 0, ...lead, ...block, ...tail);
   return at + lead.length;
 }
 
-/** After the section's last item, or under its heading; a new heading goes at the end. */
 function insertInSection(
   lines: string[],
   items: ListItem[],
@@ -177,7 +152,6 @@ function insertInSection(
     lines.splice(at, 0, ...block);
     return at;
   }
-  // After a blank line, keeping the note's final newline.
   const ending = lines.at(-1) === "" ? [""] : [];
   while (lines.length > 0 && (lines.at(-1) ?? "").trim() === "") {
     lines.pop();
@@ -187,11 +161,6 @@ function insertInSection(
   return lines.length - block.length - ending.length;
 }
 
-/**
- * Where a new item goes: after the last line of the block before the first `##` heading, so
- * blank lines between that block and the heading stay where they were. Without a heading, the
- * end of the note.
- */
 function topInsertIndex(lines: string[]): number {
   const heading = lines.findIndex((line) => SECTION.test(line));
   let at = heading === -1 ? lines.length : heading;
@@ -201,15 +170,10 @@ function topInsertIndex(lines: string[]): number {
   return at;
 }
 
-/** Headings match ignoring case, so "produce" is Produce. */
 function sameSection(a: string | null, b: string | null): boolean {
   return (a ?? "").toLowerCase() === (b ?? "").toLowerCase();
 }
 
-/**
- * Changes one item's text, note or tick, and moves it when `section` is given (null: before the
- * first heading). Null when no item has that id.
- */
 export function updateItem(
   text: string,
   id: string,
@@ -230,7 +194,6 @@ export function updateItem(
   return moveItem(edited, updated.id, section);
 }
 
-/** Removes one item and its indented lines. Null when no item has that id. */
 export function removeItem(text: string, id: string): string | null {
   const list = parseList(text);
   const item = list.items.find((candidate) => candidate.id === id);
@@ -240,7 +203,6 @@ export function removeItem(text: string, id: string): string | null {
   return withoutLines(list.lines, linesOf(list.lines, [item])).join("\n");
 }
 
-/** Removes every ticked item and its indented lines. */
 export function clearDone(text: string): { text: string; removed: number } {
   const list = parseList(text);
   const done = list.items.filter((item) => item.done);
@@ -248,7 +210,6 @@ export function clearDone(text: string): { text: string; removed: number } {
   return { text: kept.join("\n"), removed: done.length };
 }
 
-/** Each item's line and the indented lines under it ("  - the unwaxed ones"). */
 function linesOf(lines: string[], items: ListItem[]): Set<number> {
   const out = new Set<number>();
   for (const item of items) {
@@ -264,10 +225,6 @@ function withoutLines(lines: string[], drop: Set<number>): string[] {
   return lines.filter((_, line) => !drop.has(line));
 }
 
-/**
- * An item's id: its section and lower-cased text, and which occurrence of that pair it is, so
- * editing other lines or adding items elsewhere doesn't change it. No marker goes into the note.
- */
 function itemId(key: string, occurrence: number): string {
   return createHash("sha256").update(`${key}\n${occurrence}`).digest("hex").slice(0, 10);
 }

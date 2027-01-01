@@ -35,7 +35,6 @@ import { Vault } from "./vault/vault";
 
 const HOUR_MS = 3_600_000;
 
-/** Health summaries rerun after strap uploads, and hourly for today in case nothing arrives. */
 function startHealthSummaries(config: Config, summary: DailySummary): SummaryScheduler {
   const scheduler = new SummaryScheduler(summary, config.timeZone);
   const today = () => localDate(new Date(), config.timeZone);
@@ -44,7 +43,6 @@ function startHealthSummaries(config: Config, summary: DailySummary): SummarySch
   return scheduler;
 }
 
-/** Strava runs are polled into strava-cache.db; a day whose runs changed is recomputed. */
 function startStrava(
   store: SettingsStore,
   config: Config,
@@ -65,7 +63,6 @@ function startStrava(
   }).start();
 }
 
-/** Readwise is polled into readwise-cache.db; the habit facts read it on request. */
 function startReadwise(store: SettingsStore, config: Config, cache: ReadingCache) {
   const accounts = new ReadwiseAccounts(store);
   new ReadwiseSync({
@@ -77,7 +74,6 @@ function startReadwise(store: SettingsStore, config: Config, cache: ReadingCache
   return { accounts, cache };
 }
 
-/** server.lock holds our pid while we run, so `bun run settings rotate-key` refuses. */
 async function holdLock(dataPath: string): Promise<void> {
   const path = lockPath(dataPath);
   await Bun.write(path, String(process.pid));
@@ -94,12 +90,10 @@ if (import.meta.main) {
   await holdLock(opened.config.dataPath);
   const { config, devices, general, tailnet } = opened;
   const accounts = new CalendarAccounts(opened.store);
-  // The home screen reads the cache; syncing rebuilds it if it is missing.
   const cache = await EventCache.open(config.dataPath);
   const calendar = cacheSource(cache, accounts);
   const vault = new Vault(config.vaultPath, config.timeZone);
   await vault.renameLowercasePaths();
-  // Today's events go into the daily note's agenda block after each sync that changes them.
   const agenda = new AgendaWriter(vault, calendar, config.timeZone);
   const calendarSync = new CalendarSync({
     accounts,
@@ -123,15 +117,13 @@ if (import.meta.main) {
   startStrava(opened.store, config, runs, scheduler);
   const reading = await ReadingCache.open(config.dataPath);
   const readwise = startReadwise(opened.store, config, reading);
-  // Lifting/<Title>.md follows the daily notes' Workouts.
   new ExerciseNotes({
     vault,
     lifting: new LiftingStore(vault),
     setsOn: (date) => derived.readAll("sets", date),
     today: () => localDate(new Date(), config.timeZone),
   }).start();
-  // Reminders read the same calendar cache and vault the home screen does. The tasks come from
-  // their own store, so its cache of what each note held is never used for an edit.
+  // why: a store of its own, so its cache of the notes is never used for an edit
   const reminderTasks = new TaskStore(vault, () => general.get().tasksInbox);
   const notifier = new Notifier(new PushStore(opened.store));
   new ReminderScheduler({
@@ -155,12 +147,10 @@ if (import.meta.main) {
     },
     vault,
     onSamples: (_stream, day) => scheduler.touchUtcDay(day),
-    // A review recomputes with the same summary, so Strava runs stay in.
     recompute: (date) => summary.run(date),
   });
   Bun.serve({
     port: config.port,
-    // The web app: Bun bundles web/app.tsx and styles.css when the page is first requested.
     routes: { "/": homepage },
     fetch: app.fetch,
     development: process.env.NODE_ENV !== "production",

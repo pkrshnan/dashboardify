@@ -1,12 +1,8 @@
-// The top of Today (docs/scenery.md): the day in a few words, four numbers in one small row over
-// when the strap last synced, and the road with the day's events, over the painted scene.
-
 import type { HomeView } from "../../src/home/types";
 import type { Now } from "../lib/clock";
 import { StrapStatus } from "./health";
 import { Road } from "./road";
 
-/** The row's labels, shorter than the health trends' names. */
 const NUMBERS: [string, string][] = [
   ["recovery", "Recovery"],
   ["sleepScore", "Sleep"],

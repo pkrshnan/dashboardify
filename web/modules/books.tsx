@@ -1,7 +1,3 @@
-// Books, at `#/books/<year>` (docs/readwise.md#books-page): the year's finished books against its
-// goal, what you are reading now, and books finished by month, from Readwise Books through the server.
-// Books are marked finished, and the goal set, in the Books app.
-
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { type BookView, fetchReadingYear, type ReadingYearView, Unauthorized } from "../api";
@@ -43,7 +39,6 @@ function BooksPage({ params, home }: PageProps) {
       </main>
     );
   }
-  // The year before stays while the next one loads, so stepping doesn't blank the page.
   const month = monthsSoFar(shown.year, home.view.date);
   return (
     <main class="page books-page">
@@ -67,24 +62,20 @@ function BooksPage({ params, home }: PageProps) {
   );
 }
 
-/** Replaces the history entry, so Back leaves the page. */
 function toYear(year: number): void {
   navigate(href(`/books/${year}`), { replace: true });
 }
 
-/** The address's year, or this one; never a year to come. */
 export function shownYear(value: string | undefined, thisYear: number): number {
   const year = Number(value);
   return /^\d{4}$/.test(value ?? "") && year <= thisYear ? year : thisYear;
 }
 
-/** Months of `year` up to today's; later ones are grey. */
 export function monthsSoFar(year: number, today: string): number {
   const thisYear = Number(today.slice(0, 4));
   return year < thisYear ? 12 : Number(today.slice(5, 7));
 }
 
-/** How many of `books` were finished in each month, January first. */
 export function finishedByMonth(books: Pick<BookView, "finished">[]): number[] {
   const counts = new Array<number>(12).fill(0);
   for (const { finished } of books) {
@@ -96,7 +87,6 @@ export function finishedByMonth(books: Pick<BookView, "finished">[]): number[] {
   return counts;
 }
 
-/** The last year loaded: undefined before the first, null while Readwise isn't connected. */
 function useReadingYear(year: number): ReadingYearView | null | undefined {
   const { token, onUnauthorized } = useApp();
   const [shown, setShown] = useState<ReadingYearView | null | undefined>(undefined);
@@ -104,7 +94,7 @@ function useReadingYear(year: number): ReadingYearView | null | undefined {
     if (!year) {
       return;
     }
-    // A quick second step makes the first one's answer stale.
+    // why: a quick second step makes the first one's answer stale
     let current = true;
     fetchReadingYear(token, year)
       .then((loaded) => current && setShown(loaded))
@@ -202,7 +192,6 @@ function BookRow(props: { book: BookView; children: ComponentChildren }) {
   );
 }
 
-/** A bar filled to `share`, at most full. */
 function Meter({ share }: { share: number }) {
   return (
     <span class="book-meter">

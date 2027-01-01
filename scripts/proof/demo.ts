@@ -1,5 +1,3 @@
-// Runs `bun run demo` from a checkout on a free port, for `bun run proof`.
-
 export interface Demo {
   url: string;
   token: string;
@@ -10,7 +8,7 @@ const START_TIMEOUT_MS = 60_000;
 
 export async function startDemo(cwd: string, time: string): Promise<Demo> {
   const port = freePort();
-  // DEMO_DEV=0: hot reload keeps a connection open, so the page would never look settled.
+  // why: hot reload keeps a connection open, so the page would never look settled
   const child = Bun.spawn(["bun", "scripts/demo.ts"], {
     cwd,
     env: { ...process.env, PORT: String(port), DEMO_TIME: time, DEMO_DEV: "0" },
@@ -43,7 +41,6 @@ function freePort(): number {
   return port;
 }
 
-/** The demo prints its address and token once it is serving. */
 async function tokenFrom(output: ReadableStream<Uint8Array>): Promise<string> {
   const reader = output.getReader();
   const decoder = new TextDecoder();

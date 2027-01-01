@@ -6,27 +6,19 @@ export interface Config {
   vaultPath: string;
   port: number;
   timeZone: string;
-  /** Folder for raw health samples (Parquet), outside the vault. */
   healthRawPath: string;
-  /** Folder for computed health tables (Parquet), rebuildable from healthRawPath. */
   healthDerivedPath: string;
-  /** Vault-relative file that new tasks are appended to. */
   tasksInbox: string;
-  /** settings.db and secret.key live here, outside the vault. */
   dataPath: string;
-  /** SECRET_KEY_FILE: use this key file instead of $DATA_PATH/secret.key. */
   keyFile?: string;
-  /** Sign-in through Tailscale Serve, or null for tokens only. */
   tailnet?: TailnetAuth | null;
 }
 
-/** Values needed before settings.db can be opened. Everything else comes from Settings. */
 export type Startup = Pick<
   Config,
   "vaultPath" | "port" | "healthRawPath" | "healthDerivedPath" | "dataPath" | "keyFile"
 >;
 
-/** The settings the config is built from, as stored in settings.db. */
 export type InForce = Pick<
   StoredSettings,
   "timeZone" | "tasksInbox" | "tailnetProxy" | "tailnetLogins"
@@ -49,7 +41,6 @@ export function loadStartup(env: Record<string, string | undefined> = process.en
   };
 }
 
-/** The full config. An unset time zone means the server's own; a bad one stops startup. */
 export function buildConfig(startup: Startup, settings: InForce): Config {
   const timeZone = settings.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   checkTimeZone(timeZone, "Settings time zone");
@@ -65,5 +56,4 @@ export function tailnetFrom(settings: InForce): TailnetAuth | null {
   return parseTailnet(settings.tailnetProxy, settings.tailnetLogins.join(","));
 }
 
-/** Settings before anything is stored: the server's own zone, Inbox.md, no tailnet sign-in. */
 export const DEFAULT_SETTINGS: InForce = { tasksInbox: "Inbox.md", tailnetLogins: [] };

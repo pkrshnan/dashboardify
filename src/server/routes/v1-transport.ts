@@ -49,7 +49,6 @@ const STATUS_CODES: Record<number, ApiCode> = {
   503: "unavailable",
 };
 
-/** The AIP code for a failure: the error's own, or the one its status implies. */
 function errorCode(error: Error, status: number): ApiCode | undefined {
   if (error instanceof ApiError && error.code) {
     return error.code;
@@ -126,7 +125,6 @@ export function v1Transport(registrations: ServiceRegistration[]) {
   });
   for (const { schema: service, implementation } of registrations) {
     for (const method of service.methods) {
-      // The generated descriptor validates the wire input before calling a typed service method.
       const handler = (implementation as Record<string, Handler>)[method.localName];
       const execute = executor(method, defined(handler));
       connect.rpc(method as DescMethodUnary, async (request) => {

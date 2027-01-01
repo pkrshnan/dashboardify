@@ -17,7 +17,6 @@ import { recovery } from "../../../src/health/metrics/recovery";
 import { rankCorrelation, ranks, solveLinear } from "../../../src/health/metrics/stats";
 import { DEFAULT_PARAMS, nextVersion, ParamsStore, parseParams } from "../../../src/health/params";
 
-/** A small seeded random generator, so the synthetic nights are the same every run. */
 function rng(seed: number): () => number {
   let s = seed;
   return () => {
@@ -26,15 +25,10 @@ function rng(seed: number): () => number {
   };
 }
 
-/** Roughly normal noise: the sum of four uniforms, centred. */
 function noise(rand: () => number): number {
   return rand() + rand() + rand() + rand() - 2;
 }
 
-/**
- * `count` nights from 2026-01-01 on. HRV, resting HR and sleep vary independently; feel follows
- * resting HR much more than HRV, so a good re-fit should shift weight from HRV to resting HR.
- */
 function syntheticNights(count: number, seed = 7): PastNight[] {
   const rand = rng(seed);
   const start = Temporal.PlainDate.from("2026-01-01");

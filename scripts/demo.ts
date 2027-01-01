@@ -1,10 +1,3 @@
-// Serves the web app with made-up data, for working on the UI without a vault or a strap:
-//   bun run demo   then open http://localhost:8788 and sign in with "demo-token-0123456789"
-// It writes a temporary vault, a year of computed health rows, three months of workouts and walks
-// (demo-activity.ts) and today's and yesterday's strap streams (demo-day.ts), and runs the
-// calendar against the in-memory iCloud the tests use, so the capture box can add, show and undo
-// real events.
-
 import { createECDH } from "node:crypto";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -40,7 +33,6 @@ import { DemoActivity } from "./demo-activity";
 import { writeDemoDays } from "./demo-day";
 import { demoNight } from "./demo-sleep";
 
-/** Which demo calendar holds each category's events. */
 const CALENDAR_FOR: Record<Category, string> = {
   work: "work",
   focus: "work",
@@ -67,19 +59,16 @@ const config: Config = {
 };
 
 await Bun.write(join(config.vaultPath, "Inbox.md"), tasks().join("\n"));
-// Only a birth date: enough for max HR and the Day section's zones, without turning on calories.
 await Bun.write(join(config.vaultPath, "Profile.md"), "---\nbirth_date: 1994-03-12\n---\n");
 await Bun.write(join(config.vaultPath, "Lists/Shopping.md"), demoShopping());
 await Bun.write(join(config.vaultPath, "Lists/Packing, Lisbon.md"), demoPacking());
 const derived = new DerivedStore(config.healthDerivedPath);
 await writeHealth(derived);
 
-// DEMO_TIME=09:12 starts the demo at that time today: the server's clock, and the page's, which
-// picks the scene.
 const pinned = process.env.DEMO_TIME?.split(":").map(Number);
 const ahead = pinned ? at(0, (pinned[0] ?? 0) + (pinned[1] ?? 0) / 60) - Date.now() : 0;
 const now = () => new Date(Date.now() + ahead);
-// Before sync.json, since storing the workouts' heart rate records a sync of its own.
+// why: before sync.json, since storing heart rate records a sync of its own
 const activity = new DemoActivity({
   derived,
   raw: new RawStore(config.healthRawPath),
@@ -98,13 +87,11 @@ await writeDemoDays({
 });
 await writeHabits(new Vault(config.vaultPath, TIME_ZONE));
 await writeLifting(new Vault(config.vaultPath, TIME_ZONE));
-// DEMO_SYNC_MIN=300 makes the strap data that many minutes old (default 12), to see it lag.
 const syncAt = now().getTime() - Number(process.env.DEMO_SYNC_MIN ?? 12) * 60_000;
 await Bun.write(
   join(config.healthRawPath, "sync.json"),
   JSON.stringify({ latestSampleTs: syncAt, uploadTs: syncAt + 60_000 }),
 );
-// DEMO_BATTERY=12 sets the strap's last battery report (default 64), to see it run low.
 await new RawStore(config.healthRawPath).store(
   "battery",
   new Date(syncAt).toISOString().slice(0, 10),
@@ -134,8 +121,7 @@ const app = createApp(config, {
     notifier: demoNotifier(),
   },
 });
-// DEMO_DEV=0 serves the app without hot reload. Bun's dev server refuses hosts other than
-// localhost, so the demo behind a tunnel on CI needs it.
+// why: Bun's dev server refuses hosts other than localhost, such as CI's tunnel
 const server = Bun.serve({
   port: config.port,
   routes: { "/": pinned ? () => pinnedPage(now()) : homepage, "/demo-page": homepage },
@@ -144,7 +130,6 @@ const server = Bun.serve({
 });
 console.log(`demo on http://localhost:${config.port}, token ${TOKEN}`);
 
-/** The app's page with its clock moved to `start`, from where it runs on, as the server's does. */
 async function pinnedPage(start: Date): Promise<Response> {
   const page = await fetch(new URL("/demo-page", server.url));
   const clock = `<script>{
@@ -159,10 +144,6 @@ async function pinnedPage(start: Date): Promise<Response> {
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
 }
 
-/**
- * Reminders that go nowhere: the push service is faked, so the demo never posts to Apple's. One
- * made-up phone already gets them, so Settings › Notifications has a list to show.
- */
 function demoNotifier(): Notifier {
   const store = new PushStore(settings);
   const ecdh = createECDH("prime256v1");
@@ -177,10 +158,6 @@ function demoNotifier(): Notifier {
   return new Notifier(store, () => Promise.resolve(new Response(null, { status: 201 })));
 }
 
-/**
- * Place search from a few London places, so the demo works offline. DEMO_PLACES=photon asks the
- * real Photon server instead.
- */
 function demoPlaces(): Photon {
   if (process.env.DEMO_PLACES === "photon") {
     return new Photon();
@@ -210,11 +187,6 @@ function demoPlaces(): Photon {
   return new Photon("https://photon.demo", server.fetch);
 }
 
-/**
- * Made-up lifting logs for the Lifting page (docs/lifting.md): the last 13 Mondays, the same
- * exercises as the strap's demo sets so rest and peak HR show, with the squat and bench climbing
- * in reps at a weight before each step up, and pull-ups gaining a rep now and then.
- */
 async function writeLifting(vault: Vault): Promise<void> {
   const lifting = new LiftingStore(vault);
   const squat: [number, number[]][] = [
@@ -250,7 +222,6 @@ async function writeLifting(vault: Vault): Promise<void> {
       { weight: 95, reps: 8, warmUp: true },
       ...working(bench, [6 + Math.floor((i % 7) / 2), 6 + Math.floor((i % 7) / 3)]),
     ]);
-    // Two reps more every four weeks, so it climbs rather than stalls.
     await lifting.putExercise(
       date,
       "Romanian deadlift",
@@ -261,10 +232,6 @@ async function writeLifting(vault: Vault): Promise<void> {
   }
 }
 
-/**
- * Made-up habits for the Habits page (docs/habits.md): Habits.md and 36 weeks of ticks with
- * gaps, a forgiven miss, a weekly target and a streak that's at risk today.
- */
 async function writeHabits(vault: Vault): Promise<void> {
   await Bun.write(
     join(config.vaultPath, "Habits.md"),
@@ -305,7 +272,6 @@ async function writeHabits(vault: Vault): Promise<void> {
   await vault.editHabitMarks(day(0), () => ["meditate"]);
 }
 
-/** Which habits were ticked `back` days ago; a hash of the day stands in for chance. */
 function demoTicks(back: number, weekday: number): string[] {
   const roll = (salt: number) => ((back * 2654435761 + salt * 40503) % 1000) / 1000;
   const ticks: [string, boolean][] = [
@@ -317,7 +283,6 @@ function demoTicks(back: number, weekday: number): string[] {
   return ticks.filter(([, done]) => done).map(([id]) => id);
 }
 
-/** Made-up books finished this year, and two being read now. */
 function demoShelf(cache: ReadingCache): void {
   const shelf: [string, string, number][] = [
     ["The Salt Road", "Mira Okafor", 12],
@@ -364,10 +329,6 @@ function demoShelf(cache: ReadingCache): void {
   });
 }
 
-/**
- * Made-up Readwise Books data for the Books page and the Read habit, which ticks itself from the
- * minutes: most days of the last two months, and 12 minutes so far today, so today waits.
- */
 async function demoReadwise() {
   const cache = await ReadingCache.open(config.dataPath);
   for (let back = 0; back <= 400; back++) {
@@ -386,7 +347,6 @@ async function demoReadwise() {
   return { accounts: { get: () => account }, cache };
 }
 
-/** Made-up lists for the Lists page (docs/lists.md). */
 function demoShopping(): string {
   return `- [ ] Coffee beans
 
@@ -438,10 +398,6 @@ function at(offset: number, hour: number): number {
 
 type Spec = [number, number, number, string, Category, string?, string?];
 
-/**
- * The fake iCloud, seeded with this week and a few past weeks (so the calendar guess has history),
- * an account already connected, and the sync loop running every 30 seconds.
- */
 async function demoCalendars() {
   const server = seedServer();
   const accounts = new CalendarAccounts(settings, now);
@@ -464,10 +420,6 @@ async function demoCalendars() {
   return { accounts, connect, cache, sync, feedFetch };
 }
 
-/**
- * Calendar links in the demo: any https://calendar.example.com/… link is a small work
- * calendar, so "Add calendar link" can be tried without the network. Anything else is refused.
- */
 async function feedFetch(request: Request): Promise<Response> {
   if (new URL(request.url).host !== "calendar.example.com") {
     return new Response("The demo only fetches https://calendar.example.com/ links.", {
@@ -492,7 +444,6 @@ async function feedFetch(request: Request): Promise<Response> {
       now: new Date(),
     }),
   ];
-  // Join the two VCALENDARs' events into one feed, as a published calendar sends them.
   const vevents = events.map((ics) => /BEGIN:VEVENT[\s\S]*END:VEVENT\r\n/.exec(ics)?.[0] ?? "");
   const head = events[0]?.split("BEGIN:VEVENT")[0] ?? "";
   return new Response(
@@ -523,7 +474,6 @@ function seedServer(): FakeCalDav {
     [4, 8, 9.5, "Long run", "fitness"],
     [5, 11, 13, "Brunch with family", "personal"],
     [6, 15, 16, "Planning", "work"],
-    // History for the calendar guess: physio is on Fitness, so "Physio Fri 3pm" goes there.
     [-7, 17.5, 18.25, "Physio", "fitness"],
     [-14, 17.5, 18.25, "Physio", "fitness"],
     [-21, 17.5, 18.25, "Physio", "fitness"],
@@ -541,15 +491,12 @@ function seedServer(): FakeCalDav {
     });
     server.putEvent(CALENDAR_FOR[category], `demo-${i}.ics`, ics);
   });
-  // A shared, read-only calendar with a dinner at a located place (so it links to Apple Maps), a
-  // birthday today and a long weekend away as all-day events.
   server.putEvent("dinners", "dinner.ics", dinnerAtDishoom());
   server.putEvent("home", "birthday.ics", allDay("birthday", "Mum's birthday", day(0), day(1)));
   server.putEvent("home", "lisbon.ics", allDay("lisbon", "Lisbon", day(4), day(7)));
   return server;
 }
 
-/** Tonight's dinner, at a place with coordinates, as Apple Calendar would write it. */
 function dinnerAtDishoom(): string {
   return writeEvent({
     uid: "dinner",
@@ -584,7 +531,6 @@ function allDay(uid: string, title: string, first: string, after: string): strin
   ].join("\r\n");
 }
 
-/** A year of plausible nights and days, with this week a little worse than usual. */
 async function writeHealth(store: DerivedStore): Promise<void> {
   let seed = 7;
   const noise = () => {
@@ -594,7 +540,6 @@ async function writeHealth(store: DerivedStore): Promise<void> {
   for (let back = 380; back >= 0; back--) {
     const date = day(-back);
     const recent = back < 7 ? 1 : 0;
-    // Today's activity is a running total, part way through the day.
     const sofar = back === 0 ? 0.4 : 1;
     const wave = Math.sin(back / 40);
     const night = demoNight(date, TIME_ZONE, Math.round(420 + 40 * noise() * 2), noise);
@@ -606,7 +551,6 @@ async function writeHealth(store: DerivedStore): Promise<void> {
       rmssd_ms: 58 + 7 * noise() * 2 - recent * 5,
       resp_rate_bpm: 14.5 + 0.4 * noise() * 2,
       skin_temp_c: 33.4 + 0.3 * noise() * 2 + recent * 0.1,
-      // Three nights ago looked unlike the rest, so the night view marks it.
       stages_plausible: back === 3 ? 0 : 1,
     });
     await store.writeAll("stages", date, night.runs);

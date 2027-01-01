@@ -1,7 +1,3 @@
-// Puts a branch's pictures on the `pr-screenshots` branch, which is never merged, so they stay
-// out of main's history. Links name the commit, so a later upload never changes an older PR.
-// The commit is built without a checkout, so the working tree isn't touched.
-
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,11 +6,8 @@ import { $ } from "bun";
 const BRANCH = "pr-screenshots";
 
 export interface Upload {
-  /** The repository to publish from; its `origin` gets the pictures. */
   cwd: string;
-  /** The folder holding the pictures. */
   from: string;
-  /** The folder they go in on the branch. */
   folder: string;
 }
 
@@ -32,7 +25,6 @@ export async function publish(upload: Upload): Promise<{ files: string[]; baseUr
   };
 }
 
-/** "owner/name" from either form of GitHub address. */
 export function repoName(origin: string): string {
   return origin
     .replace(/\.git$/, "")
@@ -46,7 +38,7 @@ async function pictures(from: string): Promise<string[]> {
   return names.filter((name) => /\.(png|gif|jpe?g|webp)$/.test(name)).sort();
 }
 
-/** Another branch may publish at the same moment, so a refused push starts again from theirs. */
+// why: another branch may publish at the same moment, so a refused push starts again from theirs
 async function pushCommit(upload: Upload, files: string[]): Promise<string> {
   let failure = "";
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -67,7 +59,7 @@ async function buildCommit(upload: Upload, files: string[]): Promise<string> {
   const { cwd, from, folder } = upload;
   const parent = await branchTip(cwd);
   const temp = await mkdtemp(join(tmpdir(), "proof-index-"));
-  // A shell of its own: setting these on `$` would change every other command too.
+  // why: a shell of its own, as setting these on `$` would change every other command too
   const git = new $.Shell();
   git.cwd(cwd).env({ ...process.env, GIT_INDEX_FILE: join(temp, "index") });
   try {
@@ -87,7 +79,6 @@ async function buildCommit(upload: Upload, files: string[]): Promise<string> {
   }
 }
 
-/** The branch's last commit, or null before the first upload. */
 async function branchTip(cwd: string): Promise<string | null> {
   const listed = (await $`git ls-remote origin refs/heads/${BRANCH}`.cwd(cwd).text()).trim();
   if (listed === "") {

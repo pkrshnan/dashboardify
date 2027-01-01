@@ -1,11 +1,6 @@
-// The log screen's rules (docs/lifting.md), kept out of the components so they can be tested
-// without a DOM: what a new exercise starts with, numbering and tagging sets, the steppers, and
-// which exercises to offer when adding one.
-
 import { exerciseSlug } from "../../src/lifting/names";
 import type { ExerciseView, WorkoutLogView, WorkSetView } from "../api";
 
-/** One exercise as the log screen edits it. */
 export interface Draft {
   slug: string;
   title: string;
@@ -13,12 +8,10 @@ export interface Draft {
   sets: WorkSetView[];
 }
 
-/** An exercise's next time, or one empty set for one never done. */
 export function startingSets(exercise: ExerciseView | undefined): WorkSetView[] {
   return exercise?.next?.sets.map((s) => ({ ...s })) ?? [{ weight: null, reps: 0, warmUp: false }];
 }
 
-/** A draft to add, from the history when there is one. */
 export function newDraft(title: string, exercise: ExerciseView | undefined): Draft {
   return {
     slug: exercise?.slug ?? exerciseSlug(title),
@@ -28,7 +21,6 @@ export function newDraft(title: string, exercise: ExerciseView | undefined): Dra
   };
 }
 
-/** "W" for a warm-up; working sets count 1, 2, 3 on their own. */
 export function setLabels(sets: WorkSetView[]): string[] {
   let n = 0;
   return sets.map((s) => {
@@ -44,7 +36,6 @@ export function toggleWarmUp(sets: WorkSetView[], i: number): WorkSetView[] {
   return sets.map((s, j) => (j === i ? { ...s, warmUp: !s.warmUp } : s));
 }
 
-/** The weight's ± step: the smallest plate most gyms have. */
 export function weightStep(unit: "lb" | "kg"): number {
   return unit === "kg" ? 1 : 2.5;
 }
@@ -71,26 +62,19 @@ export function removeSet(sets: WorkSetView[], i: number): WorkSetView[] {
   return sets.filter((_, j) => j !== i);
 }
 
-/** Another set like the last working one. */
 export function addSet(sets: WorkSetView[]): WorkSetView[] {
   const last = sets.filter((s) => !s.warmUp).pop() ?? sets[sets.length - 1];
   return [...sets, { weight: last?.weight ?? null, reps: last?.reps ?? 0, warmUp: false }];
 }
 
-/** Only sets with reps go into the note; an empty row is still being filled in. */
 export function toSave(sets: WorkSetView[]): WorkSetView[] {
   return sets.filter((s) => s.reps > 0);
 }
 
-/** The day's log as drafts, keeping each exercise's unit. */
 export function draftsOf(log: WorkoutLogView): Draft[] {
   return log.exercises.map((e) => ({ ...e, sets: e.sets.map((s) => ({ ...s })) }));
 }
 
-/**
- * What you did alongside `current` the last time you did it, not logged today yet: the rest of
- * that day's session, in a sensible order to offer next.
- */
 export function usuallyNext(
   current: string | undefined,
   exercises: ExerciseView[],
@@ -105,7 +89,6 @@ export function usuallyNext(
   );
 }
 
-/** Exercises matching what's typed, and the typed name as a new one when nothing matches it. */
 export function addChoices(
   exercises: ExerciseView[],
   query: string,

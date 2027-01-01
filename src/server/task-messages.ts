@@ -1,6 +1,3 @@
-// The `message` field of task responses: one plain sentence that Siri reads aloud and the
-// dashboard can show as is. Kept apart from the routes so the wording is easy to change.
-
 import type { Task } from "../vault/tasks";
 
 export type DueFilter = "today" | "overdue" | "week" | "all";
@@ -33,7 +30,6 @@ const HEADING: Record<DueFilter, string> = {
   all: "open",
 };
 
-/** "3 tasks due today: A, B and C." Long lists are cut to the first five. */
 export function listMessage(tasks: Task[], filter: DueFilter): string {
   if (tasks.length === 0) {
     return EMPTY[filter];
@@ -52,7 +48,6 @@ function joinAnd(items: string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
-/** "today", "tomorrow", a weekday within the week, otherwise the date itself. */
 function spokenDay(date: string, today: string): string {
   const days = Temporal.PlainDate.from(today).until(date, { largestUnit: "days" }).days;
   if (days === 0) {
