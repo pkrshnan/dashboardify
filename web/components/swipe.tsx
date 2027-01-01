@@ -1,7 +1,9 @@
 import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
 
-const OPEN_PX = 74;
+const ACTION_PX = 76;
+const GAP_PX = 12;
+const OPEN_PX = ACTION_PX + GAP_PX;
 const SLOP_PX = 8;
 
 interface Props {
@@ -16,9 +18,14 @@ export function SwipeAction(props: Props) {
   const { offset, act, handlers } = useSwipe(props);
   const isOpen = offset < 0;
   return (
-    <div class={`swipe${isOpen ? " open" : ""}`}>
+    <div class={`swipe${isOpen ? " open" : ""}${offset === -OPEN_PX ? " settled" : ""}`}>
       {(isOpen || !props.touchOnly) && (
-        <button type="button" class={`swipe-action${props.danger ? " danger" : ""}`} onClick={act}>
+        <button
+          type="button"
+          class={`swipe-action${props.danger ? " danger" : ""}`}
+          style={{ width: `${Math.max(ACTION_PX, -offset - GAP_PX)}px` }}
+          onClick={act}
+        >
           {props.label}
         </button>
       )}

@@ -210,6 +210,10 @@ The numbers at the top of Today have no colour; their change and colour are on t
 1.5 px `control` rings that fill when done; touch targets 44 px on the phone; task rows are the
 hit area.
 
+**Row actions:** with a mouse, a button shows inside the row while it's hovered, and the note moves
+left to make room (34 px), as macOS does. On touch the row swipes left: it slides to the panel's edge
+and the action is a rounded button 12 px from it, as on iOS (`SwipeAction`).
+
 **Type:** Atkinson Hyperlegible Next, bundled in `web/fonts/` so every device matches, with tabular
 figures. Every size is a `--type-*` token in `web/styles.css` (a test rejects raw pixels); the
 phone changes the token, not the element. The viewport's `maximum-scale=1` stops iOS Safari

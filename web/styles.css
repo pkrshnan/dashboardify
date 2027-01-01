@@ -925,12 +925,12 @@ label.tick-row {
 
 .wont-do {
   position: absolute;
-  right: -20px;
+  right: -6px;
   flex: none;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -950,6 +950,22 @@ label.tick-row {
 .list-row:hover .wont-do,
 .wont-do:focus-visible {
   opacity: 1;
+}
+
+@media (hover: hover) {
+  .tick-line .swipe,
+  .list-row .swipe {
+    transition: padding-right 120ms;
+  }
+
+  .tick-line:hover .swipe,
+  .list-row:hover .swipe {
+    padding-right: 34px;
+  }
+}
+
+:is(.tick-line, .list-row):has(.wont-do:focus-visible) .swipe {
+  padding-right: 34px;
 }
 
 .wont-do:hover {
@@ -973,11 +989,12 @@ label.tick-row {
 }
 
 .swipe.open {
-  overflow: hidden;
+  clip-path: inset(0 calc(-1 * var(--swipe-bleed, 20px)));
 }
 
 .swipe.open .swipe-row {
   background: var(--panel);
+  box-shadow: 12px 0 0 var(--panel);
 }
 
 .swipe-row {
@@ -985,14 +1002,18 @@ label.tick-row {
   touch-action: pan-y;
 }
 
+.swipe.settled .swipe-row {
+  transition: transform 160ms ease-out;
+}
+
 .swipe-action {
   position: absolute;
-  top: 0;
+  top: 4px;
   right: 0;
-  bottom: 0;
-  width: 74px;
+  bottom: 4px;
   padding: 0;
   border: 0;
+  border-radius: 10px;
   background: var(--control);
   color: var(--text);
   font: inherit;
@@ -4734,6 +4755,7 @@ button.habit-cell {
 }
 
 .lifting.phone .lift-screen {
+  --swipe-bleed: 16px;
   padding: 20px 16px 24px;
   gap: 22px;
 }
