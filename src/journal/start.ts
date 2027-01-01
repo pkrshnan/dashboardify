@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { JournalService } from "../server/api/journal";
 import type { Vault } from "../vault/vault";
+import { type NoteSource, RecordingCleanup } from "./cleanup";
 import { RecordingStore } from "./recording-store";
 import type { Tidy } from "./tidy";
 import type { Transcribe } from "./whisper";
@@ -12,6 +13,7 @@ export function startJournal(
   { transcribe, tidy }: { transcribe?: Transcribe; tidy?: Tidy },
 ) {
   const store = new RecordingStore(join(dataPath, "journal"));
+  new RecordingCleanup(store, vaultNotes(vault)).start();
   if (!transcribe) {
     return { store };
   }
@@ -25,4 +27,15 @@ export function startJournal(
   });
   worker.start();
   return { store, speech: { enabled: true, wake: () => void worker.run() } };
+}
+
+function vaultNotes(vault: Vault): NoteSource {
+  return {
+    dayNote: (day) => vault.read(vault.dailyPath(day)),
+    async *allNotes() {
+      for await (const path of new Bun.Glob("Daily/**/*.md").scan(vault.root)) {
+        yield (await vault.read(path)) ?? "";
+      }
+    },
+  };
 }

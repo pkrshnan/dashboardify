@@ -11,6 +11,7 @@ export interface Recording {
   startTime: string;
   lastClipTime: string;
   transcript?: string;
+  missingSince?: string;
 }
 
 export interface Clip {
