@@ -12,6 +12,7 @@
     "format": "biome check --write .",
     "check": "bun run lint && bun run proto:lint && bun run typecheck && bun test",
     "demo": "bun scripts/demo.ts",
+    "proof": "bun scripts/proof.ts",
     "proto:lint": "buf format --diff --exit-code && buf lint",
     "proto:generate": "buf generate --include-imports",
     "format:check": "biome format .",
@@ -24,6 +25,7 @@
     "@happy-dom/global-registrator": "21.0.4",
     "@testing-library/preact": "3.2.6",
     "@types/bun": "1.4.4",
+    "puppeteer-core": "26.3.0",
     "typescript": "6.0.3"
   },
   "dependencies": {

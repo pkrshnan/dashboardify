@@ -16,3 +16,6 @@ node_modules/
 
 # Claude Code worktrees.
 /.claude/worktrees/
+
+# Pictures for pull requests (bun run proof); published to the pr-screenshots branch.
+/.proof/

@@ -11,6 +11,7 @@ bun run check           # lint, proto lint, typecheck, tests (what CI runs)
 bun run format          # Biome fixes and import order
 bun run demo            # localhost:8788 with made-up data; DEMO_TIME=09:12 pins the clock
 bun run proto:generate  # after editing proto/; src/gen/ is checked in
+bun run proof …         # pictures of the demo for a PR, before and after
 bun run settings …      # devices, export, key, rotate-key
 ```
 
@@ -43,6 +44,7 @@ Read the one for the area you change.
 | [design/README.md](docs/design/README.md) | Layout rules, colour tokens, type, formats |
 | [style.md](docs/style.md) | Lint rules, conventions, tests |
 | [development.md](docs/development.md) | Demo, PR demos, config |
+| [pull-requests.md](docs/pull-requests.md) | What a PR description needs, and taking its pictures |
 
 ## Adding a feature
 
@@ -58,6 +60,10 @@ Read the one for the area you change.
 
 - Small stacked PRs: each branch on the previous one, each passing `bun run check` with tests and
   doc updates.
+- Every PR description has **Change:**, **Why:** and **How:** paragraphs, then Proof: pictures for
+  `web/` changes, real output otherwise. Read [pull-requests.md](docs/pull-requests.md) before
+  opening one; CI checks it.
+- The repo is public: proof shows demo data only, never the real vault or health data.
 - Only touch what the server owns in a note: keys it was sent, its appended lines, `cc:` blocks.
 - A task is any `- [ ]` line in the inbox note, or one elsewhere with a `due:` field or an id.
 - No network in tests: `test/calendar/fake-caldav.ts`, `test/places/fake-photon.ts`, and

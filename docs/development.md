@@ -18,6 +18,9 @@ temporary public `trycloudflare.com` URL and token. It stays up 30 minutes and r
 push; removing the label stops it. Actions › Demo › Run workflow starts one on any branch for up
 to 60 minutes, and its `time` pins the clock as `DEMO_TIME` does. It only holds made-up data.
 
+**Pictures for a PR** come from the same demo: `bun run proof`
+([pull-requests.md](pull-requests.md#taking-pictures)).
+
 `APPLE_ID=you@icloud.com bun scripts/caldav-check.ts` lists a real iCloud account's calendars and
 saves nothing.
 
