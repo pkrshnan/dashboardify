@@ -50,7 +50,7 @@ Backups keep deleted entries until they age out, which is up to 12 months.
 ```
 data/journal/2026-11-04/k7f3a2/1.m4a             clips as the phone recorded them
 data/journal/2026-11-04/k7f3a2/2.m4a
-data/journal/2026-11-04/k7f3a2/recording.json    state, start time, raw transcript, hash of the text it wrote
+data/journal/2026-11-04/k7f3a2/recording.json    state, start time, raw transcript
 ```
 
 These can't be rebuilt. Unfinished recordings are picked up again after a restart.

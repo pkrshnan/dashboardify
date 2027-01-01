@@ -10,6 +10,7 @@ import { DerivedStore } from "./health/derived-store";
 import { RawStore } from "./health/raw-store";
 import { SummaryScheduler } from "./health/scheduler";
 import { startJournal } from "./journal/start";
+import { ollama } from "./journal/tidy";
 import { whisper } from "./journal/whisper";
 import { LiftingStore } from "./lifting/lifting-store";
 import { ExerciseNotes } from "./lifting/note-sync";
@@ -135,11 +136,11 @@ if (import.meta.main) {
     timeZone: config.timeZone,
   }).start();
   const whisperUrl = process.env.WHISPER_URL;
-  const journal = startJournal(
-    vault,
-    config.dataPath,
-    whisperUrl ? whisper(whisperUrl) : undefined,
-  );
+  const ollamaUrl = process.env.OLLAMA_URL;
+  const journal = startJournal(vault, config.dataPath, {
+    transcribe: whisperUrl ? whisper(whisperUrl) : undefined,
+    tidy: ollamaUrl ? ollama(ollamaUrl, process.env.OLLAMA_MODEL || "gemma4:12b") : undefined,
+  });
   const app = createApp(config, {
     journal,
     devices,
