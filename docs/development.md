@@ -1,7 +1,7 @@
 # Development
 
 Use the Bun version pinned in `package.json`. `bun run check` runs what CI runs (lint, proto
-lint, typecheck, tests); `bun run format` fixes formatting and imports. Tests use temporary
+lint, typecheck, tests), except that CI also checks `src/gen/` is fresh; `bun run format` fixes formatting and imports. Tests use temporary
 folders and never touch your vault (the `vault` symlink is git-ignored). Conventions are in
 [style.md](style.md).
 
@@ -12,6 +12,14 @@ nights with sleep stages, an Activity page with three months of sessions, and ca
 fake iCloud server (`test/calendar/fake-caldav.ts`: Personal, Work, Fitness and a read-only
 shared calendar, synced every 30 seconds), so capture, Undo and Settings all work. `DEMO_TIME=09:12` starts
 the server and the page at that time, so it also picks the scene.
+
+| Variable | Does |
+| --- | --- |
+| `DEMO_TZ` | The server's time zone (`Europe/London`) |
+| `DEMO_SYNC_MIN` | How old the strap data is, in minutes (12); 300 shows it lagging |
+| `DEMO_BATTERY` | The strap's battery (64) |
+| `DEMO_PLACES=photon` | Asks the real Photon server for places |
+| `DEMO_DEV=0` | No hot reload, as behind CI's tunnel |
 
 **On a PR:** the `demo` label runs the demo from that branch on GitHub Actions and comments a
 temporary public `trycloudflare.com` URL and token. It stays up 30 minutes and restarts on each
