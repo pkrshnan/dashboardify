@@ -28,6 +28,7 @@ Not goals: prompts, search, summaries, "on this day", offline use, tidying typed
 | Screen | The app stays open while recording, with a screen wake lock. |
 | Interruptions | On a muted mic, a hidden app or 4 s without audio, the clip ends and uploads. Back in the app, a new clip starts by itself, with a Continue button if it can't. The clips make one entry. |
 | Habit | A habit with `auto: journal` already ticks from any entry ([habits.md](habits.md)) |
+| Phone | A tab, in the place Habits had. Habits is under More. |
 | Reminder | One push at 21:00 if the day has no entry. The time can be changed or turned off. Tap opens `#/journal`. |
 
 Backups keep deleted entries until they age out, which is up to 12 months.
@@ -133,7 +134,3 @@ Artboards approved 31 Dec.
 | J7 | Journal page | Check-in, typed entries, stepper, edit, delete | Check-in only before 12:00; failed save keeps the text |
 | J8 | Voice on the page | Recorder, wake lock, retry, play, original | Mute, hide and stall start a new clip; audio survives a reload; upload failure |
 | J9 | Reminder | The 21:00 push and its setting | Skipped after an entry; off; once a day |
-
-## Open questions
-
-- [ ] Journal is under More on the phone. Should it get a tab, or a button on Today?

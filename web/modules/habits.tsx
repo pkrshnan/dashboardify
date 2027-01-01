@@ -34,9 +34,10 @@ import type { Module, PageProps } from "./types";
 export const habits: Module = {
   id: "habits",
   title: "Habits",
+  about: "Streaks and history",
   path: "/habits/:habit?",
   key: "b",
-  nav: { group: 2, phone: "tab" },
+  nav: { group: 2, phone: "more" },
   needsHome: false,
   view: HabitsPage,
 };

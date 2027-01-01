@@ -55,15 +55,15 @@ describe("nav rules", () => {
     expect(more).toEqual([]);
   });
 
-  test("Books, Activity, Lifting, Journal and Guitar go under More, with Settings", () => {
+  test("Habits, Books, Activity, Lifting and Guitar go under More, with Settings", () => {
     const { tabs, more } = phoneTabs(MODULES);
 
-    expect(tabs.map((m) => m.id)).toEqual(["today", "lists", "habits", "health"]);
+    expect(tabs.map((m) => m.id)).toEqual(["today", "lists", "journal", "health"]);
     expect(more.map((m) => m.id)).toEqual([
+      "habits",
       "books",
       "activity",
       "lifting",
-      "journal",
       "guitar",
       "settings",
     ]);
@@ -111,13 +111,13 @@ describe("Sidebar", () => {
 });
 
 describe("TabBar", () => {
-  test("shows Today, Lists, Habits and Health as tabs, and More for the rest", () => {
+  test("shows Today, Lists, Journal and Health as tabs, and More for the rest", () => {
     const { getAllByRole } = render(<TabBar modules={MODULES} current="today" more={MORE} />);
 
     expect(getAllByRole("link").map((a) => a.textContent)).toEqual([
       "Today",
       "Lists",
-      "Habits",
+      "Journal",
       "Health",
       "More",
     ]);
