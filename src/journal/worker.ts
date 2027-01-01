@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import type { Recording, RecordingStore } from "./recording-store";
+import type { Tidy } from "./tidy";
 import { type Transcribe, Unreachable } from "./whisper";
 
 const CHECK_EVERY_MS = 15_000;
@@ -8,7 +9,9 @@ const IDLE_LIMIT_MS = 10 * 60_000;
 export interface WorkerDeps {
   store: RecordingStore;
   transcribe: Transcribe;
-  write(recording: Recording, text: string): Promise<string>;
+  tidy?: Tidy;
+  write(recording: Recording, text: string): Promise<void>;
+  rewrite(recording: Recording, from: string, to: string): Promise<void>;
   now?: () => number;
   log?: (line: string) => void;
 }
@@ -49,13 +52,20 @@ export class JournalWorker {
   private async pass(): Promise<void> {
     for (const day of await this.deps.store.days()) {
       for (const recording of await this.deps.store.list(day)) {
-        if (recording.state === "recording") {
-          await this.finishIfIdle(recording);
-        }
-        if ((await this.deps.store.get(day, recording.id))?.state === "transcribing") {
-          await this.transcribe(recording);
-        }
+        await this.advance(recording);
       }
+    }
+  }
+
+  private async advance(recording: Recording): Promise<void> {
+    if (recording.state === "recording") {
+      await this.finishIfIdle(recording);
+    }
+    if ((await this.stateOf(recording)) === "transcribing") {
+      await this.transcribe(recording);
+    }
+    if ((await this.stateOf(recording)) === "tidying") {
+      await this.tidy(recording);
     }
   }
 
@@ -91,9 +101,37 @@ export class JournalWorker {
         await this.deps.store.save({ ...current, state: "failed" });
         return;
       }
-      const writtenHash = await this.deps.write(current, text);
-      await this.deps.store.save({ ...current, state: "done", transcript: text, writtenHash });
+      await this.deps.write(current, text);
+      const state = this.deps.tidy ? "tidying" : "done";
+      await this.deps.store.save({ ...current, state, transcript: text });
     });
+  }
+
+  private async tidy({ day, id }: Recording): Promise<void> {
+    const raw = (await this.deps.store.get(day, id))?.transcript ?? "";
+    let clean = raw;
+    try {
+      clean = (await this.deps.tidy?.(raw)) || raw;
+    } catch (error) {
+      this.log(`journal: tidying ${day}/${id}: ${String(error)}`);
+      if (error instanceof Unreachable) {
+        return;
+      }
+    }
+    await this.deps.store.exclusive(day, id, async () => {
+      const current = await this.deps.store.get(day, id);
+      if (current?.state !== "tidying") {
+        return;
+      }
+      if (clean !== raw) {
+        await this.deps.rewrite(current, raw, clean);
+      }
+      await this.deps.store.save({ ...current, state: "done" });
+    });
+  }
+
+  private async stateOf({ day, id }: Recording) {
+    return (await this.deps.store.get(day, id))?.state;
   }
 
   private async heard(day: string, id: string): Promise<string> {

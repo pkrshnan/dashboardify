@@ -36,8 +36,8 @@ describe("journal worker", () => {
       transcribe,
       write: async (_, text) => {
         written.push(text);
-        return "hash";
       },
+      rewrite: async () => undefined,
       now: () => now,
       log: () => undefined,
     });

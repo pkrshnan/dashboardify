@@ -62,24 +62,34 @@ export class JournalService {
     return {};
   };
 
-  async writeEntry(day: string, id: string, at: Date, text: string): Promise<string> {
-    let written: Entry | undefined;
+  async writeEntry(day: string, id: string, at: Date, text: string): Promise<void> {
     await this.vault.update(this.vault.dailyPath(day), (source) => {
-      written = source === null ? undefined : findById(parseNote(source).body, id);
-      if (written) {
+      if (source !== null && findById(parseNote(source).body, id)) {
         return null;
       }
       return editNote(source, emptyDay(day), (note) => {
         const line = entryLines(localTime(at, this.vault.timeZone), id, text);
         note.body = appendToSection(note.body, "Journal", `${line}\n`);
-        written = findById(note.body, id);
         return note;
       });
     });
-    return etagOf(defined(written));
+  }
+
+  async rewriteEntry(day: string, id: string, from: string, to: string): Promise<void> {
+    await this.editById(day, id, (body, entry) =>
+      entry.text === from ? replaceEntry(body, entry, entryLines(entry.time, id, to)) : body,
+    );
   }
 
   async removeEntry(day: string, id: string): Promise<void> {
+    await this.editById(day, id, (body, entry) => replaceEntry(body, entry, null));
+  }
+
+  private async editById(
+    day: string,
+    id: string,
+    edit: (body: string, entry: Entry) => string,
+  ): Promise<void> {
     await this.vault.update(this.vault.dailyPath(day), (source) => {
       const note = source === null ? null : parseNote(source);
       const entry = note && findById(note.body, id);
@@ -88,7 +98,7 @@ export class JournalService {
       }
       return editNote(source, emptyDay(day), (current) => ({
         ...current,
-        body: replaceEntry(current.body, entry, null),
+        body: edit(current.body, entry),
       }));
     });
   }

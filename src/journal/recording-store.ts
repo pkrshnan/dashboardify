@@ -11,7 +11,6 @@ export interface Recording {
   startTime: string;
   lastClipTime: string;
   transcript?: string;
-  writtenHash?: string;
 }
 
 export interface Clip {

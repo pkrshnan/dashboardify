@@ -108,11 +108,9 @@ const settings = await SettingsStore.open(
 const devices = new DeviceStore(settings);
 devices.add("Demo", TOKEN);
 const calendars = await demoCalendars();
-const journal = startJournal(
-  new Vault(config.vaultPath, config.timeZone),
-  config.dataPath,
-  async () => "Made-up words from the demo, which has no speech server.",
-);
+const journal = startJournal(new Vault(config.vaultPath, config.timeZone), config.dataPath, {
+  transcribe: async () => "Made-up words from the demo, which has no speech server.",
+});
 const app = createApp(config, {
   journal,
   devices,
