@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { defined } from "../../defined";
 import { type Entry, entryLines, journalEntries, replaceEntry } from "../../journal/entries";
+import type { RecordingStore } from "../../journal/recording-store";
 import { appendToSection, editNote, parseNote } from "../../vault/markdown";
 import { shortHash } from "../../vault/task-store";
 import { isIsoDate, localDate, localTime } from "../../vault/time";
@@ -15,6 +16,7 @@ export class JournalService {
   constructor(
     private readonly vault: Vault,
     private readonly now: () => Date,
+    private readonly recordings?: RecordingStore,
   ) {}
 
   listJournalEntries = async (request: ApiRequests["listJournalEntries"]) => {
@@ -67,8 +69,23 @@ export class JournalService {
   deleteJournalEntry = async (request: ApiRequests["deleteJournalEntry"]) => {
     const { day, key } = entryFrom(request.name);
     await this.change(day, key, request.etag, (body, entry) => replaceEntry(body, entry, null));
+    await this.recordings?.remove(day, key);
     return {};
   };
+
+  async removeEntry(day: string, id: string): Promise<void> {
+    await this.vault.update(this.vault.dailyPath(day), (source) => {
+      const note = source === null ? null : parseNote(source);
+      const entry = note && findById(note.body, id);
+      if (!entry) {
+        return null;
+      }
+      return editNote(source, emptyDay(day), (current) => ({
+        ...current,
+        body: replaceEntry(current.body, entry, null),
+      }));
+    });
+  }
 
   private async change(
     day: string,

@@ -54,7 +54,7 @@ function bindResourceName(
     name += pathId(context);
   }
   if (resource.nested) {
-    name += `/${resource.nested}/${context.req.param("child")}`;
+    name += `/${resource.nested}/${context.req.param("child")?.split(":")[0]}`;
   }
   name += resource.suffix ?? "";
   if (resource.field.endsWith(".name")) {

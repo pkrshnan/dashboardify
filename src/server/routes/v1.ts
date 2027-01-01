@@ -17,12 +17,14 @@ import { MessageService as MessageSchema } from "../../gen/dashboardify/v1/messa
 import { NotificationService as NotificationSchema } from "../../gen/dashboardify/v1/notification_pb";
 import { PlaceService as PlaceSchema } from "../../gen/dashboardify/v1/place_pb";
 import { ReadingService as ReadingSchema } from "../../gen/dashboardify/v1/reading_pb";
+import { RecordingService as RecordingSchema } from "../../gen/dashboardify/v1/recording_pb";
 import { SampleService as SampleSchema } from "../../gen/dashboardify/v1/sample_pb";
 import { SettingsService as SettingsSchema } from "../../gen/dashboardify/v1/settings_pb";
 import { TaskService as TaskSchema } from "../../gen/dashboardify/v1/task_pb";
 import { VoiceService as VoiceSchema } from "../../gen/dashboardify/v1/voice_pb";
 import type { RawStore } from "../../health/raw-store";
 import type { HomeDeps } from "../../home/home";
+import type { RecordingStore } from "../../journal/recording-store";
 import { LiftingStore } from "../../lifting/lifting-store";
 import { ExerciseNotes } from "../../lifting/note-sync";
 import { ListStore } from "../../lists/list-store";
@@ -53,6 +55,7 @@ import { MessagesService } from "../api/messages";
 import { NotificationsService } from "../api/notifications";
 import { PlacesService } from "../api/places";
 import { type ReadingDeps, ReadingService } from "../api/reading";
+import { RecordingsService } from "../api/recordings";
 import { SamplesService } from "../api/samples";
 import { SettingsService } from "../api/settings";
 import { TasksService } from "../api/tasks";
@@ -86,11 +89,11 @@ export function v1Services(
   now = () => new Date(),
   onSamples: (stream: string, day: string) => void = () => undefined,
   settings?: SettingsDeps,
-  extra: { readwise?: ReadingDeps } = {},
+  extra: { readwise?: ReadingDeps; recordings?: RecordingStore } = {},
 ): ServiceRegistration[] {
   const taskService = new TasksService(tasks, vault, now);
   const dayService = new DaysService(vault);
-  const journalService = new JournalService(vault, now);
+  const journalService = new JournalService(vault, now, extra.recordings);
   const listStore = new ListStore(vault);
   const listsService = new ListsService(listStore);
   const habitsService = new HabitsService({ progress: home.habits, now });
@@ -121,6 +124,7 @@ export function v1Services(
     { schema: TaskSchema, implementation: taskService },
     { schema: DaySchema, implementation: dayService },
     { schema: JournalSchema, implementation: journalService },
+    ...recordingServices(extra.recordings, journalService, vault.timeZone, now),
     { schema: MessageSchema, implementation: new MessagesService(vault) },
     { schema: ListSchema, implementation: listsService },
     { schema: HabitSchema, implementation: habitsService },
@@ -136,6 +140,19 @@ export function v1Services(
       : []),
     ...(settings ? settingsServices(settings, now) : []),
   ];
+}
+
+function recordingServices(
+  store: RecordingStore | undefined,
+  journal: JournalService,
+  timeZone: string,
+  now: () => Date,
+): ServiceRegistration[] {
+  if (!store) {
+    return [];
+  }
+  const implementation = new RecordingsService(store, journal, timeZone, now);
+  return [{ schema: RecordingSchema, implementation }];
 }
 
 function settingsServices(settings: SettingsDeps, now: () => Date): ServiceRegistration[] {

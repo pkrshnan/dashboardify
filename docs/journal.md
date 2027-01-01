@@ -57,7 +57,7 @@ These can't be rebuilt. Unfinished recordings are picked up again after a restar
 
 ## API
 
-`JournalService`, added to `journal.proto`:
+`JournalService` changes entries; `RecordingService` (`recording.proto`) holds the audio.
 
 | Method | Path | Does |
 | --- | --- | --- |
@@ -66,7 +66,8 @@ These can't be rebuilt. Unfinished recordings are picked up again after a restar
 | POST | `/v1/days/{day}/recordings/{id}/clips` | Upload clip `n`; the first makes the recording. Sending one again is safe. Answers once it is on disk |
 | POST | `/v1/days/{day}/recordings/{id}:finish` | No more clips: transcribe. Also happens after 10 minutes with none |
 | GET | `/v1/days/{day}/recordings` | Each one's state: transcribing, tidying, done or failed |
-| GET | `/v1/days/{day}/recordings/{id}` | The raw transcript and audio |
+| GET | `/v1/days/{day}/recordings/{id}` | The raw transcript |
+| GET | `/v1/days/{day}/recordings/{id}:readClip` | One clip's audio |
 | POST | `/v1/days/{day}/recordings/{id}:retry` | Run a failed one again |
 | DELETE | `/v1/days/{day}/recordings/{id}` | Discard it, with its entry if there is one |
 

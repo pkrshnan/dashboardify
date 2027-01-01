@@ -71,6 +71,36 @@ export const restBindings: Record<string, RestBinding> = {
     path: "/days/:day/journalEntries/:child",
     resource: { field: "name", prefix: "days/", nested: "journalEntries" },
   },
+  uploadClip: {
+    method: "POST",
+    path: "/days/:day/recordings/:child/clips",
+    resource: { field: "parent", prefix: "days/", nested: "recordings" },
+  },
+  finishRecording: {
+    method: "POST",
+    path: "/days/:day/recordings/:child{[a-z0-9]+:finish}",
+    resource: { field: "name", prefix: "days/", nested: "recordings" },
+  },
+  listRecordings: {
+    method: "GET",
+    path: "/days/:day/recordings",
+    resource: { field: "parent", prefix: "days/" },
+  },
+  getRecording: {
+    method: "GET",
+    path: "/days/:day/recordings/:child",
+    resource: { field: "name", prefix: "days/", nested: "recordings" },
+  },
+  readClip: {
+    method: "GET",
+    path: "/days/:day/recordings/:child{[a-z0-9]+:readClip}",
+    resource: { field: "name", prefix: "days/", nested: "recordings" },
+  },
+  deleteRecording: {
+    method: "DELETE",
+    path: "/days/:day/recordings/:child",
+    resource: { field: "name", prefix: "days/", nested: "recordings" },
+  },
   createMessage: { method: "POST", path: "/messages", bodyField: "message" },
   listMessages: { method: "GET", path: "/messages" },
   getStream: {

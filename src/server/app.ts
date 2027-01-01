@@ -1,9 +1,11 @@
+import { join } from "node:path";
 import { Hono } from "hono";
 import { DailySummary } from "../health/daily-summary";
 import { DerivedStore } from "../health/derived-store";
 import { RawStore } from "../health/raw-store";
 import { type CalendarSource, noCalendar } from "../home/calendar";
 import { storeHomeDeps } from "../home/home";
+import { RecordingStore } from "../journal/recording-store";
 import { type ReadingCache, readingSource } from "../readwise/cache";
 import type { DeviceMatcher } from "../settings/devices";
 import type { SetupCode } from "../settings/setup-code";
@@ -51,6 +53,7 @@ export function createApp(config: Config, deps: AppDeps): Hono<AuthEnv> {
   app.get("/healthz", (c) => c.json({ ok: true }));
   const v1 = v1Transport(
     v1Services(vault, tasks, raw, home, activity, deps.now, deps.onSamples, deps.settings, {
+      recordings: new RecordingStore(join(config.dataPath, "journal")),
       readwise: deps.readwise && {
         ...deps.readwise,
         timeZone: config.timeZone,
