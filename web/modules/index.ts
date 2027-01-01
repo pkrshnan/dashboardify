@@ -4,6 +4,7 @@ import { books } from "./books";
 import { guitar } from "./guitar";
 import { habits } from "./habits";
 import { health } from "./health";
+import { journal } from "./journal";
 import { lifting } from "./lifting";
 import { lists } from "./lists";
 import { moreModule } from "./more";
@@ -20,6 +21,7 @@ export const MODULES: Module[] = [
   health,
   activity,
   lifting,
+  journal,
   guitar,
   settings,
 ];

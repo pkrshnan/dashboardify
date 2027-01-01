@@ -58,7 +58,7 @@ The nav lists only pages that exist.
 | Habits | `#/habits/<habit>` | `g b` | 2 | Tab | Built ([habits.md](habits.md)) |
 | Health | `#/health` (`?night=`, `?range=`) | `g h` | 3 | Tab | Built: recovery, the night and sleep trends, heart, vitals. Next: what moved recovery |
 | Activity | `#/activity` (`?range=month`) | `g a` | 3 | More | Built: workouts, walks, lifting; strain, steps, zone 2 |
-| Journal | `#/journal/<date>` | `g j` | 4 | More | Planned |
+| Journal | `#/journal/<date>` | `g j` | 4 | More | Built ([journal.md](journal.md)) |
 | Guitar | `#/guitar`, which opens `/ear/` | `g e` | 4 | More | Built: a separate app, [eartraining](https://github.com/pkrshnan/eartraining), at the same address. It ticks the habit with id `guitar` |
 | Settings | `#/settings/<section>` | `g s` | bottom | More | Built |
 

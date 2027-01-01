@@ -94,7 +94,7 @@ A `journal` module at `#/journal/:date?`, as in [navigation.md](navigation.md#pl
 - Each entry: edit, delete, and for voice, play and "show original".
 - Recording is saved to the phone in chunks as you talk, and removed once the server has it.
 
-The page waits for approved artboards.
+Artboards approved 31 Dec.
 
 ## Trials
 
