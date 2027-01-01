@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <title>Command center</title>
-  <rect width="512" height="512" fill="#0C0C0E"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#2C2C2E" stroke-width="36"/>
-  <path d="M256 106a150 150 0 0 1 142 102" fill="none" stroke="#FF7EB6" stroke-width="36" stroke-linecap="round"/>
-  <path d="M398 208a150 150 0 0 1-40 158" fill="none" stroke="#7D7AFF" stroke-width="36" stroke-linecap="round"/>
-  <path d="M358 366a150 150 0 0 1-102 40" fill="none" stroke="#64D2FF" stroke-width="36" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A2B6E"/>
+      <stop offset="0.75" stop-color="#E58D86"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="176" cy="156" r="66" fill="#FFC987"/>
+  <path d="M-10 330L60 272L104 296L196 214L238 246L352 92L404 168L436 150L522 262V512H-10z" fill="#B9789A" stroke="#F3CFE4" stroke-opacity="0.5" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M-10 296L66 224L134 314L190 290L262 350L338 268L382 300L446 214L522 300V512H-10z" fill="#8A5C9C" stroke="#F3CFE4" stroke-opacity="0.5" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M-20 408C90 420 150 330 270 344S420 396 532 330V522H-20z" fill="#241D40" stroke="#FDF6EA" stroke-width="16"/>
+  <circle cx="270" cy="344" r="40" fill="#FFC38A" stroke="#FDF6EA" stroke-width="14"/>
 </svg>
