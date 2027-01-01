@@ -24,6 +24,7 @@ let pushed: string[];
 let events: CalendarEvent[];
 let tasks: FoundTask[];
 let taskReads: number;
+let journaled: boolean;
 
 const standup: CalendarEvent = {
   title: "Standup",
@@ -65,6 +66,7 @@ function scheduler(): ReminderScheduler {
         return Promise.resolve(tasks);
       },
     },
+    journal: { written: () => Promise.resolve(journaled) },
     timeZone: "UTC",
     now: () => clock,
     log: () => undefined,
@@ -82,6 +84,7 @@ beforeEach(async () => {
   events = [standup];
   tasks = [];
   taskReads = 0;
+  journaled = false;
 });
 
 afterEach(async () => {
@@ -90,6 +93,21 @@ afterEach(async () => {
 });
 
 describe("ReminderScheduler", () => {
+  test("asks for a journal entry at 21:00, once, only on a day without one", async () => {
+    events = [];
+    clock = at("2026-11-23T21:00:10Z");
+    journaled = true;
+    const skipped = await scheduler().check();
+    journaled = false;
+    const reminders = scheduler();
+
+    const first = await reminders.check();
+    clock += 30_000;
+    const second = await reminders.check();
+
+    expect([skipped, first, second]).toEqual([0, 1, 0]);
+  });
+
   test("sends each reminder once, however often it checks", async () => {
     const reminders = scheduler();
 

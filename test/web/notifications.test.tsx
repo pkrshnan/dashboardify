@@ -16,7 +16,12 @@ const PHONE = {
 };
 
 let calls: { method: string; body: Record<string, unknown> }[];
-let settings: { eventOffsetMinutes: number[]; taskReminders: boolean; publicKey: string };
+let settings: {
+  eventOffsetMinutes: number[];
+  taskReminders: boolean;
+  journalReminderTime: string;
+  publicKey: string;
+};
 let browsers: (typeof PHONE)[];
 let original: typeof fetch;
 
@@ -50,7 +55,12 @@ function answer(method: string, body: Record<string, unknown>): unknown {
 
 beforeEach(() => {
   calls = [];
-  settings = { eventOffsetMinutes: [60, 10], taskReminders: true, publicKey: PUBLIC_KEY };
+  settings = {
+    eventOffsetMinutes: [60, 10],
+    taskReminders: true,
+    journalReminderTime: "21:00",
+    publicKey: PUBLIC_KEY,
+  };
   browsers = [PHONE];
   original = globalThis.fetch;
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
@@ -123,6 +133,19 @@ describe("Settings › Notifications", () => {
     await page.findByText("30 min");
 
     expect(page.queryByRole("combobox", { name: "Add a time before events" })).toBeNull();
+  });
+
+  test("the journal reminder turns off", async () => {
+    const page = show();
+    const journal = await page.findByRole("switch", { name: "Remind me to write" });
+
+    fireEvent.click(journal);
+
+    await waitFor(() => expect(journal.getAttribute("aria-checked")).toBe("false"));
+    expect(called("UpdateNotificationSettings")[0]?.body).toMatchObject({
+      notificationSettings: { journalReminderTime: "" },
+      updateMask: "journalReminderTime",
+    });
   });
 
   test("task reminders turn off", async () => {

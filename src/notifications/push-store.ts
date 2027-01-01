@@ -43,6 +43,14 @@ SettingsStore.register("notifications", [
       db.run("CREATE TABLE sent_reminders (key TEXT PRIMARY KEY, sent_time TEXT NOT NULL)");
     },
   },
+  {
+    version: 3,
+    up: (db) => {
+      db.run(
+        "ALTER TABLE notification_settings ADD COLUMN journal_time TEXT NOT NULL DEFAULT '21:00'",
+      );
+    },
+  },
 ]);
 
 SettingsStore.registerSealed("push_keys", "id", ["private_key_sealed"]);
@@ -61,6 +69,7 @@ const PUSH_HOSTS = [
 export interface NotificationPrefs {
   eventOffsets: number[];
   taskReminders: boolean;
+  journalTime: string;
 }
 
 export interface StoredSubscription {
@@ -117,13 +126,14 @@ export class PushStore {
 
   prefs(): NotificationPrefs {
     const row = this.store.db
-      .query<{ event_offsets: string; task_reminders: number }, []>(
-        "SELECT event_offsets, task_reminders FROM notification_settings",
+      .query<{ event_offsets: string; task_reminders: number; journal_time: string }, []>(
+        "SELECT event_offsets, task_reminders, journal_time FROM notification_settings",
       )
       .get();
     return {
       eventOffsets: row ? (JSON.parse(row.event_offsets) as number[]) : [],
       taskReminders: row?.task_reminders === 1,
+      journalTime: row?.journal_time ?? "",
     };
   }
 
@@ -131,9 +141,15 @@ export class PushStore {
     const offsets = [...new Set(prefs.eventOffsets)].sort((a, b) => b - a);
     this.store.db
       .query(
-        "UPDATE notification_settings SET event_offsets = ?, task_reminders = ?, update_time = ?",
+        `UPDATE notification_settings SET event_offsets = ?, task_reminders = ?, journal_time = ?,
+          update_time = ?`,
       )
-      .run(JSON.stringify(offsets), prefs.taskReminders ? 1 : 0, this.now().toISOString());
+      .run(
+        JSON.stringify(offsets),
+        prefs.taskReminders ? 1 : 0,
+        prefs.journalTime,
+        this.now().toISOString(),
+      );
     return this.prefs();
   }
 

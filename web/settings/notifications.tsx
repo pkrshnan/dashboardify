@@ -224,8 +224,38 @@ function RemindersGroup(props: {
         <span class="settings-note">At the due time, for tasks that have one.</span>
         <ErrorNote error={errorFor("tasks")} />
       </Row>
+      <JournalRow
+        time={settings.journalReminderTime}
+        save={(journalReminderTime) => save("journal", { journalReminderTime })}
+        error={errorFor("journal")}
+      />
       <p class="settings-note">These apply to every device.</p>
     </section>
+  );
+}
+
+function JournalRow(props: { time: string; save: (time: string) => void; error?: string }) {
+  const { time, save } = props;
+  return (
+    <Row label="Journal" id="journal">
+      <Switch
+        on={time !== ""}
+        label="Remind me to write"
+        onChange={(on) => save(on ? "21:00" : "")}
+      />
+      {time !== "" && (
+        <input
+          id="journal"
+          type="time"
+          class="settings-input"
+          aria-label="Journal reminder time"
+          value={time}
+          onChange={(e) => e.currentTarget.value && save(e.currentTarget.value)}
+        />
+      )}
+      <span class="settings-note">Only on days with no entry.</span>
+      <ErrorNote error={props.error} />
+    </Row>
   );
 }
 

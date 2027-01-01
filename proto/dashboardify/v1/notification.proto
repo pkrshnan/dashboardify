@@ -89,6 +89,12 @@ message NotificationSettings {
 
   // The server's VAPID public key, base64url, for `PushManager.subscribe()`.
   string public_key = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // When to remind about the journal on a day with no entry, as `HH:MM`. Empty turns it off.
+  optional string journal_reminder_time = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string.pattern = "^$|^([01][0-9]|2[0-3]):[0-5][0-9]$"
+  ];
 }
 
 // A browser that gets reminders: what `PushManager.subscribe()` returned there.
@@ -165,7 +171,7 @@ message UpdateNotificationSettingsRequest {
     (buf.validate.field).required = true
   ];
 
-  // `event_offset_minutes` and/or `task_reminders`.
+  // Any of `event_offset_minutes`, `task_reminders` and `journal_reminder_time`.
   google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = OPTIONAL];
 }
 

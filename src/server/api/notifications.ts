@@ -12,6 +12,7 @@ interface SettingsInput {
   name?: string;
   eventOffsetMinutes?: number[];
   taskReminders?: boolean;
+  journalReminderTime?: string;
 }
 
 interface SubscriptionInput {
@@ -40,13 +41,20 @@ export class NotificationsService {
     if (input.name && input.name !== "notificationSettings") {
       invalidArgument("notification_settings.name must be notificationSettings");
     }
-    const fields = requestedFields(request, input, ["eventOffsetMinutes", "taskReminders"]);
+    const fields = requestedFields(request, input, [
+      "eventOffsetMinutes",
+      "taskReminders",
+      "journalReminderTime",
+    ]);
     const next = { ...this.store.prefs() };
     if (fields.includes("eventOffsetMinutes")) {
       next.eventOffsets = input.eventOffsetMinutes ?? [];
     }
     if (fields.includes("taskReminders")) {
       next.taskReminders = input.taskReminders ?? false;
+    }
+    if (fields.includes("journalReminderTime")) {
+      next.journalTime = input.journalReminderTime ?? "";
     }
     return this.settingsView(this.store.setPrefs(next));
   };
@@ -114,6 +122,7 @@ export class NotificationsService {
       name: "notificationSettings",
       eventOffsetMinutes: prefs.eventOffsets,
       taskReminders: prefs.taskReminders,
+      journalReminderTime: prefs.journalTime,
       publicKey: this.store.keys().publicKey,
     };
   }

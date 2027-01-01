@@ -12,6 +12,7 @@ import { SummaryScheduler } from "./health/scheduler";
 import { startJournal } from "./journal/start";
 import { ollama } from "./journal/tidy";
 import { whisper } from "./journal/whisper";
+import { written } from "./journal/written";
 import { LiftingStore } from "./lifting/lifting-store";
 import { ExerciseNotes } from "./lifting/note-sync";
 import { Notifier } from "./notifications/notifier";
@@ -126,6 +127,12 @@ if (import.meta.main) {
     setsOn: (date) => derived.readAll("sets", date),
     today: () => localDate(new Date(), config.timeZone),
   }).start();
+  const whisperUrl = process.env.WHISPER_URL;
+  const ollamaUrl = process.env.OLLAMA_URL;
+  const journal = startJournal(vault, config.dataPath, {
+    transcribe: whisperUrl ? whisper(whisperUrl) : undefined,
+    tidy: ollamaUrl ? ollama(ollamaUrl, process.env.OLLAMA_MODEL || "gemma4:12b") : undefined,
+  });
   // why: a store of its own, so its cache of the notes is never used for an edit
   const reminderTasks = new TaskStore(vault, () => general.get().tasksInbox);
   const notifier = new Notifier(new PushStore(opened.store));
@@ -133,14 +140,9 @@ if (import.meta.main) {
     notifier,
     calendar,
     tasks: { list: () => reminderTasks.listPolled() },
+    journal: { written: (day) => written(vault, journal.store, day) },
     timeZone: config.timeZone,
   }).start();
-  const whisperUrl = process.env.WHISPER_URL;
-  const ollamaUrl = process.env.OLLAMA_URL;
-  const journal = startJournal(vault, config.dataPath, {
-    transcribe: whisperUrl ? whisper(whisperUrl) : undefined,
-    tidy: ollamaUrl ? ollama(ollamaUrl, process.env.OLLAMA_MODEL || "gemma4:12b") : undefined,
-  });
   const app = createApp(config, {
     journal,
     devices,
