@@ -24,6 +24,7 @@ Read the one for the area you change.
 | [roadmap.md](docs/roadmap.md) | Decisions, what is built, what is next |
 | [architecture.md](docs/architecture.md) | Code map, request flow, data on disk, security |
 | [navigation.md](docs/navigation.md) | Plan N1–N8: router, modules, command bar, search, sidebar |
+| [journal.md](docs/journal.md) | Plan J1–J9: typed and voice journal, local transcription and tidying, the Journal page |
 | [lists.md](docs/lists.md) | Plan LS1–LS4: list notes, ListService, the Lists page, Siri |
 | [fields.md](docs/fields.md) | Plan F1–F6: task and habit details as `key: value` sub-bullets |
 | [habits.md](docs/habits.md) | Plan HB1–HB7: habit notes, streaks, day facts for auto ticks, the Habits page |
