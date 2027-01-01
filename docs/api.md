@@ -46,6 +46,11 @@ at 9" use `VoiceService/AddTask` or Captures.
 | GET, PATCH | `/v1/days/{YYYY-MM-DD}/checkin` | `feel` (1–5), `rpe` (0–10), `tags` (PATCH replaces them) |
 | POST, GET | `/v1/days/{YYYY-MM-DD}/journalEntries` | Append under Journal (`text` up to 20,000 characters, optional `entryTime` in that day), or list oldest first |
 | PATCH, DELETE | `/v1/days/{YYYY-MM-DD}/journalEntries/{entry}` | Change its `text`, or remove it; a stale `etag` is `409` |
+| POST | `/v1/days/{YYYY-MM-DD}/recordings/{id}/clips` | Store clip `number` (`audio` base64, `mimeType`, optional `startTime`); the first makes the recording, a repeat changes nothing |
+| POST | `/v1/days/{YYYY-MM-DD}/recordings/{id}:finish` | No more clips |
+| GET | `/v1/days/{YYYY-MM-DD}/recordings`, `…/{id}` | State, start time, clip numbers, raw transcript |
+| GET | `/v1/days/{YYYY-MM-DD}/recordings/{id}:readClip?number=1` | One clip's audio |
+| DELETE | `/v1/days/{YYYY-MM-DD}/recordings/{id}` | Delete the audio, transcript and entry; deleting the entry does the same |
 | POST | `/v1/messages?messageId=…` | Store `sender`, `text`, `receiveTime`; a repeated `messageId` is `409` |
 | GET | `/v1/messages` | Newest first; filters on `sender` and `receive_time` |
 

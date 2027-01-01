@@ -80,6 +80,7 @@ vault/                          synced by LiveSync
   inbox/messages/2026-11-02.md  messages received that day
 health-raw/                     Parquet per stream per UTC day
 health-derived/                 rebuildable tables; params/ holds recovery weights
+data/journal/2026-11-02/<id>/   voice clips and recording.json; not rebuildable
 data/ (DATA_PATH)               settings.db, secret.key, calendar-cache.db, strava-cache.db, readwise-cache.db, server.lock
 ```
 

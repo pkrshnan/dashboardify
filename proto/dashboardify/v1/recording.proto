@@ -1,0 +1,219 @@
+syntax = "proto3";
+
+package dashboardify.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+// Voice recordings for the journal. The audio stays on the server, outside the vault. A recording
+// is uploaded as one or more clips, and shares its id with the journal entry made from it.
+service RecordingService {
+  // Stores one clip; the first makes the recording. Sending a clip again changes nothing.
+  rpc UploadClip(UploadClipRequest) returns (Recording) {
+    option (google.api.http) = {
+      post: "/v1/{parent=days/*/recordings/*}/clips"
+      body: "*"
+    };
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Says there are no more clips.
+  rpc FinishRecording(FinishRecordingRequest) returns (Recording) {
+    option (google.api.http) = {
+      post: "/v1/{name=days/*/recordings/*}:finish"
+      body: "*"
+    };
+    option (google.api.method_signature) = "name";
+  }
+
+  // Lists a day's recordings, oldest first.
+  rpc ListRecordings(ListRecordingsRequest) returns (ListRecordingsResponse) {
+    option (google.api.http) = {get: "/v1/{parent=days/*}/recordings"};
+    option (google.api.method_signature) = "parent";
+  }
+
+  // Returns one clip's audio. Declared before GetRecording so its REST path is matched first.
+  rpc ReadClip(ReadClipRequest) returns (ReadClipResponse) {
+    option (google.api.http) = {get: "/v1/{name=days/*/recordings/*}:readClip"};
+    option (google.api.method_signature) = "name,number";
+  }
+
+  // Returns one recording.
+  rpc GetRecording(GetRecordingRequest) returns (Recording) {
+    option (google.api.http) = {get: "/v1/{name=days/*/recordings/*}"};
+    option (google.api.method_signature) = "name";
+  }
+
+  // Deletes the audio, the transcript and the journal entry.
+  rpc DeleteRecording(DeleteRecordingRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/v1/{name=days/*/recordings/*}"};
+    option (google.api.method_signature) = "name";
+  }
+}
+
+// One voice entry's audio and what was made of it.
+message Recording {
+  option (google.api.resource) = {
+    type: "dashboardify.app/Recording"
+    pattern: "days/{day}/recordings/{recording}"
+    singular: "recording"
+    plural: "recordings"
+  };
+
+  // Where a recording is on its way to a journal entry.
+  enum State {
+    // Not set.
+    STATE_UNSPECIFIED = 0;
+    // Clips are still arriving.
+    STATE_RECORDING = 1;
+    // Waiting for, or in, transcription.
+    STATE_TRANSCRIBING = 2;
+    // The raw transcript is in the note and is being tidied.
+    STATE_TIDYING = 3;
+    // The entry is final.
+    STATE_DONE = 4;
+    // Nothing could be made of it. The audio is kept.
+    STATE_FAILED = 5;
+  }
+
+  // `days/{day}/recordings/{recording}`.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // How far it has got.
+  State state = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // When recording started, which is the entry's time.
+  google.protobuf.Timestamp start_time = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The clip numbers stored, in order.
+  repeated int32 clips = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // What was heard, before tidying.
+  string transcript = 5 [(google.api.field_behavior) = OUTPUT_ONLY];
+}
+
+// Request for UploadClip.
+message UploadClipRequest {
+  // The recording, `days/{day}/recordings/{recording}`, with an id of 6 to 32 lower-case letters
+  // and digits made by the client.
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/Recording",
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Which clip this is, from 1.
+  int32 number = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).int32 = {
+      gte: 1
+      lte: 1000
+    }
+  ];
+
+  // The sound, as the browser recorded it. At most 32 MiB.
+  bytes audio = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).bytes = {
+      min_len: 1
+      max_len: 33554432
+    }
+  ];
+
+  // `audio/mp4`, `audio/webm` or `audio/ogg`, with or without codecs.
+  string mime_type = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // When recording started, in the parent day. Read from the first clip to arrive; defaults to now.
+  google.protobuf.Timestamp start_time = 5 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Request for FinishRecording.
+message FinishRecordingRequest {
+  // The recording.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/Recording",
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+
+// Request for ListRecordings.
+message ListRecordingsRequest {
+  // The day, `days/{day}`.
+  string parent = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/Day",
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Most recordings to return. Defaults to 50.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  // next_page_token from the previous call.
+  string page_token = 3 [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Response for ListRecordings.
+message ListRecordingsResponse {
+  // The page of recordings.
+  repeated Recording recordings = 1;
+
+  // Token for the next page, empty on the last one.
+  string next_page_token = 2;
+}
+
+// Request for GetRecording.
+message GetRecordingRequest {
+  // The recording.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/Recording",
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+
+// Request for ReadClip.
+message ReadClipRequest {
+  // The recording.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/Recording",
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Which clip.
+  int32 number = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).int32.gte = 1
+  ];
+}
+
+// Response for ReadClip.
+message ReadClipResponse {
+  // The sound.
+  bytes audio = 1;
+
+  // Its type, such as `audio/mp4`.
+  string mime_type = 2;
+}
+
+// Request for DeleteRecording.
+message DeleteRecordingRequest {
+  // The recording.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "dashboardify.app/Recording",
+    (buf.validate.field).string.min_len = 1
+  ];
+}

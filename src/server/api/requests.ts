@@ -81,6 +81,18 @@ export interface ApiRequests {
     etag?: string;
   };
   deleteJournalEntry: { name: string; etag?: string };
+  uploadClip: {
+    parent: string;
+    number: number;
+    audio: string;
+    mimeType: string;
+    startTime?: string;
+  };
+  finishRecording: NamedRequest;
+  listRecordings: PageRequest & { parent: string };
+  getRecording: NamedRequest;
+  readClip: NamedRequest & { number: number };
+  deleteRecording: NamedRequest;
   createMessage: {
     message: { sender: string; text: string; receiveTime: string };
     messageId?: string;
