@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import type { CalendarEvent } from "../../src/home/calendar";
-import { dueReminders, inMinutes } from "../../src/notifications/reminders";
+import { dueReminders, inMinutes, journalReminder } from "../../src/notifications/reminders";
 import { MAX_PAYLOAD_BYTES } from "../../src/notifications/web-push";
 import type { FoundTask } from "../../src/vault/task-store";
 
 const ZONE = "Europe/London";
 const at = (iso: string) => Date.parse(iso);
-const prefs = { eventOffsets: [60, 10], taskReminders: true };
+const prefs = { eventOffsets: [60, 10], taskReminders: true, journalTime: "21:00" };
 
 function event(overrides: Partial<CalendarEvent> = {}): CalendarEvent {
   return {
@@ -197,5 +197,28 @@ describe("inMinutes", () => {
       "In 1 h 30 min",
       "In 2 hours",
     ]);
+  });
+});
+
+describe("journalReminder", () => {
+  const until = (iso: string) => ({ from: Date.parse(iso) - 15 * 60_000, to: Date.parse(iso) });
+
+  test("is due once the time has passed", () => {
+    const due = journalReminder(until("2026-11-23T21:00:10Z"), "21:00", "UTC");
+
+    expect(due).toMatchObject({ day: "2026-11-23", key: "journal:2026-11-23" });
+  });
+
+  test("still belongs to its day when checked after midnight", () => {
+    const due = journalReminder(until("2026-11-24T00:05:00Z"), "23:55", "UTC");
+
+    expect(due?.day).toBe("2026-11-23");
+  });
+
+  test("is never due when off or before its time", () => {
+    const off = journalReminder(until("2026-11-23T21:00:10Z"), "", "UTC");
+    const early = journalReminder(until("2026-11-23T20:59:00Z"), "21:00", "UTC");
+
+    expect([off, early]).toEqual([undefined, undefined]);
   });
 });

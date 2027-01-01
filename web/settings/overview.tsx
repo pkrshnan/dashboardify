@@ -149,6 +149,7 @@ function Notifications(props: SectionProps) {
             }
           />
           <Line name="Task reminders" value={loaded.taskReminders ? "On" : "Off"} />
+          <Line name="Journal reminder" value={loaded.journalReminderTime || "Off"} />
         </>
       )}
     </Section>

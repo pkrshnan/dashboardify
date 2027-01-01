@@ -1376,6 +1376,7 @@ export async function removeLoggedExercise(
 export interface NotificationSettingsView {
   eventOffsetMinutes: number[];
   taskReminders: boolean;
+  journalReminderTime: string;
   publicKey: string;
 }
 
@@ -1397,6 +1398,7 @@ function notificationSettingsView(json: Partial<NotificationSettingsView>) {
   return {
     eventOffsetMinutes: json.eventOffsetMinutes ?? [],
     taskReminders: json.taskReminders ?? false,
+    journalReminderTime: json.journalReminderTime ?? "",
     publicKey: json.publicKey ?? "",
   };
 }
@@ -1409,7 +1411,9 @@ export async function getNotificationSettings(token: Token): Promise<Notificatio
 
 export async function updateNotificationSettings(
   token: Token,
-  change: Partial<Pick<NotificationSettingsView, "eventOffsetMinutes" | "taskReminders">>,
+  change: Partial<
+    Pick<NotificationSettingsView, "eventOffsetMinutes" | "taskReminders" | "journalReminderTime">
+  >,
 ): Promise<NotificationSettingsView> {
   return notificationSettingsView(
     await notifications(token, "UpdateNotificationSettings", {

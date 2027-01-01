@@ -48,7 +48,8 @@ Apple Reminders.
 | Activity page | Workouts and walks by week, month and 3 months; detail with HR and sets; reviews |
 | Health page | A day stepper; recovery and strain, sleep with the night's stages, heart, vitals, then the day by the minute |
 | Home screen | The day in words with four health numbers, today's events on a road, tasks, reminders and habits, then the week (tomorrow on the phone) |
-| Journal, check-ins, messages | API and Siri only, no page yet |
+| Journal | Typed and voice entries and the check-in on one page, transcribed and tidied on the server, with a 21:00 reminder |
+| Messages | API and Siri only, no page yet |
 
 ## Next
 
@@ -57,7 +58,7 @@ Apple Reminders.
 | 1 | Navigation: router, modules, command bar, search, sidebar and tab bar | Building: N1, N2, N8 done; [navigation.md](navigation.md) |
 | 2 | Tasks page and reminder editing | Page built: Tasks pinned in Lists. Editing waits for N7's task panel. |
 | 3 | Lists (shopping): one note per list in `Lists/`, which tasks skip | Built: [lists.md](lists.md) |
-| 4 | Journal page: the day's check-in, typed and voice entries, an evening reminder | Planned: [journal.md](journal.md) |
+| 4 | Journal page: the day's check-in, typed and voice entries, an evening reminder | Built: [journal.md](journal.md) |
 | 5 | The rest of health: training load, calories, VO2max, sleep stages | Done: training load, calories (workouts included), VO2max, sleep stages fitted to lab nights and then to yours, awake decoded with the stages, home rows, workout calories and the Health page with the night view ([health-metrics.md](health-metrics.md), [design](design/README.md#health-page)). Next: what moved recovery, on that page. Fitness and biological age dropped: no reference data spans adult ages for South Asians. |
 | 6 | Runs from Strava: split walk-run-walk outings, distance and pace | Built: [strava.md](strava.md) |
 | 7 | "Log journal" Shortcut recipe | Not started |

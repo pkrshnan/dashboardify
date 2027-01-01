@@ -28,6 +28,7 @@ describe("notification settings API", () => {
       name: "notificationSettings",
       eventOffsetMinutes: [60, 10],
       taskReminders: true,
+      journalReminderTime: "21:00",
     });
     expect(Buffer.from(first.body.publicKey, "base64url")).toHaveLength(65);
     expect(again.body.publicKey).toBe(first.body.publicKey);

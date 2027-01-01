@@ -55,7 +55,8 @@ mail and messages, a relay like ntfy.
   switch, a note when it can't work: an iPhone or iPad in Safari rather than the home screen
   app, notifications blocked, or no Web Push (plain http, an old browser).
 - **Reminders:** times before events as chips, up to three, added from a menu (5 min to 1 day);
-  task reminders on or off. They apply to every device.
+  task reminders on or off; the [journal reminder](journal.md) and its time. They apply to every
+  device.
 - **Getting reminders:** every browser, with its sign-in and when it was added, and Remove.
 
 Safari shows the permission prompt only during a tap, so the switch asks before awaiting

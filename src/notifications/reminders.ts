@@ -1,12 +1,13 @@
 import { instantAt } from "../capture/zone";
 import type { CalendarEvent } from "../home/calendar";
 import type { FoundTask } from "../vault/task-store";
-import { localTime } from "../vault/time";
+import { localDate, localTime } from "../vault/time";
 import type { PushMessage } from "./notifier";
 import type { NotificationPrefs } from "./push-store";
 
 const MINUTE_MS = 60_000;
 const TASK_TTL_S = 3600;
+const JOURNAL_TTL_S = 3600;
 // why: a lock screen shows about four lines, and a push holds 4 KB
 const TITLE_CHARS = 120;
 const BODY_CHARS = 240;
@@ -93,6 +94,34 @@ function taskReminder(found: FoundTask, window: Window, timeZone: string): Remin
       url: "/#/lists/tasks",
     },
     ttl: TASK_TTL_S,
+  };
+}
+
+export function journalReminder(
+  window: Window,
+  time: string,
+  timeZone: string,
+): (Reminder & { day: string }) | undefined {
+  if (time === "") {
+    return undefined;
+  }
+  // why: a late check can fall just past midnight, when the day due is yesterday
+  const day = [window.from, window.to]
+    .map((at) => localDate(new Date(at), timeZone))
+    .find((date) => inWindow(dueInstant(date, time, timeZone), window));
+  if (!day) {
+    return undefined;
+  }
+  return {
+    day,
+    key: `journal:${day}`,
+    message: {
+      title: "Journal",
+      body: "Nothing written today.",
+      tag: `journal:${day}`,
+      url: "/#/journal",
+    },
+    ttl: JOURNAL_TTL_S,
   };
 }
 

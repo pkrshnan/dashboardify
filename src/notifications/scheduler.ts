@@ -1,7 +1,7 @@
 import type { CalendarSource } from "../home/calendar";
 import type { FoundTask } from "../vault/task-store";
 import type { Notifier } from "./notifier";
-import { dueReminders } from "./reminders";
+import { dueReminders, journalReminder, type Reminder, type Window } from "./reminders";
 
 const CHECK_EVERY_MS = 30_000;
 const LATE_LIMIT_MS = 15 * 60_000;
@@ -12,6 +12,7 @@ export interface SchedulerDeps {
   notifier: Notifier;
   calendar: CalendarSource;
   tasks: { list(): Promise<FoundTask[]> };
+  journal: { written(day: string): Promise<boolean> };
   timeZone: string;
   now?: () => number;
   log?: (line: string) => void;
@@ -53,10 +54,11 @@ export class ReminderScheduler {
     const ahead = Math.max(0, ...prefs.eventOffsets) * MINUTE_MS;
     const events = ahead > 0 ? await this.deps.calendar.events(now, now + ahead + MINUTE_MS) : [];
     const tasks = prefs.taskReminders ? await this.tasks(now) : [];
-    const due = dueReminders(
-      { from: now - LATE_LIMIT_MS, to: now },
-      { events, tasks, prefs, timeZone },
-    ).filter((reminder) => !notifier.store.wasSent(reminder.key));
+    const window = { from: now - LATE_LIMIT_MS, to: now };
+    const due = [
+      ...dueReminders(window, { events, tasks, prefs, timeZone }),
+      ...(await this.journalDue(window, prefs.journalTime)),
+    ].filter((reminder) => !notifier.store.wasSent(reminder.key));
     if (due.length === 0) {
       return 0;
     }
@@ -74,6 +76,14 @@ export class ReminderScheduler {
       }
     }
     return sent;
+  }
+
+  private async journalDue(window: Window, time: string): Promise<Reminder[]> {
+    const reminder = journalReminder(window, time, this.deps.timeZone);
+    if (!reminder || (await this.deps.journal.written(reminder.day))) {
+      return [];
+    }
+    return [reminder];
   }
 
   private async tasks(now: number): Promise<FoundTask[]> {
