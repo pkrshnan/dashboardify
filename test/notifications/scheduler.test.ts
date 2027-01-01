@@ -176,7 +176,7 @@ describe("ReminderScheduler", () => {
       {
         ref: "a",
         path: "Inbox.md",
-        task: { done: false, description: "x", due: "2026-11-23", time: "09:00" },
+        task: { state: "open", description: "x", due: "2026-11-23", time: "09:00" },
       },
     ];
 
@@ -190,7 +190,7 @@ describe("ReminderScheduler", () => {
       {
         ref: "k7f3a2",
         path: "Inbox.md",
-        task: { done: false, description: "Call the bank", due: "2026-11-23", time: "09:01" },
+        task: { state: "open", description: "Call the bank", due: "2026-11-23", time: "09:01" },
       },
     ];
     const reminders = scheduler();

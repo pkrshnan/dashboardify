@@ -113,7 +113,7 @@ export class VoiceService {
       throw new ApiError(400, "invalid window");
     }
     const tasks = (await this.store.list()).filter(
-      ({ task }) => !task.done && task.due && inWindow(task.due),
+      ({ task }) => task.state === "open" && task.due && inWindow(task.due),
     );
     return {
       message: listMessage(

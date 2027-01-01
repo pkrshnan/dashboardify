@@ -21,7 +21,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file dashboardify/v1/task.proto.
  */
 export const file_dashboardify_v1_task: GenFile = /*@__PURE__*/
-  fileDesc("ChpkYXNoYm9hcmRpZnkvdjEvdGFzay5wcm90bxIPZGFzaGJvYXJkaWZ5LnYxIsUFCgRUYXNrEikKBG5hbWUYASABKAlCG+JBAQi6SBRyEjIQXiR8XnRhc2tzL1teL10rJBI1CgtkZXNjcmlwdGlvbhgCIAEoCUIb4kEBArpIFHISEAEYoJwBMgooP3MpLipcUy4qSACIAQESMAoFc3RhdGUYAyABKA4yGy5kYXNoYm9hcmRpZnkudjEuVGFzay5TdGF0ZUIE4kEBAxIpCghkdWVfZGF0ZRgEIAEoCzIRLmdvb2dsZS50eXBlLkRhdGVCBOJBAQESLgoIZHVlX3RpbWUYBSABKAsyFi5nb29nbGUudHlwZS5UaW1lT2ZEYXlCBOJBAQESNgoIcHJpb3JpdHkYBiABKA4yHi5kYXNoYm9hcmRpZnkudjEuVGFzay5Qcmlvcml0eUIE4kEBARIYCgpyZWN1cnJlbmNlGAcgASgJQgTiQQEBEi4KDWNvbXBsZXRlX2RhdGUYCSABKAsyES5nb29nbGUudHlwZS5EYXRlQgTiQQEDEhIKBHBhdGgYCiABKAlCBOJBAQMSEgoEZXRhZxgLIAEoCUIE4kEBASI+CgVTdGF0ZRIVChFTVEFURV9VTlNQRUNJRklFRBAAEg4KClNUQVRFX09QRU4QARIOCgpTVEFURV9ET05FEAIiiQEKCFByaW9yaXR5EhgKFFBSSU9SSVRZX1VOU1BFQ0lGSUVEEAASEwoPUFJJT1JJVFlfTE9XRVNUEAESEAoMUFJJT1JJVFlfTE9XEAISEwoPUFJJT1JJVFlfTUVESVVNEAMSEQoNUFJJT1JJVFlfSElHSBAEEhQKEFBSSU9SSVRZX0hJR0hFU1QQBTo16kEyChVkYXNoYm9hcmRpZnkuYXBwL1Rhc2sSDHRhc2tzL3t0YXNrfSoFdGFza3MyBHRhc2tCDgoMX2Rlc2NyaXB0aW9uSgQICBAJUgtjcmVhdGVfZGF0ZSJFCg5HZXRUYXNrUmVxdWVzdBIzCgRuYW1lGAEgASgJQiXiQQEC+kEXChVkYXNoYm9hcmRpZnkuYXBwL1Rhc2u6SARyAhABInoKEExpc3RUYXNrc1JlcXVlc3QSHgoJcGFnZV9zaXplGAEgASgFQgviQQEBukgEGgIoABIYCgpwYWdlX3Rva2VuGAIgASgJQgTiQQEBEhQKBmZpbHRlchgDIAEoCUIE4kEBARIWCghvcmRlcl9ieRgEIAEoCUIE4kEBASJSChFMaXN0VGFza3NSZXNwb25zZRIkCgV0YXNrcxgBIAMoCzIVLmRhc2hib2FyZGlmeS52MS5UYXNrEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSK6AQoRQ3JlYXRlVGFza1JlcXVlc3QSLwoEdGFzaxgBIAEoCzIVLmRhc2hib2FyZGlmeS52MS5UYXNrQgriQQECukgDyAEBEhgKCnJlcXVlc3RfaWQYAiABKAlCBOJBAQE6WrpIVxpVChl0YXNrLmRlc2NyaXB0aW9uLnJlcXVpcmVkEhx0YXNrLmRlc2NyaXB0aW9uIGlzIHJlcXVpcmVkGhpoYXModGhpcy50YXNrLmRlc2NyaXB0aW9uKSLmAgoRVXBkYXRlVGFza1JlcXVlc3QSLwoEdGFzaxgBIAEoCzIVLmRhc2hib2FyZGlmeS52MS5UYXNrQgriQQECukgDyAEBEjUKC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFza0IE4kEBATroAbpI5AEangEKF3Rhc2suZGVzY3JpcHRpb24ubWFza2VkEiJ0YXNrLmRlc2NyaXB0aW9uIGNhbm5vdCBiZSBjbGVhcmVkGl8hdGhpcy51cGRhdGVfbWFzay5wYXRocy5leGlzdHMocCwgcCA9PSAiZGVzY3JpcHRpb24iIHx8IHAgPT0gIioiKSB8fCBoYXModGhpcy50YXNrLmRlc2NyaXB0aW9uKRpBChJ0YXNrLm5hbWUucmVxdWlyZWQSFXRhc2submFtZSBpcyByZXF1aXJlZBoUdGhpcy50YXNrLm5hbWUgIT0gIiIiXAoRRGVsZXRlVGFza1JlcXVlc3QSMwoEbmFtZRgBIAEoCUIl4kEBAvpBFwoVZGFzaGJvYXJkaWZ5LmFwcC9UYXNrukgEcgIQARISCgRldGFnGAIgASgJQgTiQQEBIl4KE0NvbXBsZXRlVGFza1JlcXVlc3QSMwoEbmFtZRgBIAEoCUIl4kEBAvpBFwoVZGFzaGJvYXJkaWZ5LmFwcC9UYXNrukgEcgIQARISCgRldGFnGAIgASgJQgTiQQEBImUKFENvbXBsZXRlVGFza1Jlc3BvbnNlEiMKBHRhc2sYASABKAsyFS5kYXNoYm9hcmRpZnkudjEuVGFzaxIoCgluZXh0X3Rhc2sYAiABKAsyFS5kYXNoYm9hcmRpZnkudjEuVGFzayJcChFSZW9wZW5UYXNrUmVxdWVzdBIzCgRuYW1lGAEgASgJQiXiQQEC+kEXChVkYXNoYm9hcmRpZnkuYXBwL1Rhc2u6SARyAhABEhIKBGV0YWcYAiABKAlCBOJBAQEiUAoSU2VhcmNoVGFza3NSZXF1ZXN0EhoKBXF1ZXJ5GAEgASgJQgviQQECukgEcgIQARIeCglwYWdlX3NpemUYAiABKAVCC+JBAQG6SAQaAigAIkIKE1NlYXJjaFRhc2tzUmVzcG9uc2USKwoHbWF0Y2hlcxgBIAMoCzIaLmRhc2hib2FyZGlmeS52MS5UYXNrTWF0Y2giPwoJVGFza01hdGNoEiMKBHRhc2sYASABKAsyFS5kYXNoYm9hcmRpZnkudjEuVGFzaxINCgVzY29yZRgCIAEoAjKdBwoLVGFza1NlcnZpY2USZAoHR2V0VGFzaxIfLmRhc2hib2FyZGlmeS52MS5HZXRUYXNrUmVxdWVzdBoVLmRhc2hib2FyZGlmeS52MS5UYXNrIiHaQQRuYW1lgtPkkwIUEhIvdjEve25hbWU9dGFza3MvKn0SZQoJTGlzdFRhc2tzEiEuZGFzaGJvYXJkaWZ5LnYxLkxpc3RUYXNrc1JlcXVlc3QaIi5kYXNoYm9hcmRpZnkudjEuTGlzdFRhc2tzUmVzcG9uc2UiEYLT5JMCCxIJL3YxL3Rhc2tzEmcKCkNyZWF0ZVRhc2sSIi5kYXNoYm9hcmRpZnkudjEuQ3JlYXRlVGFza1JlcXVlc3QaFS5kYXNoYm9hcmRpZnkudjEuVGFzayIe2kEEdGFza4LT5JMCEToEdGFzayIJL3YxL3Rhc2tzEoEBCgpVcGRhdGVUYXNrEiIuZGFzaGJvYXJkaWZ5LnYxLlVwZGF0ZVRhc2tSZXF1ZXN0GhUuZGFzaGJvYXJkaWZ5LnYxLlRhc2siONpBEHRhc2ssdXBkYXRlX21hc2uC0+STAh86BHRhc2syFy92MS97dGFzay5uYW1lPXRhc2tzLyp9EmsKCkRlbGV0ZVRhc2sSIi5kYXNoYm9hcmRpZnkudjEuRGVsZXRlVGFza1JlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkiIdpBBG5hbWWC0+STAhQqEi92MS97bmFtZT10YXNrcy8qfRKDAQoMQ29tcGxldGVUYXNrEiQuZGFzaGJvYXJkaWZ5LnYxLkNvbXBsZXRlVGFza1JlcXVlc3QaJS5kYXNoYm9hcmRpZnkudjEuQ29tcGxldGVUYXNrUmVzcG9uc2UiJoLT5JMCIDoBKiIbL3YxL3tuYW1lPXRhc2tzLyp9OmNvbXBsZXRlEm0KClJlb3BlblRhc2sSIi5kYXNoYm9hcmRpZnkudjEuUmVvcGVuVGFza1JlcXVlc3QaFS5kYXNoYm9hcmRpZnkudjEuVGFzayIkgtPkkwIeOgEqIhkvdjEve25hbWU9dGFza3MvKn06cmVvcGVuEnIKC1NlYXJjaFRhc2tzEiMuZGFzaGJvYXJkaWZ5LnYxLlNlYXJjaFRhc2tzUmVxdWVzdBokLmRhc2hib2FyZGlmeS52MS5TZWFyY2hUYXNrc1Jlc3BvbnNlIhiC0+STAhISEC92MS90YXNrczpzZWFyY2hiBnByb3RvMw", [file_buf_validate_validate, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_type_date, file_google_type_timeofday]);
+  fileDesc("ChpkYXNoYm9hcmRpZnkvdjEvdGFzay5wcm90bxIPZGFzaGJvYXJkaWZ5LnYxIogGCgRUYXNrEikKBG5hbWUYASABKAlCG+JBAQi6SBRyEjIQXiR8XnRhc2tzL1teL10rJBI1CgtkZXNjcmlwdGlvbhgCIAEoCUIb4kEBArpIFHISEAEYoJwBMgooP3MpLipcUy4qSACIAQESMAoFc3RhdGUYAyABKA4yGy5kYXNoYm9hcmRpZnkudjEuVGFzay5TdGF0ZUIE4kEBAxIpCghkdWVfZGF0ZRgEIAEoCzIRLmdvb2dsZS50eXBlLkRhdGVCBOJBAQESLgoIZHVlX3RpbWUYBSABKAsyFi5nb29nbGUudHlwZS5UaW1lT2ZEYXlCBOJBAQESNgoIcHJpb3JpdHkYBiABKA4yHi5kYXNoYm9hcmRpZnkudjEuVGFzay5Qcmlvcml0eUIE4kEBARIYCgpyZWN1cnJlbmNlGAcgASgJQgTiQQEBEi4KDWNvbXBsZXRlX2RhdGUYCSABKAsyES5nb29nbGUudHlwZS5EYXRlQgTiQQEDEhIKBHBhdGgYCiABKAlCBOJBAQMSEgoEZXRhZxgLIAEoCUIE4kEBARIsCgtjYW5jZWxfZGF0ZRgMIAEoCzIRLmdvb2dsZS50eXBlLkRhdGVCBOJBAQMiUwoFU3RhdGUSFQoRU1RBVEVfVU5TUEVDSUZJRUQQABIOCgpTVEFURV9PUEVOEAESDgoKU1RBVEVfRE9ORRACEhMKD1NUQVRFX0NBTkNFTExFRBADIokBCghQcmlvcml0eRIYChRQUklPUklUWV9VTlNQRUNJRklFRBAAEhMKD1BSSU9SSVRZX0xPV0VTVBABEhAKDFBSSU9SSVRZX0xPVxACEhMKD1BSSU9SSVRZX01FRElVTRADEhEKDVBSSU9SSVRZX0hJR0gQBBIUChBQUklPUklUWV9ISUdIRVNUEAU6NepBMgoVZGFzaGJvYXJkaWZ5LmFwcC9UYXNrEgx0YXNrcy97dGFza30qBXRhc2tzMgR0YXNrQg4KDF9kZXNjcmlwdGlvbkoECAgQCVILY3JlYXRlX2RhdGUiRQoOR2V0VGFza1JlcXVlc3QSMwoEbmFtZRgBIAEoCUIl4kEBAvpBFwoVZGFzaGJvYXJkaWZ5LmFwcC9UYXNrukgEcgIQASJ6ChBMaXN0VGFza3NSZXF1ZXN0Eh4KCXBhZ2Vfc2l6ZRgBIAEoBUIL4kEBAbpIBBoCKAASGAoKcGFnZV90b2tlbhgCIAEoCUIE4kEBARIUCgZmaWx0ZXIYAyABKAlCBOJBAQESFgoIb3JkZXJfYnkYBCABKAlCBOJBAQEiUgoRTGlzdFRhc2tzUmVzcG9uc2USJAoFdGFza3MYASADKAsyFS5kYXNoYm9hcmRpZnkudjEuVGFzaxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiugEKEUNyZWF0ZVRhc2tSZXF1ZXN0Ei8KBHRhc2sYASABKAsyFS5kYXNoYm9hcmRpZnkudjEuVGFza0IK4kEBArpIA8gBARIYCgpyZXF1ZXN0X2lkGAIgASgJQgTiQQEBOlq6SFcaVQoZdGFzay5kZXNjcmlwdGlvbi5yZXF1aXJlZBIcdGFzay5kZXNjcmlwdGlvbiBpcyByZXF1aXJlZBoaaGFzKHRoaXMudGFzay5kZXNjcmlwdGlvbiki5gIKEVVwZGF0ZVRhc2tSZXF1ZXN0Ei8KBHRhc2sYASABKAsyFS5kYXNoYm9hcmRpZnkudjEuVGFza0IK4kEBArpIA8gBARI1Cgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2tCBOJBAQE66AG6SOQBGp4BChd0YXNrLmRlc2NyaXB0aW9uLm1hc2tlZBIidGFzay5kZXNjcmlwdGlvbiBjYW5ub3QgYmUgY2xlYXJlZBpfIXRoaXMudXBkYXRlX21hc2sucGF0aHMuZXhpc3RzKHAsIHAgPT0gImRlc2NyaXB0aW9uIiB8fCBwID09ICIqIikgfHwgaGFzKHRoaXMudGFzay5kZXNjcmlwdGlvbikaQQoSdGFzay5uYW1lLnJlcXVpcmVkEhV0YXNrLm5hbWUgaXMgcmVxdWlyZWQaFHRoaXMudGFzay5uYW1lICE9ICIiIlwKEURlbGV0ZVRhc2tSZXF1ZXN0EjMKBG5hbWUYASABKAlCJeJBAQL6QRcKFWRhc2hib2FyZGlmeS5hcHAvVGFza7pIBHICEAESEgoEZXRhZxgCIAEoCUIE4kEBASJeChNDb21wbGV0ZVRhc2tSZXF1ZXN0EjMKBG5hbWUYASABKAlCJeJBAQL6QRcKFWRhc2hib2FyZGlmeS5hcHAvVGFza7pIBHICEAESEgoEZXRhZxgCIAEoCUIE4kEBASJlChRDb21wbGV0ZVRhc2tSZXNwb25zZRIjCgR0YXNrGAEgASgLMhUuZGFzaGJvYXJkaWZ5LnYxLlRhc2sSKAoJbmV4dF90YXNrGAIgASgLMhUuZGFzaGJvYXJkaWZ5LnYxLlRhc2siXAoRQ2FuY2VsVGFza1JlcXVlc3QSMwoEbmFtZRgBIAEoCUIl4kEBAvpBFwoVZGFzaGJvYXJkaWZ5LmFwcC9UYXNrukgEcgIQARISCgRldGFnGAIgASgJQgTiQQEBImMKEkNhbmNlbFRhc2tSZXNwb25zZRIjCgR0YXNrGAEgASgLMhUuZGFzaGJvYXJkaWZ5LnYxLlRhc2sSKAoJbmV4dF90YXNrGAIgASgLMhUuZGFzaGJvYXJkaWZ5LnYxLlRhc2siXAoRUmVvcGVuVGFza1JlcXVlc3QSMwoEbmFtZRgBIAEoCUIl4kEBAvpBFwoVZGFzaGJvYXJkaWZ5LmFwcC9UYXNrukgEcgIQARISCgRldGFnGAIgASgJQgTiQQEBIlAKElNlYXJjaFRhc2tzUmVxdWVzdBIaCgVxdWVyeRgBIAEoCUIL4kEBArpIBHICEAESHgoJcGFnZV9zaXplGAIgASgFQgviQQEBukgEGgIoACJCChNTZWFyY2hUYXNrc1Jlc3BvbnNlEisKB21hdGNoZXMYASADKAsyGi5kYXNoYm9hcmRpZnkudjEuVGFza01hdGNoIj8KCVRhc2tNYXRjaBIjCgR0YXNrGAEgASgLMhUuZGFzaGJvYXJkaWZ5LnYxLlRhc2sSDQoFc2NvcmUYAiABKAIymggKC1Rhc2tTZXJ2aWNlEmQKB0dldFRhc2sSHy5kYXNoYm9hcmRpZnkudjEuR2V0VGFza1JlcXVlc3QaFS5kYXNoYm9hcmRpZnkudjEuVGFzayIh2kEEbmFtZYLT5JMCFBISL3YxL3tuYW1lPXRhc2tzLyp9EmUKCUxpc3RUYXNrcxIhLmRhc2hib2FyZGlmeS52MS5MaXN0VGFza3NSZXF1ZXN0GiIuZGFzaGJvYXJkaWZ5LnYxLkxpc3RUYXNrc1Jlc3BvbnNlIhGC0+STAgsSCS92MS90YXNrcxJnCgpDcmVhdGVUYXNrEiIuZGFzaGJvYXJkaWZ5LnYxLkNyZWF0ZVRhc2tSZXF1ZXN0GhUuZGFzaGJvYXJkaWZ5LnYxLlRhc2siHtpBBHRhc2uC0+STAhE6BHRhc2siCS92MS90YXNrcxKBAQoKVXBkYXRlVGFzaxIiLmRhc2hib2FyZGlmeS52MS5VcGRhdGVUYXNrUmVxdWVzdBoVLmRhc2hib2FyZGlmeS52MS5UYXNrIjjaQRB0YXNrLHVwZGF0ZV9tYXNrgtPkkwIfOgR0YXNrMhcvdjEve3Rhc2submFtZT10YXNrcy8qfRJrCgpEZWxldGVUYXNrEiIuZGFzaGJvYXJkaWZ5LnYxLkRlbGV0ZVRhc2tSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IiHaQQRuYW1lgtPkkwIUKhIvdjEve25hbWU9dGFza3MvKn0SgwEKDENvbXBsZXRlVGFzaxIkLmRhc2hib2FyZGlmeS52MS5Db21wbGV0ZVRhc2tSZXF1ZXN0GiUuZGFzaGJvYXJkaWZ5LnYxLkNvbXBsZXRlVGFza1Jlc3BvbnNlIiaC0+STAiA6ASoiGy92MS97bmFtZT10YXNrcy8qfTpjb21wbGV0ZRJ7CgpDYW5jZWxUYXNrEiIuZGFzaGJvYXJkaWZ5LnYxLkNhbmNlbFRhc2tSZXF1ZXN0GiMuZGFzaGJvYXJkaWZ5LnYxLkNhbmNlbFRhc2tSZXNwb25zZSIkgtPkkwIeOgEqIhkvdjEve25hbWU9dGFza3MvKn06Y2FuY2VsEm0KClJlb3BlblRhc2sSIi5kYXNoYm9hcmRpZnkudjEuUmVvcGVuVGFza1JlcXVlc3QaFS5kYXNoYm9hcmRpZnkudjEuVGFzayIkgtPkkwIeOgEqIhkvdjEve25hbWU9dGFza3MvKn06cmVvcGVuEnIKC1NlYXJjaFRhc2tzEiMuZGFzaGJvYXJkaWZ5LnYxLlNlYXJjaFRhc2tzUmVxdWVzdBokLmRhc2hib2FyZGlmeS52MS5TZWFyY2hUYXNrc1Jlc3BvbnNlIhiC0+STAhISEC92MS90YXNrczpzZWFyY2hiBnByb3RvMw", [file_buf_validate_validate, file_google_api_annotations, file_google_api_client, file_google_api_field_behavior, file_google_api_resource, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_type_date, file_google_type_timeofday]);
 
 /**
  * One task: a checkbox line and its `key: value` sub-bullets (docs/fields.md),
@@ -47,7 +47,7 @@ export type Task = Message<"dashboardify.v1.Task"> & {
   description?: string | undefined;
 
   /**
-   * Open or done. Changed only by CompleteTask and ReopenTask.
+   * Changed only by CompleteTask, CancelTask and ReopenTask.
    *
    * @generated from field: dashboardify.v1.Task.State state = 3;
    */
@@ -102,6 +102,13 @@ export type Task = Message<"dashboardify.v1.Task"> & {
    * @generated from field: string etag = 11;
    */
   etag: string;
+
+  /**
+   * Date the task was marked as won't do. Written as `cancelled:`.
+   *
+   * @generated from field: google.type.Date cancel_date = 12;
+   */
+  cancelDate?: Date | undefined;
 };
 
 /**
@@ -112,7 +119,7 @@ export const TaskSchema: GenMessage<Task> = /*@__PURE__*/
   messageDesc(file_dashboardify_v1_task, 0);
 
 /**
- * Whether the task is ticked off.
+ * Whether the task is open, and if not, how it was closed.
  *
  * @generated from enum dashboardify.v1.Task.State
  */
@@ -137,6 +144,13 @@ export enum Task_State {
    * @generated from enum value: STATE_DONE = 2;
    */
   DONE = 2,
+
+  /**
+   * Won't be done. Written as `- [-]`, and shown as "Won't do".
+   *
+   * @generated from enum value: STATE_CANCELLED = 3;
+   */
+  CANCELLED = 3,
 }
 
 /**
@@ -434,13 +448,69 @@ export const CompleteTaskResponseSchema: GenMessage<CompleteTaskResponse> = /*@_
   messageDesc(file_dashboardify_v1_task, 8);
 
 /**
+ * Request for CancelTask.
+ *
+ * @generated from message dashboardify.v1.CancelTaskRequest
+ */
+export type CancelTaskRequest = Message<"dashboardify.v1.CancelTaskRequest"> & {
+  /**
+   * The task that won't be done.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Cancel only if the line is unchanged.
+   *
+   * @generated from field: string etag = 2;
+   */
+  etag: string;
+};
+
+/**
+ * Describes the message dashboardify.v1.CancelTaskRequest.
+ * Use `create(CancelTaskRequestSchema)` to create a new message.
+ */
+export const CancelTaskRequestSchema: GenMessage<CancelTaskRequest> = /*@__PURE__*/
+  messageDesc(file_dashboardify_v1_task, 9);
+
+/**
+ * Response for CancelTask.
+ *
+ * @generated from message dashboardify.v1.CancelTaskResponse
+ */
+export type CancelTaskResponse = Message<"dashboardify.v1.CancelTaskResponse"> & {
+  /**
+   * The cancelled task.
+   *
+   * @generated from field: dashboardify.v1.Task task = 1;
+   */
+  task?: Task | undefined;
+
+  /**
+   * The next occurrence, for a recurring task.
+   *
+   * @generated from field: dashboardify.v1.Task next_task = 2;
+   */
+  nextTask?: Task | undefined;
+};
+
+/**
+ * Describes the message dashboardify.v1.CancelTaskResponse.
+ * Use `create(CancelTaskResponseSchema)` to create a new message.
+ */
+export const CancelTaskResponseSchema: GenMessage<CancelTaskResponse> = /*@__PURE__*/
+  messageDesc(file_dashboardify_v1_task, 10);
+
+/**
  * Request for ReopenTask.
  *
  * @generated from message dashboardify.v1.ReopenTaskRequest
  */
 export type ReopenTaskRequest = Message<"dashboardify.v1.ReopenTaskRequest"> & {
   /**
-   * The task to untick.
+   * The task to open again.
    *
    * @generated from field: string name = 1;
    */
@@ -459,7 +529,7 @@ export type ReopenTaskRequest = Message<"dashboardify.v1.ReopenTaskRequest"> & {
  * Use `create(ReopenTaskRequestSchema)` to create a new message.
  */
 export const ReopenTaskRequestSchema: GenMessage<ReopenTaskRequest> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_task, 9);
+  messageDesc(file_dashboardify_v1_task, 11);
 
 /**
  * Request for SearchTasks.
@@ -487,7 +557,7 @@ export type SearchTasksRequest = Message<"dashboardify.v1.SearchTasksRequest"> &
  * Use `create(SearchTasksRequestSchema)` to create a new message.
  */
 export const SearchTasksRequestSchema: GenMessage<SearchTasksRequest> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_task, 10);
+  messageDesc(file_dashboardify_v1_task, 12);
 
 /**
  * Response for SearchTasks.
@@ -508,7 +578,7 @@ export type SearchTasksResponse = Message<"dashboardify.v1.SearchTasksResponse">
  * Use `create(SearchTasksResponseSchema)` to create a new message.
  */
 export const SearchTasksResponseSchema: GenMessage<SearchTasksResponse> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_task, 11);
+  messageDesc(file_dashboardify_v1_task, 13);
 
 /**
  * One search result.
@@ -536,7 +606,7 @@ export type TaskMatch = Message<"dashboardify.v1.TaskMatch"> & {
  * Use `create(TaskMatchSchema)` to create a new message.
  */
 export const TaskMatchSchema: GenMessage<TaskMatch> = /*@__PURE__*/
-  messageDesc(file_dashboardify_v1_task, 12);
+  messageDesc(file_dashboardify_v1_task, 14);
 
 /**
  * Reads and writes tasks: every `- [ ]` line in the inbox note, and elsewhere
@@ -606,7 +676,19 @@ export const TaskService: GenService<{
     output: typeof CompleteTaskResponseSchema;
   },
   /**
-   * Unticks a task.
+   * Marks a task as won't do: closed, but not done. A recurring task gets its
+   * next occurrence, so this skips one turn.
+   *
+   * @generated from rpc dashboardify.v1.TaskService.CancelTask
+   */
+  cancelTask: {
+    methodKind: "unary";
+    input: typeof CancelTaskRequestSchema;
+    output: typeof CancelTaskResponseSchema;
+  },
+  /**
+   * Opens a done or cancelled task again. The next occurrence that closing it
+   * added is removed if nothing has changed it.
    *
    * @generated from rpc dashboardify.v1.TaskService.ReopenTask
    */

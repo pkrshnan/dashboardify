@@ -77,7 +77,7 @@ function eventReminder(
 
 function taskReminder(found: FoundTask, window: Window, timeZone: string): Reminder | undefined {
   const { task, ref } = found;
-  if (task.done || !(task.due && task.time)) {
+  if (task.state !== "open" || !(task.due && task.time)) {
     return undefined;
   }
   const at = dueInstant(task.due, task.time, timeZone);

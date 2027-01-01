@@ -24,7 +24,7 @@ function task(overrides: Partial<FoundTask["task"]> = {}, ref = "k7f3a2"): Found
     ref,
     path: "Inbox.md",
     task: {
-      done: false,
+      state: "open",
       description: "Call the bank",
       due: "2026-11-23",
       time: "09:00",
@@ -155,9 +155,14 @@ describe("task reminders", () => {
     });
   });
 
-  test("none for done tasks, tasks with only a date, or before the time", () => {
+  test("none for closed tasks, tasks with only a date, or before the time", () => {
     const reminders = due("2026-11-23T08:59:30Z", "2026-11-23T09:00:00Z", {
-      tasks: [task({ done: true }), task({ time: undefined }), task({ time: "09:01" })],
+      tasks: [
+        task({ state: "done" }),
+        task({ state: "cancelled" }),
+        task({ time: undefined }),
+        task({ time: "09:01" }),
+      ],
     });
 
     expect(reminders).toEqual([]);

@@ -12,7 +12,7 @@ describe("parseTask", () => {
       "\t- ask about fees",
     ];
     expect(parseTask(lines, 0)).toEqual({
-      done: false,
+      state: "open",
       description: "Call the bank",
       time: "09:00",
       due: "2026-11-03",
@@ -30,14 +30,14 @@ describe("parseTask", () => {
 
   test("skips values it can't read", () => {
     const lines = ["- [ ] A", "\t- due: Friday", "\t- priority: urgent", "\t- done: soon"];
-    expect(parseTask(lines, 0)).toEqual({ done: false, description: "A" });
+    expect(parseTask(lines, 0)).toEqual({ state: "open", description: "A" });
   });
 });
 
 describe("parseTaskLine", () => {
   test("reads the text and id", () => {
     expect(parseTaskLine("- [ ] Call the bank <!-- id:k7f3a2 -->")).toEqual({
-      done: false,
+      state: "open",
       description: "Call the bank",
       id: "k7f3a2",
     });
@@ -48,9 +48,10 @@ describe("parseTaskLine", () => {
     expect(parseTaskLine("Some text")).toBeNull();
   });
 
-  test("any status other than space counts as done", () => {
-    expect(parseTaskLine("- [x] Done")?.done).toBe(true);
-    expect(parseTaskLine("- [-] Cancelled")?.done).toBe(true);
+  test("a dash is cancelled, and any other mark but a space is done", () => {
+    expect(parseTaskLine("- [x] Done")?.state).toBe("done");
+    expect(parseTaskLine("- [/] Half done")?.state).toBe("done");
+    expect(parseTaskLine("- [-] Not doing")?.state).toBe("cancelled");
   });
 
   test("keeps emoji in the description", () => {
@@ -69,10 +70,17 @@ describe("formatTask", () => {
     expect(task && formatTask(task)).toEqual(lines);
   });
 
+  test("round-trips a cancelled task with its date", () => {
+    const lines = ["- [-] Call Fetch <!-- id:a7efea -->", "\t- cancelled: 2026-11-09"];
+    const task = parseTask(lines, 0);
+    expect(task?.cancelled).toBe("2026-11-09");
+    expect(task && formatTask(task)).toEqual(lines);
+  });
+
   test("keeps indentation and leaves out the done date of an open task", () => {
-    expect(formatTask({ done: false, description: "Sub", completed: "2026-11-01" }, "  ")).toEqual([
-      "  - [ ] Sub",
-    ]);
+    expect(
+      formatTask({ state: "open", description: "Sub", completed: "2026-11-01" }, "  "),
+    ).toEqual(["  - [ ] Sub"]);
   });
 });
 

@@ -36,6 +36,7 @@ describe("groupTasks", () => {
     "- [ ] Book flights\n\t- due: 2026-12-12",
     "- [ ] Fix bike brakes",
     "- [x] Already done\n\t- due: 2026-11-03",
+    "- [-] Not doing\n\t- due: 2026-10-30",
   );
 
   test("puts each open task in one group, leaving today's timed ones for the timeline", () => {
@@ -75,6 +76,8 @@ describe("buildDays", () => {
         "- [ ] Call Mum\n\t- due: 2026-11-03 18:30",
         "- [ ] Upload receipt\n\t- due: 2026-11-03",
         "- [x] Book dentist\n\t- due: 2026-11-03",
+        "- [-] Skip this\n\t- due: 2026-11-03",
+        "- [-] Skip this too\n\t- due: 2026-11-03 12:00",
       ),
     );
     expect(days.map((d) => d.date)).toEqual([

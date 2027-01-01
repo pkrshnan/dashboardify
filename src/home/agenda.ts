@@ -24,22 +24,23 @@ export function buildDays(
     const date = start.add({ days: i });
     const midnight = date.toZonedDateTime(timeZone).epochMilliseconds;
     const iso = date.toString();
-    const dated = tasks.filter((t) => t.task.due === iso && !t.task.time);
+    const due = tasks.filter((t) => t.task.due === iso && t.task.state !== "cancelled");
+    const dated = due.filter((t) => !t.task.time);
     return {
       date: iso,
       events: eventsOn(events, midnight, timeZone),
-      reminders: tasks
-        .filter((t) => t.task.due === iso && t.task.time)
+      reminders: due
+        .filter((t) => t.task.time)
         .map((t) => ({
           id: t.ref,
           text: t.task.description,
           time: t.task.time ?? "",
           minutes: clockMinutes(t.task.time ?? "00:00"),
-          done: t.task.done,
+          done: t.task.state === "done",
         }))
         .sort((a, b) => a.minutes - b.minutes),
-      dated: dated.filter((t) => !t.task.done).map((t) => t.task.description),
-      datedDone: dated.filter((t) => t.task.done).map((t) => t.task.description),
+      dated: dated.filter((t) => t.task.state === "open").map((t) => t.task.description),
+      datedDone: dated.filter((t) => t.task.state === "done").map((t) => t.task.description),
       allDay: events
         .filter(
           (e) => e.allDay && e.startDate && e.endDate && e.startDate <= iso && iso < e.endDate,
@@ -115,7 +116,7 @@ export function groupTasks(tasks: FoundTask[], today: string): TaskGroup[] {
   const groups = new Map<TaskGroupName, { sortKey: string; item: TaskItem }[]>();
   for (const t of tasks) {
     const name = groupOf(t, today);
-    if (t.task.done || name === null) {
+    if (t.task.state !== "open" || name === null) {
       continue;
     }
     const entries = groups.get(name) ?? [];

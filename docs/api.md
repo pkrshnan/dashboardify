@@ -29,7 +29,8 @@ or binary protobuf). Both call the same code. Messages and fields are in
 | POST | `/v1/tasks` | Create in the inbox |
 | PATCH | `/v1/tasks/{id}` | Edit `description`, `dueDate`, `dueTime`, `priority`, `recurrence` |
 | DELETE | `/v1/tasks/{id}` | Remove the line and its fields |
-| POST | `/v1/tasks/{id}:complete`, `:reopen` | Complete (adds the next occurrence if recurring) or reopen |
+| POST | `/v1/tasks/{id}:complete`, `:cancel` | Done, or won't do (`STATE_CANCELLED`, `cancelDate`); either adds the next occurrence if recurring |
+| POST | `/v1/tasks/{id}:reopen` | Open a closed one again, taking out the next occurrence if it hasn't changed |
 | GET | `/v1/tasks:search?query=bank` | Open tasks matching |
 
 Lists take `filter` on `state` and `due_date` joined with `AND`
