@@ -207,6 +207,7 @@ export function progressNote(habit: HabitView, facts: FactView[]): string {
 export interface WeekBox {
   monday: string;
   done: number;
+  partialShare: number;
   state: CellState;
   isCurrent: boolean;
 }
@@ -233,7 +234,7 @@ export function weekBoxes(
     } else if (isCurrent) {
       state = "pending";
     }
-    return { monday, done, state, isCurrent };
+    return { monday, done, partialShare: done < times ? done / times : 0, state, isCurrent };
   });
 }
 

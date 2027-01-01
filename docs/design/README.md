@@ -132,7 +132,8 @@ minute stays. The charts take only sideways drags, so the page still scrolls.
 a 28 by 44 px slot to tap. Beside it (below it on the phone), a panel per habit: the streak in
 large type, the 30-day count, and a GitHub-style grid with Monday at the top. A square is the
 habit's colour when done, `line-2` when missed, an outline when not scheduled, a dashed outline
-while its fact is pending, with a ring on today. A weekly habit has a bar per week. A streak at
+while its fact is pending, with a ring on today. A weekly habit has a bar per week, hatched
+from the bottom by the share done when the week isn't met. A streak at
 risk is `warn` orange; a paused habit's done days are its colour at 40%. Settings open in a panel
 of their own, with × to close. What each part does: [habits.md](../habits.md#web).
 

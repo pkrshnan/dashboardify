@@ -3932,6 +3932,33 @@ button.habit-cell {
   outline-offset: -1px;
 }
 
+.habit-cell.partial {
+  --hatch: var(--habit-color);
+  --hatch-gap: color-mix(in srgb, var(--hatch) 25%, transparent);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.habit-cell.partial::before {
+  content: "";
+  width: 100%;
+  height: var(--share);
+  background:
+    linear-gradient(
+      135deg,
+      var(--hatch) 25%,
+      var(--hatch-gap) 25% 50%,
+      var(--hatch) 50% 75%,
+      var(--hatch-gap) 75%
+    )
+    0 0 / 6px 6px;
+}
+
+.habit-history.paused .habit-cell.partial {
+  --hatch: color-mix(in srgb, var(--habit-color) 40%, transparent);
+}
+
 .habit-cell.today {
   box-shadow: 0 0 0 1.5px var(--text);
 }
