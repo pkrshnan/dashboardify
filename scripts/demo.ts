@@ -11,6 +11,7 @@ import { CalendarSync } from "../src/calendar/sync";
 import { DerivedStore } from "../src/health/derived-store";
 import { RawStore } from "../src/health/raw-store";
 import type { Category } from "../src/home/types";
+import { RecordingStore } from "../src/journal/recording-store";
 import { startJournal } from "../src/journal/start";
 import type { WorkSet } from "../src/lifting/history";
 import { LiftingStore } from "../src/lifting/lifting-store";
@@ -19,6 +20,7 @@ import { PushStore } from "../src/notifications/push-store";
 import { Photon } from "../src/places/photon";
 import { ReadingCache } from "../src/readwise/cache";
 import { CalendarAccountService, type ConnectCalDav } from "../src/server/api/calendar-accounts";
+import { JournalService } from "../src/server/api/journal";
 import { createApp } from "../src/server/app";
 import type { Config } from "../src/server/config";
 import { GeneralSettings } from "../src/settings/core";
@@ -89,6 +91,7 @@ await writeDemoDays({
 await writeHabits(new Vault(config.vaultPath, TIME_ZONE));
 await writeLifting(new Vault(config.vaultPath, TIME_ZONE));
 await writeJournal(new Vault(config.vaultPath, TIME_ZONE));
+await writeRecordings(new Vault(config.vaultPath, TIME_ZONE));
 const syncAt = now().getTime() - Number(process.env.DEMO_SYNC_MIN ?? 12) * 60_000;
 await Bun.write(
   join(config.healthRawPath, "sync.json"),
@@ -252,6 +255,25 @@ async function writeJournal(vault: Vault): Promise<void> {
   for (const [offset, hour, text] of entries) {
     await vault.appendJournal(new Date(at(offset, hour)), text);
   }
+}
+
+async function writeRecordings(vault: Vault): Promise<void> {
+  const store = new RecordingStore(join(config.dataPath, "journal"));
+  const journal = new JournalService(vault, () => new Date(), store);
+  const spoken = async (id: string, hour: number, state: "done" | "failed", transcript = "") => {
+    const startTime = new Date(at(0, hour)).toISOString();
+    await store.addClip(day(0), id, "1.m4a", new Uint8Array([0]));
+    await store.save({ day: day(0), id, state, startTime, lastClipTime: startTime, transcript });
+    return new Date(startTime);
+  };
+  const said = await spoken(
+    "demovoice",
+    8.25,
+    "done",
+    "um so the the walk in was good and uh I think I needed it",
+  );
+  await journal.writeEntry(day(0), "demovoice", said, "The walk in was good. I think I needed it.");
+  await spoken("demofailed", 9, "failed");
 }
 
 async function writeHabits(vault: Vault): Promise<void> {

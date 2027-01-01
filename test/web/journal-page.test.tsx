@@ -16,11 +16,13 @@ const ENTRY = {
 
 let calls: { method: string; url: string; body: Record<string, unknown> | undefined }[];
 let offline: boolean;
+let recordings: Record<string, unknown>[];
 let original: typeof fetch;
 
 beforeEach(() => {
   calls = [];
   offline = false;
+  recordings = [];
   original = globalThis.fetch;
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
@@ -28,7 +30,7 @@ beforeEach(() => {
     if (offline && method === "POST") {
       return new Response(JSON.stringify({ message: "unreachable" }), { status: 503 });
     }
-    const answer = url.includes("checkin") ? {} : { journalEntries: [ENTRY] };
+    const answer = answerFor(url);
     return new Response(JSON.stringify(answer), { status: 200 });
   }) as typeof fetch;
 });
@@ -36,6 +38,16 @@ afterEach(() => {
   globalThis.fetch = original;
   localStorage.clear();
 });
+
+function answerFor(url: string): unknown {
+  if (url.includes("checkin")) {
+    return {};
+  }
+  if (url.includes("recordings")) {
+    return { recordings, transcriptionEnabled: true };
+  }
+  return { journalEntries: [ENTRY] };
+}
 
 function show(minutes = 552) {
   const home = {
@@ -94,6 +106,41 @@ describe("Journal page", () => {
     await waitFor(() => expect(sent("POST")).toHaveLength(2));
     expect(box.value).toBe("Long day.");
     expect(sent("POST")[1]?.url).toBe(sent("POST")[0]?.url as string);
+  });
+
+  test("offers the original words of a voice entry", async () => {
+    recordings = [
+      {
+        name: "days/2026-11-03/recordings/abc123",
+        state: "STATE_DONE",
+        startTime: ENTRY.entryTime,
+        clips: [1],
+        transcript: "um the gym felt felt heavy",
+      },
+    ];
+    const page = show();
+
+    fireEvent.click(await page.findByRole("button", { name: "Show original" }));
+
+    expect(page.getByText("um the gym felt felt heavy")).toBeTruthy();
+  });
+
+  test("retries a recording that couldn't be transcribed", async () => {
+    recordings = [
+      {
+        name: "days/2026-11-03/recordings/def456",
+        state: "STATE_FAILED",
+        startTime: "2026-11-03T08:00:00Z",
+        clips: [1],
+      },
+    ];
+    const page = show();
+
+    fireEvent.click(await page.findByRole("button", { name: "Retry" }));
+
+    await waitFor(() =>
+      expect(sent("POST")[0]?.url).toBe("/v1/days/2026-11-03/recordings/def456:retry"),
+    );
   });
 
   test("asks before deleting", async () => {

@@ -49,6 +49,7 @@ bun scripts/check-description.ts --file pr.md     # check the text before openin
   the options.
 - `--before` shoots the commit where your branch left that ref. For a stacked PR, give the branch
   below, here and as the last argument of `check-description.ts`.
+- The browser has a fake microphone, so recording works in pictures.
 - Needs Firefox, or `PROOF_BROWSER` set to a Firefox or Chrome path; `--video` also needs `ffmpeg`.
 - Look at the pictures before publishing. They are in `.proof/<branch>/`, and `publish` uploads
   everything there, so delete the ones you don't want.

@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import type { JournalEntryView } from "../api";
 
@@ -6,7 +7,12 @@ export interface EntryActions {
   remove: (entry: JournalEntryView) => void;
 }
 
-export function Entry(props: { entry: JournalEntryView; time: string; actions: EntryActions }) {
+export function Entry(props: {
+  entry: JournalEntryView;
+  time: string;
+  actions: EntryActions;
+  children?: ComponentChildren;
+}) {
   const { entry, time, actions } = props;
   const [mode, setMode] = useState<"read" | "open" | "edit" | "confirm">("read");
   return (
@@ -32,6 +38,7 @@ export function Entry(props: { entry: JournalEntryView; time: string; actions: E
           >
             {entry.text}
           </button>
+          {props.children}
           {mode !== "read" && (
             <div class="journal-actions">
               <button type="button" class="pill-button small" onClick={() => setMode("edit")}>

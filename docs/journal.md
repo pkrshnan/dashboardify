@@ -93,6 +93,7 @@ A `journal` module at `#/journal/:date?`, as in [navigation.md](navigation.md#pl
 - The check-in above them when it is due.
 - Each entry: edit, delete, and for voice, play and "show original".
 - Recording is saved to the phone in chunks as you talk, and removed once the server has it.
+  A clip that arrives after the server finished its recording becomes an entry of its own.
 
 Artboards approved 31 Dec.
 

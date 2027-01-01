@@ -63,7 +63,7 @@ async function call<T>(token: Token, path: string, init: RequestInit = {}): Prom
   }
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { message?: string };
-    throw new ServiceError(body.message || `${path}: ${response.status}`);
+    throw new ServiceError(body.message || `${path}: ${response.status}`, response.status);
   }
   return (await response.json()) as T;
 }
@@ -656,7 +656,14 @@ export async function updateCalendarPreferences(
   return { defaultCalendar: r.defaultCalendar ?? "", keywordRules: r.keywordRules ?? [] };
 }
 
-export class ServiceError extends Error {}
+export class ServiceError extends Error {
+  constructor(
+    message: string,
+    readonly status = 0,
+  ) {
+    super(message);
+  }
+}
 
 export async function setUpDevice(code: string, displayName: string): Promise<string> {
   const device = await call<{ token: string }>(
@@ -1570,4 +1577,92 @@ export async function updateCheckin(token: Token, day: string, checkin: CheckinV
     method: "PATCH",
     body: JSON.stringify(checkin),
   });
+}
+
+export type RecordingStatus = "recording" | "transcribing" | "tidying" | "done" | "failed";
+
+export interface RecordingView {
+  name: string;
+  state: RecordingStatus;
+  startTime: string;
+  clips: number[];
+  transcript: string;
+}
+
+interface RecordingJson {
+  name: string;
+  state: string;
+  startTime: string;
+  clips?: number[];
+  transcript?: string;
+}
+
+export async function fetchRecordings(
+  token: Token,
+  day: string,
+): Promise<{ recordings: RecordingView[]; transcriptionEnabled: boolean }> {
+  const body = await call<{ recordings?: RecordingJson[]; transcriptionEnabled?: boolean }>(
+    token,
+    `/v1/days/${day}/recordings?pageSize=500`,
+  );
+  return {
+    recordings: (body.recordings ?? []).map((r) => ({
+      name: r.name,
+      state: r.state.replace("STATE_", "").toLowerCase() as RecordingStatus,
+      startTime: r.startTime,
+      clips: r.clips ?? [],
+      transcript: r.transcript ?? "",
+    })),
+    transcriptionEnabled: body.transcriptionEnabled ?? false,
+  };
+}
+
+export async function uploadClip(
+  token: Token,
+  day: string,
+  recording: string,
+  clip: { number: number; audio: Blob; startTime: string },
+): Promise<void> {
+  await call(token, `/v1/days/${day}/recordings/${recording}/clips`, {
+    method: "POST",
+    body: JSON.stringify({
+      number: clip.number,
+      audio: await base64(clip.audio),
+      mimeType: clip.audio.type,
+      startTime: clip.startTime,
+    }),
+  });
+}
+
+export async function finishRecording(token: Token, day: string, recording: string) {
+  await call(token, `/v1/days/${day}/recordings/${recording}:finish`, {
+    method: "POST",
+    body: "{}",
+  });
+}
+
+export async function retryRecording(token: Token, name: string) {
+  await call(token, `/v1/${name}:retry`, { method: "POST", body: "{}" });
+}
+
+export async function deleteRecording(token: Token, name: string) {
+  await call(token, `/v1/${name}`, { method: "DELETE" });
+}
+
+export async function readClip(token: Token, name: string, number: number): Promise<Blob> {
+  const body = await call<{ audio: string; mimeType: string }>(
+    token,
+    `/v1/${name}:readClip?number=${number}`,
+  );
+  const bytes = Uint8Array.from(atob(body.audio), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type: body.mimeType });
+}
+
+async function base64(blob: Blob): Promise<string> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 32_768) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 32_768));
+  }
+  return btoa(binary);
 }
