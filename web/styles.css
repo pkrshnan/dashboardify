@@ -5271,14 +5271,12 @@ button.lift-row {
 
 .journal-composer {
   position: sticky;
-  bottom: 16px;
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 10px;
-  margin: 0 -8px;
-  padding: 8px;
-  border-radius: 22px;
+  padding: 10px 0 16px;
   background: var(--bg);
 }
 
@@ -5330,11 +5328,20 @@ input.journal-tag {
 }
 
 @media (max-width: 639px), (max-height: 500px) and (pointer: coarse) {
+  .journal-page {
+    padding-bottom: 96px;
+  }
+
   .journal-composer {
-    bottom: calc(68px + env(safe-area-inset-bottom));
+    position: fixed;
+    inset: auto 0 calc(55px + env(safe-area-inset-bottom));
+    z-index: 10;
+    padding: 10px max(var(--gutter), env(safe-area-inset-right)) 10px
+      max(var(--gutter), env(safe-area-inset-left));
+    border-top: 1px solid var(--line-2);
   }
 
   body:has(.journal-page textarea:focus) .journal-composer {
-    bottom: 8px;
+    bottom: 0;
   }
 }
