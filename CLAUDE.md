@@ -7,7 +7,7 @@ reached over Tailscale. The user reviews every PR.
 ## Commands
 
 ```sh
-bun run check           # lint, proto lint, typecheck, tests (what CI runs)
+bun run check           # lint, repo rules, proto lint, typecheck, tests
 bun run format          # Biome fixes and import order
 bun run demo            # localhost:8788 with made-up data; DEMO_TIME=09:12 pins the clock
 bun run proto:generate  # after editing proto/; src/gen/ is checked in
@@ -42,7 +42,7 @@ Read the one for the area you change.
 | [health-feedback.md](docs/health-feedback.md) | Check-ins and re-fitting recovery |
 | [design/README.md](docs/design/README.md) | Layout rules, colour tokens, type, formats |
 | [ios-app.md](docs/ios-app.md) | Plan only: a native iPhone app over the v1 API |
-| [style.md](docs/style.md) | Lint rules, conventions, tests |
+| [style.md](docs/style.md) | Where each rule is enforced, comments, adding a rule |
 | [development.md](docs/development.md) | Demo, PR demos, config |
 | [pull-requests.md](docs/pull-requests.md) | What a PR description needs, and taking its pictures |
 
@@ -56,7 +56,10 @@ Read the one for the area you change.
    with `useApp()` and the home view from its props.
 4. Update `docs/api.md`, `docs/vault-format.md` if it writes notes, and the roadmap.
 
-## Rules that are easy to miss
+## Rules no check can catch
+
+Everything else is enforced by `bun run check`, and the message says how to fix it. When you are
+corrected, add a check ([style.md](docs/style.md#adding-a-rule)), not a line here or a comment.
 
 - Small stacked PRs: each branch on the previous one, each passing `bun run check` with tests and
   doc updates.
@@ -66,11 +69,7 @@ Read the one for the area you change.
 - The repo is public: proof shows demo data only, never the real vault or health data.
 - Only touch what the server owns in a note: keys it was sent, its appended lines, `cc:` blocks.
 - A task is any `- [ ]` line in the inbox note, or one elsewhere with a `due:` field or an id.
-- No network in tests: `test/calendar/fake-caldav.ts`, `test/places/fake-photon.ts`, and
-  `useApi()` in `test/server/api/helpers.ts` for an isolated vault and `DATA_PATH`.
-- Secrets go through `SecretBox`, are `INPUT_ONLY` in protos, and are never logged or returned.
-- Days follow the server's time zone (`vault.timeZone`), never the machine's.
-- A change to how a health number is computed also changes `docs/health-primer.html`: prose,
-  formula and worked example. `test/health/primer.test.ts` only catches the numbers.
-- Don't edit `src/gen/`; regenerate.
-- Writing: short plain sentences, day-month dates ("3 Nov"), 24-hour times; comments say why.
+- Secrets go through `SecretBox` and are never logged.
+- A change to how a health number is computed also changes the prose of `docs/health-primer.html`;
+  its test only catches the numbers.
+- Writing: short plain sentences, day-month dates ("3 Nov"), 24-hour times.
