@@ -1,6 +1,3 @@
-// What's coming, at the foot of Today: the week as calendar blocks on desktop; on the phone, where
-// seven days don't fit, tomorrow's list and the way to the day after.
-
 import type { DayAgenda } from "../../src/home/types";
 import { CATEGORY } from "../lib/colors";
 import { href } from "../lib/router";

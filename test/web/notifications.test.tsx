@@ -20,7 +20,6 @@ let settings: { eventOffsetMinutes: number[]; taskReminders: boolean; publicKey:
 let browsers: (typeof PHONE)[];
 let original: typeof fetch;
 
-/** NotificationService over Connect, keeping what the page changes. */
 function answer(method: string, body: Record<string, unknown>): unknown {
   switch (method) {
     case "UpdateNotificationSettings":

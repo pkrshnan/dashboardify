@@ -15,7 +15,6 @@ function history(...logs: [string, string][]) {
   return found;
 }
 
-/** "80 lb, 3x11" style, warm-ups marked W. */
 function written(sets: { weight: number | null; reps: number; warmUp: boolean }[]): string[] {
   return sets.map((s) => `${s.warmUp ? "W " : ""}${s.weight ?? "bw"}x${s.reps}`);
 }

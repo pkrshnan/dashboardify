@@ -1,32 +1,22 @@
-// A small CalDAV client for iCloud: discovery, listing calendars, incremental sync, and
-// single-event writes with preconditions. It only talks `fetch`, so tests hand it a fake server.
-// Basic auth is sent only over HTTPS and only to hosts under the account's domain, and redirects
-// are followed by hand so one can't carry the password anywhere else.
-
 import { XMLParser } from "fast-xml-parser";
 
 export interface CalDavAccount {
-  /** Where discovery starts, e.g. "https://caldav.icloud.com/". */
   serverUrl: string;
   username: string;
   password: string;
-  /** Hosts the password may go to, as domain suffixes, e.g. ["icloud.com"]. */
   allowedDomains: string[];
 }
 
 export interface CalDavCalendar {
-  /** Absolute URL of the collection. */
   url: string;
   displayName: string;
   color?: string;
   ctag?: string;
   syncToken?: string;
-  /** From current-user-privilege-set: false for calendars shared with you as view-only. */
   writable: boolean;
 }
 
 export interface ResourceRef {
-  /** Absolute URL of the .ics resource. */
   url: string;
   etag: string;
 }
@@ -37,7 +27,6 @@ export interface Resource extends ResourceRef {
 
 export type SyncResult =
   | { kind: "changes"; syncToken: string; changed: ResourceRef[]; deleted: string[] }
-  /** The server forgot the token: list everything with `listResources` and compare etags. */
   | { kind: "token-expired" };
 
 export class CalDavError extends Error {
@@ -49,13 +38,10 @@ export class CalDavError extends Error {
   }
 }
 
-/** 401: the app-specific password was revoked or is wrong. */
 export class Unauthorized extends CalDavError {}
 
-/** 412: the resource changed (If-Match) or already exists (If-None-Match). */
 export class PreconditionFailed extends CalDavError {}
 
-/** A redirect to plain HTTP or to a host outside the account's domains. */
 export class UnsafeRedirect extends CalDavError {}
 
 type Fetch = (request: Request) => Promise<Response>;
@@ -80,7 +66,6 @@ export class CalDavClient {
     private readonly fetch: Fetch = (request) => globalThis.fetch(request),
   ) {}
 
-  /** The calendar home: current-user-principal, then calendar-home-set. */
   async discover(): Promise<string> {
     const root = await this.propfind(this.account.serverUrl, 0, "<d:current-user-principal/>");
     const principal = firstHref(root.responses[0]?.prop["current-user-principal"]);
@@ -96,7 +81,6 @@ export class CalDavClient {
     return new URL(home, found.url).href;
   }
 
-  /** Event calendars in the home. Task lists, inboxes and other collections are skipped. */
   async listCalendars(homeUrl: string): Promise<CalDavCalendar[]> {
     const found = await this.propfind(
       homeUrl,
@@ -114,7 +98,6 @@ export class CalDavClient {
     }));
   }
 
-  /** What changed since `syncToken` (or everything, with none). */
   async sync(calendarUrl: string, syncToken: string | undefined): Promise<SyncResult> {
     const body =
       `<d:sync-collection ${NAMESPACES}><d:sync-token>${escapeXml(syncToken ?? "")}</d:sync-token>` +
@@ -141,7 +124,6 @@ export class CalDavClient {
     return { kind: "changes", syncToken: parsed.syncToken ?? "", changed, deleted };
   }
 
-  /** Every event resource's URL and etag, for a full comparison when sync can't be used. */
   async listResources(calendarUrl: string): Promise<ResourceRef[]> {
     const body =
       `<c:calendar-query ${NAMESPACES}><d:prop><d:getetag/></d:prop>` +
@@ -156,7 +138,6 @@ export class CalDavClient {
       }));
   }
 
-  /** The iCalendar text of each resource, in one request. */
   async fetchResources(calendarUrl: string, urls: string[]): Promise<Resource[]> {
     if (urls.length === 0) {
       return [];
@@ -176,10 +157,6 @@ export class CalDavClient {
       }));
   }
 
-  /**
-   * Writes one resource. With `etag` it only replaces that version; without, it only creates,
-   * so a retried create fails with PreconditionFailed instead of making a second copy.
-   */
   async put(url: string, ics: string, etag?: string): Promise<{ etag?: string }> {
     const condition: Record<string, string> = etag
       ? { "if-match": etag }
@@ -201,7 +178,6 @@ export class CalDavClient {
     return parseMultistatus(await response.text(), response.url);
   }
 
-  /** One request, following redirects only to safe hosts. `allowed` statuses are returned. */
   private async send(
     method: string,
     url: string,
@@ -259,7 +235,7 @@ function checkStatus(response: Response, method: string, allowed: number[]): Res
   throw new CalDavError(response.status, message);
 }
 
-/** A Response's `url` is read-only and empty for fetch handlers in tests; carry ours. */
+// why: Response.url is read-only, and empty when tests hand in a fetch
 function withUrl(response: Response, url: string): Response & { url: string } {
   Object.defineProperty(response, "url", { value: url });
   return response;
@@ -267,9 +243,7 @@ function withUrl(response: Response, url: string): Response & { url: string } {
 
 interface Entry {
   href: string;
-  /** The props of the 200 propstat (or of the response, for sync results). */
   prop: Record<string, unknown>;
-  /** The response-level status, set for deletions in sync results. */
   status: string;
 }
 
@@ -299,7 +273,7 @@ function isEventCalendar(entry: Entry): boolean {
   }
   const set = entry.prop["supported-calendar-component-set"] as { comp?: { "@name"?: string }[] };
   const components = set?.comp?.map((comp) => comp["@name"]) ?? [];
-  // A server that doesn't say is assumed to hold events.
+  // why: a server that leaves the components out is assumed to hold events
   return components.length === 0 || components.includes("VEVENT");
 }
 
@@ -314,7 +288,6 @@ function firstHref(value: unknown): string | undefined {
   return hrefs?.[0] ? text(hrefs[0]) : undefined;
 }
 
-/** An element's text, whether the parser gave a string or an object with #text. */
 function text(value: unknown): string {
   if (typeof value === "string") {
     return value.trim();

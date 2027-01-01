@@ -49,7 +49,6 @@ describe("activity page", () => {
   test("ranges end today: a week, 30 days, or the 13 weeks to this one", () => {
     expect(rangeDates("2026-11-08", "week")).toEqual({ start: "2026-11-02", end: "2026-11-08" });
     expect(rangeDates("2026-11-08", "month")).toEqual({ start: "2026-10-10", end: "2026-11-08" });
-    // 8 Nov is a Sunday; its week starts Monday 2 Nov, and 12 weeks before that is 10 Aug.
     expect(rangeDates("2026-11-08", "3m")).toEqual({ start: "2026-08-10", end: "2026-11-08" });
   });
 
@@ -117,7 +116,6 @@ describe("activity page", () => {
       (b) => b,
     );
 
-    // The lone 120 between gaps can't make a line, so it is left out.
     expect(lines).toEqual(["7.5,100.0 22.5,110.0", "82.5,130.0 97.5,140.0"]);
   });
 

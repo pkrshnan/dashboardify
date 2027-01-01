@@ -19,14 +19,12 @@ const workout = (kind: Workout["kind"], minutes: number): Workout => ({
   kcal: null,
 });
 
-/** Two climbs: 100 → 125 bpm at 1 and 4 minutes, back to 100 between. */
 const twoSets = heartRate(T0, T0 + 6 * 60_000, (ts) => {
   const s = (ts - T0) / 1000;
   const bump = (at: number) => Math.max(0, 25 - Math.abs(s - at) / 2);
   return 100 + bump(60) + bump(240);
 });
 
-/** No motion: each set's span falls back to its climb. */
 const strap = { heartRate: twoSets, motion: [], steps: [] };
 
 describe("lifting day", () => {
@@ -36,7 +34,6 @@ describe("lifting day", () => {
     expect(day?.found).toBe("workout");
     expect(day?.matched).toBe(true);
     expect(day?.sets.map((s) => Math.round(((s.climb?.peak ?? 0) - T0) / 60_000))).toEqual([1, 4]);
-    // 20 lb × 10 + 10 kg × 10 in pounds.
     expect(day?.volumeLb).toBeCloseTo(200 + 220.46, 1);
   });
 

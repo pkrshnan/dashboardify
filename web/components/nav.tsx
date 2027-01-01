@@ -1,13 +1,9 @@
-// The sidebar on desktop and the tab bar on the phone, drawn from the module list
-// (web/modules/nav.ts has the rules). Names only, no icons.
-
 import { href, parseAddress } from "../lib/router";
 import { pagePath, phoneTabs, sidebarGroups } from "../modules/nav";
 import type { Module } from "../modules/types";
 
 interface Props {
   modules: Module[];
-  /** The id of the page showing now. */
   current: string;
 }
 
@@ -43,10 +39,6 @@ function NavLink({ module, current }: { module: Module; current: boolean }) {
   );
 }
 
-/**
- * The phone's tabs, with More last while some pages don't fit. As in iOS, tapping the tab you are
- * on goes back to its first screen, and on that screen scrolls to the top.
- */
 export function TabBar({ modules, current, more }: Props & { more: Module }) {
   const { tabs, more: under } = phoneTabs(modules);
   const shown = under.length > 0 ? [...tabs, more] : tabs;
@@ -60,7 +52,7 @@ export function TabBar({ modules, current, more }: Props & { more: Module }) {
           aria-current={m.id === current || (m === more && inMore) ? "page" : undefined}
           onClick={(event) => {
             if (parseAddress(window.location.hash).path === pagePath(m)) {
-              // The link would only drop the page's state (Day or Week) and stay where it is.
+              // why: the link would only drop the page's state, such as Day or Week
               event.preventDefault();
               scrollToTop();
             }

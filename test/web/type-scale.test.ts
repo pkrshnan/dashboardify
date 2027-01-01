@@ -4,7 +4,6 @@ import { join } from "node:path";
 
 const web = join(import.meta.dir, "../../web");
 
-// A pixel size typed into one rule is how text of one role drifts to a different size elsewhere.
 test("every font size comes from the type scale", () => {
   const css = readFileSync(join(web, "styles.css"), "utf8");
   const sizes = [...css.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1] ?? "");

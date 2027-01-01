@@ -1,7 +1,3 @@
-// The calendar, at `#/week`: the week as blocks on desktop; on the phone one day, `?day=`, with
-// buttons for the day before and after. Reached from Today, so it has no nav entry of its own and
-// Today stays lit.
-
 import type { DayAgenda } from "../../src/home/types";
 import { useEventPanel } from "../components/event-open";
 import { PageHead } from "../components/page-head";
@@ -23,7 +19,6 @@ export const week: Module = {
 };
 
 function WeekPage({ route, home }: PageProps) {
-  // The shell shows a module with needsHome only once the home view is loaded.
   return home ? <Calendar home={home} query={route.query} /> : null;
 }
 
@@ -45,7 +40,6 @@ function Calendar({ home, query }: { home: LoadedHome; query: Record<string, str
   );
 }
 
-/** The phone's: the day, what's on it, and the way to the next. */
 function DayHead({ days, at }: { days: DayAgenda[]; at: number }) {
   const day = days[at];
   const go = (to: number) => setQuery({ day: days[to]?.date ?? "" });

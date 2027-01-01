@@ -1,12 +1,7 @@
-// The one sentence at the top of the home screen. It gives a judgement and the next action, and
-// doesn't repeat the numbers shown right under it. Rule-based for now; a local model can write
-// it later from the same inputs.
-
 import type { AgendaEvent, MetricTrend, NextEvent, TaskGroup } from "./types";
 
 export interface SentenceInput {
   next: NextEvent | null;
-  /** Today's all-day events. */
   allDay: AgendaEvent[];
   health: MetricTrend[];
   tasks: TaskGroup[];
@@ -22,10 +17,7 @@ export function daySentence(input: SentenceInput): string {
   return parts.length > 0 ? parts.join(" ") : "Nothing else on today.";
 }
 
-/**
- * A calendar shared as free/busy only, like a work one, titles every event "Busy". Name the
- * calendar instead, since "Busy is on now" reads badly and says nothing.
- */
+// why: a calendar shared as free/busy titles every event "Busy"
 function privateTitle(e: { title: string; calendarName?: string }): string | null {
   if (e.title.trim().toLowerCase() !== "busy") {
     return null;
@@ -33,7 +25,6 @@ function privateTitle(e: { title: string; calendarName?: string }): string | nul
   return e.calendarName ? `Private ${e.calendarName} event` : "Private event";
 }
 
-/** Only private blocks: other all-day events, like a trip, are context rather than news. */
 function allDayPart(allDay: AgendaEvent[]): string | null {
   const titles = [...new Set(allDay.map(privateTitle).filter((t): t is string => t !== null))];
   return titles.length > 0 ? `${titles.join(" and ")} all day.` : null;
@@ -53,7 +44,6 @@ function eventPart(next: NextEvent | null): string | null {
 const RECOVERY_LOW = 34;
 const RECOVERY_HIGH = 67;
 
-/** What last night means for today: recovery low or high, or sleep that has been short. */
 export type Verdict = "low" | "high" | "tired";
 
 export function healthVerdict(health: MetricTrend[]): Verdict | null {
@@ -86,7 +76,6 @@ function healthPart(health: MetricTrend[]): string | null {
   return verdict ? HEALTH_PARTS[verdict] : null;
 }
 
-/** At most one mention of overdue tasks. */
 export function overduePart(tasks: TaskGroup[]): string | null {
   const overdue = tasks.find((g) => g.name === "Overdue")?.tasks ?? [];
   const [first] = overdue;

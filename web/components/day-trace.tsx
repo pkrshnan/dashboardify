@@ -1,9 +1,3 @@
-// The Health page's day: heart rate, steps and skin temperature over one day, each its own
-// chart on the day's 00:00–24:00 axis, with sleep, workouts, walks and time not worn shaded
-// behind (docs/day-trace.md). From GET /v1/days/{date}/trace. The SVGs stretch to the width, so
-// the scales and hours are HTML and stay readable on a phone. Hovering or dragging on any chart
-// picks one minute for all three, and each header reads that minute.
-
 import type { ComponentChildren, JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { type DayTraceView, fetchDayTrace, type Token, Unauthorized } from "../api";
@@ -33,7 +27,6 @@ import {
 
 interface Props {
   token: Token;
-  /** YYYY-MM-DD in the server's time zone. */
   date: string;
   timeZone: string;
   isPhone: boolean;
@@ -42,7 +35,6 @@ interface Props {
 
 type Loaded = { date: string; trace: DayTraceView | null };
 
-/** No heading of its own: it sits under the night in the Health page's first section. */
 export function DayTrace(props: Props) {
   const { token, date, onUnauthorized } = props;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -90,7 +82,6 @@ interface ChartProps {
   height: number;
   clock: Clock;
   isPhone: boolean;
-  /** The minute being read, or null for the latest values. */
   cursor: number | null;
   onPick: (minute: number | null) => void;
 }
@@ -101,7 +92,6 @@ function Charts(props: { trace: DayTraceView; timeZone: string; isPhone: boolean
   const minutes = dayMinutes(trace);
   const clock: Clock = {
     at: (minute) => nowIn(props.timeZone, new Date(trace.start + minute * 60_000)).time,
-    // A past day's range shouldn't say "today".
     sofar: trace.end < trace.start + minutes * 60_000 ? " today" : "",
   };
   const shared = { trace, minutes, clock, isPhone, cursor, onPick: setCursor };
@@ -300,7 +290,6 @@ function Plot(
   );
 }
 
-/** Sleep, workouts, walks and time not worn, behind the chart. */
 function Shading(props: { trace: DayTraceView; pct: (minute: number) => string }) {
   const { trace, pct } = props;
   const at = (ms: number) => (ms - trace.start) / 60_000;
@@ -313,11 +302,7 @@ function Shading(props: { trace: DayTraceView; pct: (minute: number) => string }
   ));
 }
 
-/**
- * A mouse reads the minute it is over and lets go on leaving; a finger reads where it touches or
- * drags and the reading stays, since there is nothing to leave. The plot only takes sideways
- * drags (`touch-action: pan-y`), so the page still scrolls.
- */
+// why: a finger has nothing to leave, so its reading stays
 function picking(props: ChartProps, now: number): JSX.HTMLAttributes<HTMLDivElement> {
   const pick = (e: JSX.TargetedPointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -334,7 +319,6 @@ function picking(props: ChartProps, now: number): JSX.HTMLAttributes<HTMLDivElem
   };
 }
 
-/** The y labels inside the plot: values on the left, zone names on the right. */
 function Ticks(props: { grid: Line[]; names: Line[]; height: number }) {
   const top = (y: number) => `${(y / props.height) * 100}%`;
   return (
@@ -358,7 +342,6 @@ function Ticks(props: { grid: Line[]; names: Line[]; height: number }) {
   );
 }
 
-/** The hours under a chart; the last is "24:00", not the next day's "00:00". */
 function Hours(props: ChartProps & { hours: number[]; pct: (minute: number) => string }) {
   const { minutes, pct, hours } = props;
   return (
@@ -372,7 +355,6 @@ function Hours(props: ChartProps & { hours: number[]; pct: (minute: number) => s
   );
 }
 
-/** The first and last hour sit inside the chart's edges rather than centred on them. */
 function edge(index: number, count: number): string {
   if (index === 0) {
     return " start";
@@ -380,7 +362,6 @@ function edge(index: number, count: number): string {
   return index === count - 1 ? " end" : "";
 }
 
-/** Sleep and each workout, named over the heart-rate chart; walks are only shaded. */
 function SpanLabels(props: ChartProps) {
   const { trace, minutes, clock } = props;
   const at = (ms: number) => (ms - trace.start) / 60_000;

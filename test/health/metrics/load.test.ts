@@ -13,7 +13,6 @@ describe("trainingLoad", () => {
   test("acute is an exponentially weighted mean, seeded with the first day", () => {
     const load = trainingLoad([worn(70), ...days(6, 0)], false);
 
-    // λ = 2 / 8, so each later day keeps three quarters of the first.
     expect(load.acute).toBeCloseTo(70 * 0.75 ** 6, 6);
     expect(load.chronic).toBeNull();
     expect(load.ratio).toBeNull();

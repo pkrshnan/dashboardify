@@ -1,29 +1,20 @@
-// iCalendar in and out, with ical.js. Reading turns a calendar object (one VEVENT, or a master
-// with its overridden instances) into the occurrences inside a window. Writing makes one VEVENT
-// with a VTIMEZONE, which is all the capture box creates.
-
 import ICAL from "ical.js";
 import { instantAt, offsetMinutes, type WallClock, wallClock } from "../capture/zone";
 import type { LatLng, Place } from "../places/place";
 
-/** One occurrence of an event, as the cache stores it. */
 export interface Occurrence {
   uid: string;
-  /** For an instance of a recurring event: the original start, as an ISO instant. */
   recurrenceId?: string;
   title: string;
   location: string;
-  /** The location's coordinates, from GEO or Apple's structured location. */
   geo?: LatLng;
   notes: string;
   url: string;
   start: Date;
   end: Date;
   allDay: boolean;
-  /** All-day only: the first day and the day after the last, as YYYY-MM-DD. */
   startDate?: string;
   endDate?: string;
-  /** The event's own zone, when it has one; undefined for UTC, floating and all-day times. */
   timeZone?: string;
   recurring: boolean;
 }
@@ -31,14 +22,11 @@ export interface Occurrence {
 export interface ReadOptions {
   from: Date;
   to: Date;
-  /** Floating times and all-day days are read in this zone (the server's). */
   floatingZone: string;
 }
 
-/** Stops a runaway rule (FREQ=MINUTELY with no end) from looping forever. */
 const MAX_INSTANCES = 2000;
 
-/** Every occurrence in [from, to) from one iCalendar text. Throws on text that isn't iCalendar. */
 export function readOccurrences(ics: string, options: ReadOptions): Occurrence[] {
   const calendar = new ICAL.Component(ICAL.parse(ics));
   const zones = new Map<string, ICAL.Timezone>();
@@ -49,8 +37,7 @@ export function readOccurrences(ics: string, options: ReadOptions): Occurrence[]
   const reader = { ...options, zones };
   const events = calendar.getAllSubcomponents("vevent").map((vevent) => new ICAL.Event(vevent));
   const masters = events.filter((event) => !event.isRecurrenceException());
-  // Instances whose master isn't here (a shared calendar can send just those): each shown alone.
-  // Kept apart from the masters, so a second instance of the series isn't related to the first.
+  // why: kept apart from the masters, or a second instance is related to the first
   const orphans: ICAL.Event[] = [];
   for (const exception of events.filter((event) => event.isRecurrenceException())) {
     const master = masters.find((event) => event.uid === exception.uid);
@@ -119,7 +106,6 @@ function occurrenceOf(
   };
 }
 
-/** GEO (lat;lon), else the geo: URI of X-APPLE-STRUCTURED-LOCATION. Nothing if neither is valid. */
 function geoOf(vevent: ICAL.Component): { geo?: LatLng } {
   const geo = vevent.getFirstPropertyValue("geo") as unknown;
   const structured = String(vevent.getFirstPropertyValue("x-apple-structured-location") ?? "");
@@ -139,18 +125,13 @@ function overlaps(occurrence: Occurrence, reader: Reader): boolean {
   return occurrence.end > reader.from && occurrence.start < reader.to;
 }
 
-/** The TZID a time was written with, if any. */
 function zoneName(time: ICAL.Time): string | undefined {
   const named = (time as ICAL.Time & { timezone?: string }).timezone;
   const tzid = named ?? time.zone?.tzid;
   return tzid && tzid !== "floating" && tzid !== "UTC" && tzid !== "Z" ? tzid : undefined;
 }
 
-/**
- * The instant for an iCalendar time. IANA zones go through Intl, which knows every DST rule;
- * other names (Outlook's "GMT Standard Time") use the file's VTIMEZONE; floating times and
- * all-day dates are read in the server's zone.
- */
+// why: Outlook's zone names aren't IANA, so those need the file's VTIMEZONE
 function toInstant(time: ICAL.Time, reader: Reader): Date {
   if (time.zone === ICAL.Timezone.utcTimezone) {
     return new Date(time.toUnixTime() * 1000);
@@ -191,7 +172,6 @@ function isIanaZone(name: string): boolean {
   return known;
 }
 
-/** A new single event, as the capture box makes it. */
 export interface NewEvent {
   uid: string;
   title: string;
@@ -199,15 +179,12 @@ export interface NewEvent {
   end: Date;
   timeZone: string;
   location?: string;
-  /** A real place: written as its name and address, with coordinates for Apple's map. */
   place?: Place;
   notes?: string;
   url?: string;
-  /** DTSTAMP and CREATED. */
   now: Date;
 }
 
-/** A VCALENDAR with one VEVENT and the VTIMEZONE it refers to. */
 export function writeEvent(event: NewEvent): string {
   const calendar = new ICAL.Component(["vcalendar", [], []]);
   calendar.addPropertyWithValue("version", "2.0");
@@ -237,28 +214,20 @@ export function writeEvent(event: NewEvent): string {
   return calendar.toString();
 }
 
-/** Fields UpdateEvent can change. An empty string clears a text field. */
 export interface EventChange {
   title?: string;
   location?: string;
-  /** A real place for the location; null clears it. Changing `location` alone drops it. */
   place?: Place | null;
   notes?: string;
   url?: string;
   start?: Date;
   end?: Date;
-  /** Times are written in the event's own IANA zone, else this one. */
   timeZone: string;
   now: Date;
 }
 
 export class NotEditable extends Error {}
 
-/**
- * Changes one single event in place, keeping everything else the server stored (alarms,
- * attendees, Apple's own properties). Bumps SEQUENCE and DTSTAMP. Recurring events and the
- * times of all-day events are refused.
- */
 export function editEvent(ics: string, change: EventChange): string {
   const calendar = new ICAL.Component(ICAL.parse(ics));
   const vevents = calendar.getAllSubcomponents("vevent");
@@ -275,7 +244,6 @@ export function editEvent(ics: string, change: EventChange): string {
   }
   setText(vevent, "summary", change.title);
   if (change.location !== undefined || change.place !== undefined) {
-    // The coordinates are of the old place: drop them with it.
     vevent.removeAllProperties("x-apple-structured-location");
     vevent.removeAllProperties("geo");
   }
@@ -297,16 +265,12 @@ export function editEvent(ics: string, change: EventChange): string {
   return calendar.toString();
 }
 
-/**
- * LOCATION as Apple writes it (the name, then the address on the next line), plus GEO and
- * X-APPLE-STRUCTURED-LOCATION, which Apple Calendar uses for the map and travel time.
- */
 function setPlace(vevent: ICAL.Component, place: Place): void {
   vevent.updatePropertyWithValue(
     "location",
     place.address ? `${place.name}\n${place.address}` : place.name,
   );
-  // Parameter values can't hold a double quote.
+  // why: iCalendar parameter values can't hold a double quote
   const name = place.name.replaceAll('"', "");
   const address = place.address.replaceAll('"', "");
   vevent.removeAllProperties("x-apple-structured-location");
@@ -369,17 +333,11 @@ function zonedProperty(name: string, at: Date, timeZone: string): ICAL.Property 
   return property;
 }
 
-/**
- * A VTIMEZONE for `timeZone` covering the event: the offset in force a year before it, then
- * every change up to a year after, each as its own observance. Built from Intl, so it matches
- * what the server uses to read the event back.
- */
 function vtimezone(timeZone: string, start: Date, end: Date): ICAL.Component {
   const year = 365 * 86_400_000;
   const from = new Date(start.getTime() - year);
   const changes = offsetChanges(from, new Date(end.getTime() + year), timeZone);
   const offsets = [from, ...changes].map((at) => offsetMinutes(at, timeZone));
-  // Daylight time is any offset above the zone's lowest one in the span.
   const standard = Math.min(...offsets);
   const component = new ICAL.Component("vtimezone");
   component.addPropertyWithValue("tzid", timeZone);
@@ -391,7 +349,6 @@ function vtimezone(timeZone: string, start: Date, end: Date): ICAL.Component {
   return component;
 }
 
-/** Each instant in [from, to) where the zone's offset changes, to the minute. */
 function offsetChanges(from: Date, to: Date, timeZone: string): Date[] {
   const changes: Date[] = [];
   const day = 86_400_000;
@@ -404,7 +361,6 @@ function offsetChanges(from: Date, to: Date, timeZone: string): Date[] {
   return changes;
 }
 
-/** Binary search for the first minute in (low, high] with a different offset from `low`. */
 function firstChange(low: number, high: number, offsetAt: (ms: number) => number): number {
   const before = offsetAt(low);
   let [lo, hi] = [low, high];
@@ -421,7 +377,6 @@ function firstChange(low: number, high: number, offsetAt: (ms: number) => number
 
 function observance(at: Date, before: number, after: number, daylight: boolean) {
   const component = new ICAL.Component(daylight ? "daylight" : "standard");
-  // DTSTART is the local time as the clock read just before the change.
   const local = new Date(at.getTime() + before * 60_000);
   const start = new ICAL.Time(
     {

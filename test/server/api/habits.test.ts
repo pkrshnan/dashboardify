@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { DerivedStore } from "../../../src/health/derived-store";
 import { useApi } from "./helpers";
 
-// The test clock is 12:00 UTC on Tuesday 3 Nov 2026.
 const DAILY = { kind: "KIND_DAILY" };
 
 describe("HabitService", () => {

@@ -1,12 +1,7 @@
-// Reading and editing Habits.md (docs/habits.md): each top-level `- ` line that isn't a checkbox
-// is a habit, `Name <!-- id:… -->`, with its details as sub-bullets (docs/fields.md). Every
-// other line is kept exactly as it is. Pure: habit-store.ts reads and writes the file.
-
 import { slugOf } from "../lists/list-store";
 import { type Fields, formatFields, itemEnd, readFields, replaceItem } from "../vault/fields";
 import { isIsoDate } from "../vault/time";
 
-/** 1 is Monday and 7 is Sunday, as Temporal counts them. */
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export type Schedule =
@@ -17,14 +12,11 @@ export type Schedule =
 export type HabitState = "active" | "paused" | "archived";
 
 export interface Habit {
-  /** From the line's `<!-- id:… -->`, or the name's slug when the line has none. */
   id: string;
   name: string;
   schedule: Schedule;
-  /** The rule after `auto`, as written: "steps ≥ 8000". Checked by facts.ts. */
   auto: string | null;
   color: string | null;
-  /** The day it began, so earlier days aren't misses; without one, its first tick. */
   since: string | null;
   state: HabitState;
   line: number;
@@ -32,7 +24,6 @@ export interface Habit {
 
 export type HabitFields = Omit<Habit, "id" | "line">;
 
-/** The palette the page offers (docs/design/README.md); a new habit takes the next unused. */
 export const HABIT_COLORS = [
   "#8FE3C8",
   "#FFB77A",
@@ -43,10 +34,9 @@ export const HABIT_COLORS = [
   "#B5D67A",
 ];
 
-/** The palette before the scenery redesign, in the same order. */
+// why: notes from before the scenery redesign still name these
 const OLD_COLORS = ["#BF5AF2", "#40C8E0", "#64D2FF", "#7D7AFF", "#FF7EB6", "#66D4CF", "#AC8E68"];
 
-/** A note may still name an old palette colour: it reads as the one that took its place. */
 function currentColor(color: string): string {
   return HABIT_COLORS[OLD_COLORS.indexOf(color)] ?? color;
 }
@@ -59,10 +49,8 @@ const WEEKLY = /^([1-7])\s*(?:×|x|times)?\s*(?:a|per)\s+week$/i;
 const HEX = /^#?([0-9a-f]{6})$/i;
 const MAX_TIMES = 7;
 
-/** The sub-bullet keys a habit owns, in the order they're written. */
 export const HABIT_KEYS = ["schedule", "auto", "colour", "since", "status"] as const;
 
-/** Every habit in the note, in note order. A second line with the same id gets `-2`, `-3`, …. */
 export function parseHabits(text: string): Habit[] {
   const habits: Habit[] = [];
   const taken = new Set<string>();
@@ -101,7 +89,6 @@ function parseLine(entry: string, line: number): Habit | null {
   };
 }
 
-/** Fills in the habit's fields. Values it can't read are skipped, leaving the default. */
 function readHabitFields(habit: Habit, fields: Fields): void {
   const schedule = fields.schedule ? parseSchedule(fields.schedule) : null;
   if (schedule) {
@@ -123,7 +110,6 @@ function readHabitFields(habit: Habit, fields: Fields): void {
   }
 }
 
-/** "daily", "every day", "3 a week", "3× a week", or weekdays: "Mon Wed Fri". */
 export function parseSchedule(field: string): Schedule | null {
   const lower = field.trim().toLowerCase();
   if (lower === "daily" || lower === "every day") {
@@ -150,7 +136,6 @@ export function scheduleText(schedule: Schedule): string {
   return "daily";
 }
 
-/** A schedule the API can accept: 1–7 a week, at least one weekday. */
 export function isValidSchedule(schedule: Schedule): boolean {
   if (schedule.kind === "weekly") {
     return Number.isInteger(schedule.times) && schedule.times >= 1 && schedule.times <= MAX_TIMES;
@@ -161,7 +146,6 @@ export function isValidSchedule(schedule: Schedule): boolean {
   return true;
 }
 
-/** A habit's line and its fields. */
 export function habitLines(habit: HabitFields & { id: string }): string[] {
   const fields = {
     schedule: scheduleText(habit.schedule),
@@ -173,10 +157,6 @@ export function habitLines(habit: HabitFields & { id: string }): string[] {
   return [`- ${habit.name} <!-- id:${habit.id} -->`, ...formatFields(fields, HABIT_KEYS, "")];
 }
 
-/**
- * Adds a habit at the end of the note's last run of habit lines (or the end of the note), with
- * an id no other habit has. Returns the new text and the habit as parsed back.
- */
 export function addHabit(text: string, fields: HabitFields): { text: string; habit: Habit } {
   const existing = parseHabits(text);
   const id = unique(slugOf(fields.name, "habit"), new Set(existing.map((h) => h.id)));
@@ -196,10 +176,6 @@ export function addHabit(text: string, fields: HabitFields): { text: string; hab
   return { text: next, habit };
 }
 
-/**
- * Rewrites one habit's line and fields with `patch`, writing its id so a later rename keeps it.
- * Other bullets under it stay. Returns null when there's no such habit.
- */
 export function updateHabit(
   text: string,
   id: string,
@@ -214,13 +190,11 @@ export function updateHabit(
   return { text: lines.join("\n"), habit: { ...habit, ...patch } };
 }
 
-/** The first palette colour no habit uses yet, or the first one when all are taken. */
 export function nextColor(habits: Habit[]): string {
   const used = new Set(habits.map((h) => h.color));
   return HABIT_COLORS.find((c) => !used.has(c)) ?? (HABIT_COLORS[0] as string);
 }
 
-/** A habit's name is one line without comment markers, which would break its id. */
 export function isValidName(name: string): boolean {
   const trimmed = name.trim();
   return trimmed !== "" && trimmed.length <= 80 && !/\n|<!--|-->/.test(trimmed);

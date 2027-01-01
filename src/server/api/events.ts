@@ -1,8 +1,3 @@
-// EventService: events from the sync cache, and single-event writes to iCloud. A write goes to
-// the server first (with If-None-Match or If-Match), then that calendar is synced so the cache
-// holds the server's copy and etag. iCloud's version always wins: a stale etag is ABORTED and
-// the client reloads.
-
 import type { CalendarAccounts, StoredCalendar } from "../../calendar/accounts";
 import { type CachedEvent, type EventCache, eventId } from "../../calendar/cache";
 import { CalDavError, PreconditionFailed, Unauthorized } from "../../calendar/caldav";
@@ -73,7 +68,7 @@ export class EventsService {
     if (!input.title?.trim()) {
       invalidArgument("event.title is required");
     }
-    // The request id becomes the UID and the file name, so a retry finds the same event.
+    // why: the request id names the file, so a retry finds the same event
     const key = (request.requestId || crypto.randomUUID()).replace(/[^A-Za-z0-9_-]/g, "");
     const uid = `${key}@dashboardify`;
     const ics = writeEvent({
@@ -92,7 +87,6 @@ export class EventsService {
       try {
         await client.put(`${calendar.href}${key}.ics`, ics);
       } catch (error) {
-        // Already there: an earlier try of this request got through.
         if (!(error instanceof PreconditionFailed)) {
           throw error;
         }
@@ -154,10 +148,7 @@ export class EventsService {
     return {};
   };
 
-  /**
-   * A failed delete may mean it was deleted elsewhere first: a 404, or a 412 because If-Match
-   * has nothing to match. Sync the calendar and see whether the event is still there.
-   */
+  // why: If-Match answers 412 when the event was deleted elsewhere first
   private async alreadyGone(event: CachedEvent, error: unknown): Promise<boolean> {
     if (error instanceof CalDavError && error.status === 404) {
       return true;
@@ -169,7 +160,6 @@ export class EventsService {
     return !this.deps.cache.resource(event.accountId, event.calendarId, event.href);
   }
 
-  /** Runs one write against the calendar's server, maps its errors, then resyncs. */
   private async write(
     calendar: StoredCalendar,
     run: (client: ReturnType<ConnectCalDav>) => Promise<void>,
@@ -191,7 +181,7 @@ export class EventsService {
     try {
       await this.deps.sync.syncCalendar(calendar.accountId, calendar.id);
     } catch {
-      // The write happened; the next tick will bring the cache up to date.
+      // why: the write went through, and the next tick brings the cache up to date
     }
   }
 
@@ -225,7 +215,6 @@ export class EventsService {
     return event;
   }
 
-  /** The event's calendar, if it can be changed: writable, and not a recurring occurrence. */
   private editable(event: CachedEvent): StoredCalendar {
     if (event.recurring) {
       failedPrecondition(
@@ -295,7 +284,6 @@ export class EventsService {
   }
 }
 
-/** The location as a Place: its first line is the name, the rest the address. */
 function placeOf(location: string, geo: { latitude: number; longitude: number }) {
   const [name = "", ...address] = location.split("\n");
   return placeView({ name, address: address.join(", "), ...geo });
@@ -303,7 +291,6 @@ function placeOf(location: string, geo: { latitude: number; longitude: number })
 
 const EDITABLE = ["title", "location", "place", "notes", "url", "startTime", "endTime"];
 
-/** The edit for the masked fields; times are checked together, so an end can't pass the start. */
 function changeFrom(fields: string[], input: EventInput, event: CachedEvent) {
   const has = (field: string) => fields.includes(field);
   const change: Omit<EventChange, "timeZone" | "now"> = {};
@@ -351,7 +338,6 @@ function times(startTime: string | undefined, endTime: string | undefined): [Dat
   return [start, end];
 }
 
-/** The time range a filter asks for, so only that part of the cache is read. */
 function range(filter: string | undefined, now: Date): [Date, Date] {
   const after = /end_time\s*>=?\s*"([^"]+)"/.exec(filter ?? "")?.[1];
   const before = /start_time\s*<=?\s*"([^"]+)"/.exec(filter ?? "")?.[1];

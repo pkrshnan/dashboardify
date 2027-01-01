@@ -1,7 +1,3 @@
-// Side-by-side lanes for overlapping events in the week grid. Pure, so it is unit tested without a
-// browser.
-
-/** Greedy lanes per cluster of overlapping spans (spans sorted by start). */
 export function assignLanes(
   spans: { start: number; end: number }[],
 ): { lane: number; lanes: number }[] {

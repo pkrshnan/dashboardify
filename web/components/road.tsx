@@ -1,7 +1,3 @@
-// The day's events as stops along a road (docs/scenery.md): across the scene on desktop, down the
-// left side on the phone. The next event is the largest, with Join for a call and Map for a
-// located place. A stop from a calendar opens the event panel.
-
 import type { CSSProperties } from "preact";
 import type { AgendaEvent } from "../../src/home/types";
 import { startsIn } from "../lib/format";
@@ -19,13 +15,10 @@ import {
 import { NARROW_QUERY, useMedia } from "../lib/use-media";
 
 interface Props {
-  /** Today's timed events. */
   events: AgendaEvent[];
   nowMin: number;
   isPhone: boolean;
-  /** Opens the event panel for "events/{id}". */
   onOpen: (event: string) => void;
-  /** "5 more" goes to the day's calendar. */
   onMore: () => void;
 }
 
@@ -77,7 +70,6 @@ function RoadLine() {
   );
 }
 
-/** Where the trees stand along the road, 0 to 1: between stops, clear of the walker. */
 function pines(count: number): number[] {
   const between = Math.max(count, 5);
   return [2 / between - 0.025, 2 / between, 4 / between];
@@ -98,7 +90,6 @@ function Pine({ at }: { at: number }) {
   );
 }
 
-/** You, just short of the next stop. */
 function Walker() {
   return (
     <svg class="road-walker" aria-hidden="true" width="28" height="46" viewBox="0 0 28 46">
@@ -109,7 +100,6 @@ function Walker() {
   );
 }
 
-/** The phone's road beside one stop: it swings left, then right, and stops at the last one. */
 function Bend({ index, last }: { index: number; last: boolean }) {
   const [from, to] = index % 2 === 0 ? [12, 28] : [28, 12];
   const middle = (from + to) / 2;

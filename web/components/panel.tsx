@@ -1,16 +1,10 @@
-// A solid panel over the scene (docs/scenery.md), in a page's three-column grid: one column at
-// the phone's width. `Big` is the large number most of them open with.
-
 import type { ComponentChildren } from "preact";
 
 export function Panel(props: {
   title: string;
-  /** Inside a Group, whose heading is a level up. */
   sub?: boolean;
-  /** Columns it takes, of three. */
   span?: 1 | 2 | 3;
   class?: string;
-  /** Beside the title: a switch or a link. */
   aside?: ComponentChildren;
   children: ComponentChildren;
 }) {
@@ -26,7 +20,6 @@ export function Panel(props: {
   );
 }
 
-/** Panels that belong together, under one heading. */
 export function Group(props: { title: string; class?: string; children: ComponentChildren }) {
   return (
     <section class="group" aria-label={props.title}>
@@ -36,7 +29,6 @@ export function Group(props: { title: string; class?: string; children: Componen
   );
 }
 
-/** "62%", then "15 under your usual" and the like in small type. */
 export function Big(props: { value: string; children?: ComponentChildren }) {
   return (
     <p class="big">

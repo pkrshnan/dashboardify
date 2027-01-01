@@ -1,15 +1,9 @@
-// Computed health tables: health-derived/<table>/YYYY/MM/YYYY-MM-DD.parquet, one file per local
-// date: one row for nights and days, one row per workout, walk, lifting set or sleep stage run
-// for workouts, walks, sets and stages. Everything here can be rebuilt from health-raw/, so it is
-// overwritten whole and not backed up. Every row carries the algorithm version that produced it.
-
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { parquetReadObjects } from "hyparquet";
 import { parquetWriteBuffer } from "hyparquet-writer";
 
 export type DerivedRow = Record<string, number | string | null>;
-/** Tables with one row per date. */
 export type DailyTable = "nights" | "days";
 export type Table = DailyTable | "workouts" | "walks" | "sets" | "stages";
 
@@ -24,7 +18,6 @@ export class DerivedStore {
     await this.writeAll(table, date, [row]);
   }
 
-  /** Replace the date's rows. With none, the file is removed, so stale rows don't linger. */
   async writeAll(table: Table, date: string, rows: DerivedRow[]): Promise<void> {
     const abs = this.path(table, date);
     const [first] = rows;
@@ -57,7 +50,6 @@ export class DerivedStore {
   }
 }
 
-/** Strings are STRING columns; numbers and nulls are DOUBLE. Every row has the same keys. */
 function toParquet(names: string[], rows: DerivedRow[]): ArrayBuffer {
   return parquetWriteBuffer({
     columnData: names.map((name) => ({

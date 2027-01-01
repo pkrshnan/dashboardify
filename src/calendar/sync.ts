@@ -1,8 +1,3 @@
-// Keeps calendar-cache.db in step with iCloud. Every tick (2 minutes) it reads the accounts from
-// settings.db, so an account added, removed or given a new password applies on the next tick.
-// A quiet tick is one PROPFIND: calendars whose ctag hasn't moved are skipped. Changed ones use
-// sync-collection, or a full etag comparison when the server has forgotten the token.
-
 import type { ConnectCalDav } from "../server/api/calendar-accounts";
 import type { Account, CalendarAccounts, StoredCalendar } from "./accounts";
 import { calendarId } from "./accounts";
@@ -14,39 +9,30 @@ import { readOccurrences } from "./ical";
 const DAY_MS = 86_400_000;
 const POLL_MS = 2 * 60_000;
 const MAX_BACKOFF_MS = 60 * 60_000;
-/** multiget batch size: iCloud answers large batches slowly. */
+// why: iCloud answers larger multigets slowly
 const BATCH = 50;
 
 export interface SyncDeps {
   accounts: CalendarAccounts;
   cache: EventCache;
   connect: ConnectCalDav;
-  /** Floating times and all-day dates are read in this zone. */
   timeZone: string;
   now?: () => Date;
   log?: (message: string) => void;
-  /** Called after every pass, e.g. to rewrite the daily note's agenda block. */
   onPass?: () => Promise<unknown>;
-  /** How calendar links are fetched; tests pass a fake server. */
   feedFetch?: (request: Request) => Promise<Response>;
 }
 
-/** Calendar links are fetched this often… */
 const LINK_EVERY_MS = 15 * 60_000;
-/** …and once an hour after one stops working. */
 const LINK_GONE_MS = 60 * 60_000;
 
-/** Occurrences are expanded from this far back (for the calendar guess's history)… */
 export const WINDOW_BACK_MS = 180 * DAY_MS;
-/** …to this far ahead. */
 export const WINDOW_AHEAD_MS = 60 * DAY_MS;
 
 export class CalendarSync {
   private readonly now: () => Date;
   private readonly log: (message: string) => void;
-  /** Per account: when to try next after a failure, and how long the last wait was. */
   private readonly backoff = new Map<string, { until: number; wait: number }>();
-  /** Per link: when it was last fetched. */
   private readonly fetched = new Map<string, number>();
   private timer?: ReturnType<typeof setInterval>;
   private running?: Promise<void>;
@@ -66,7 +52,6 @@ export class CalendarSync {
     clearInterval(this.timer);
   }
 
-  /** One pass over every account. Overlapping calls share the pass already running. */
   tick(): Promise<void> {
     this.running ??= this.pass().finally(() => {
       this.running = undefined;
@@ -74,7 +59,6 @@ export class CalendarSync {
     return this.running;
   }
 
-  /** Syncs one calendar now, as after a write, so the cache has the server's etag. */
   async syncCalendar(accountId: string, id: string): Promise<void> {
     const account = this.deps.accounts.get(accountId);
     const calendar = this.deps.accounts.calendar(accountId, id);
@@ -102,7 +86,6 @@ export class CalendarSync {
     if (account.kind === "ics") {
       return this.syncLink(account);
     }
-    // A refused password stops polling until it is replaced, which sets the status back to ok.
     if (account.status === "auth_failed" || !account.homeUrl) {
       return;
     }
@@ -130,7 +113,6 @@ export class CalendarSync {
     }
   }
 
-  /** A calendar link: a conditional GET; a new copy replaces the calendar's events. */
   private async syncLink(account: Account): Promise<void> {
     const now = this.now().getTime();
     const wait = this.backoff.get(account.id);
@@ -162,7 +144,6 @@ export class CalendarSync {
     }
   }
 
-  /** Keeps Settings' calendar list in step, writing only when something changed. */
   private refreshCalendars(account: Account, found: CalDavCalendar[]): void {
     const stored = this.deps.accounts.calendars(account.id);
     const same =
@@ -219,7 +200,6 @@ export class CalendarSync {
     });
   }
 
-  /** Without a usable token: start over (every etag and a new token) and diff against the cache. */
   private async compareAll(client: CalDavClient, accountId: string, calendar: StoredCalendar) {
     const cached = this.deps.cache.etags(accountId, calendar.id);
     const fresh = await client.sync(calendar.href, undefined);
@@ -255,13 +235,12 @@ export class CalendarSync {
     try {
       occurrences = readOccurrences(ics, this.window());
     } catch (error) {
-      // Keep the resource, so its etag stops it being fetched again, but show nothing for it.
+      // why: kept so its etag stops the unreadable event being fetched again
       this.log(`Skipped an event in ${accountId}/${id} that couldn't be read: ${String(error)}`);
     }
     this.deps.cache.put({ accountId, calendarId: id, href, etag, ics }, occurrences);
   }
 
-  /** The window moves a day at a time, so recurring events are expanded again once a day. */
   private reexpandDaily(): void {
     const day = this.now().toISOString().slice(0, 10);
     if (day === this.expandedDay) {

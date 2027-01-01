@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { loggedSets, parseLiftingLog } from "../../src/vault/lifting";
 
-// Exactly as written in a real daily note.
 const NOTE = `# 2026-11-08
 
 ## Workouts
@@ -39,7 +38,6 @@ describe("lifting log", () => {
     const sets = loggedSets(parseLiftingLog(NOTE));
 
     expect(sets).toHaveLength(12);
-    // Chest Press tags its lighter first line; Cable Fly's lighter first line is untagged.
     expect(sets.filter((s) => s.warmUp).map((s) => [s.exercise, s.weight])).toEqual([
       ["Chest Press", 60],
     ]);

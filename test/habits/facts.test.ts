@@ -28,7 +28,6 @@ feel: 4
 - 22:10 Long day.
   Second line of the same entry.
 `);
-// 23:12 on 11 Nov in London.
 const BED = Date.parse("2026-11-11T23:12:00Z");
 
 describe("parseRule", () => {

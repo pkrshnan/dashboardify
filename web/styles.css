@@ -1,7 +1,3 @@
-/* Home screen styles. Values come from docs/design/README.md; web/lib/use-media.ts has the sizes. */
-
-/* Atkinson Hyperlegible Next (SIL OFL, web/fonts/OFL.txt), weights 200–800, bundled so every
-   device draws the same font. Split as Google Fonts does: Latin, then accented Latin. */
 @font-face {
   font-family: "Atkinson Hyperlegible Next";
   src: url("./fonts/atkinson-next-latin.woff2") format("woff2");
@@ -25,7 +21,6 @@
 
 :root {
   color-scheme: dark;
-  /* The night scene's colours, until the shell sets the hour's (web/lib/scene.ts). */
   --bg: #0e1539;
   --text: #fdf6ea;
   --text-2: #a4afdf;
@@ -43,8 +38,6 @@
   --bad: #ff8881;
   --link: #8ab4ff;
   --gutter: 40px;
-  /* The type scale (docs/design/README.md). Every font-size is one of these; the phone redefines
-     a token rather than an element, so text of one role is one size everywhere. */
   --type-caption: 12px;
   --type-footnote: 14px;
   --type-body: 16px;
@@ -69,7 +62,6 @@ body {
   font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
-  /* As in an app: no grey flash on a tap, and no double-tap zoom (pinch still zooms). */
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -111,8 +103,6 @@ h2 {
   padding-bottom: 64px;
 }
 
-/* ---- Panels (docs/scenery.md): the title sits on the scene, the rest on solid panels ---- */
-
 .page {
   padding: 0 var(--gutter) 40px;
 }
@@ -122,7 +112,6 @@ h2 {
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  /* The panels start here whatever the words' length, over the foot of the scene. */
   min-height: 236px;
   padding: 36px 0 24px;
 }
@@ -170,7 +159,6 @@ h2 {
 }
 
 .panel {
-  /* Inputs, selected rows and boxes are cut out of the panel. */
   --fill: var(--bg);
   min-width: 0;
   padding: 18px 20px;
@@ -193,7 +181,6 @@ h2 {
   font-weight: 600;
 }
 
-/* Panels that belong together, under a heading a step above theirs. */
 .group + .group {
   margin-top: 36px;
 }
@@ -210,7 +197,6 @@ h2 {
   gap: 14px;
 }
 
-/* Four don't fit side by side here, and three would leave one alone on a row. */
 @media (max-width: 1199px) {
   .panel-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -236,7 +222,6 @@ h2 {
   font-size: var(--type-footnote);
 }
 
-/* A name and a value on one line, with a line over it. */
 .line-row {
   display: flex;
   align-items: center;
@@ -271,7 +256,6 @@ h2 {
   gap: 0 10px;
 }
 
-/* The other screens' boxes that sit straight on the ground. */
 .lift-index,
 .lift-screen,
 .habit-card,
@@ -281,13 +265,10 @@ h2 {
   background: var(--panel);
 }
 
-/* ---- Focus ---- */
-
 .focus {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  /* The road starts inside the scene and its labels run onto the ground. */
   min-height: 660px;
 }
 
@@ -331,8 +312,6 @@ h2 {
   font-weight: 600;
 }
 
-/* ---- The road (docs/scenery.md) ---- */
-
 .road {
   position: relative;
   height: 210px;
@@ -345,7 +324,6 @@ h2 {
   height: 110px;
 }
 
-/* The ground carries on under the drawing, behind the labels. */
 .road::before {
   content: "";
   position: absolute;
@@ -508,8 +486,6 @@ button.road-label {
   flex: none;
 }
 
-/* ---- Segmented control ---- */
-
 .segmented {
   display: flex;
   margin: 0;
@@ -537,8 +513,6 @@ button.road-label {
   background: var(--control);
   color: var(--text);
 }
-
-/* ---- Capture box ---- */
 
 .capture-wrap {
   display: flex;
@@ -596,7 +570,6 @@ button.road-label {
   pointer-events: none;
 }
 
-/* Moved by the input's scroll (useScrollWith in capture.tsx). */
 .capture-mirror-text {
   width: max-content;
   min-width: 100%;
@@ -639,7 +612,6 @@ button.road-label {
   text-decoration-style: solid;
 }
 
-/* The place "at …" was found as, under the preview line. */
 .capture-place {
   display: flex;
   align-items: center;
@@ -827,8 +799,6 @@ button.link {
   cursor: pointer;
 }
 
-/* ---- Checkbox rings ---- */
-
 .ring {
   appearance: none;
   -webkit-appearance: none;
@@ -848,10 +818,6 @@ button.link {
   box-shadow: inset 0 0 0 3px var(--bg);
   cursor: default;
 }
-
-/* All-day events: a hollow square in the calendar's colour, beside round task markers. */
-
-/* ---- Under the road: tasks, reminders, habits ---- */
 
 .today-capture {
   padding: 0 var(--gutter);
@@ -945,7 +911,6 @@ label.tick-row {
   cursor: pointer;
 }
 
-/* As wide as a tick box, so names line up across Today's lists. */
 .tomorrow-mark {
   flex: none;
   width: 6px;
@@ -954,7 +919,6 @@ label.tick-row {
   border-radius: 3px;
 }
 
-/* Outlined, as reminders are in the week. */
 .tomorrow-mark.reminder {
   border: 1.5px solid var(--text-2);
 }
@@ -991,8 +955,6 @@ label.tick-row {
 button.event-name {
   cursor: pointer;
 }
-
-/* ---- Week (docs/scenery.md): a panel per day with the hours down it; cards on the phone ---- */
 
 .week-grid {
   display: grid;
@@ -1108,7 +1070,6 @@ button.event-name {
   padding: 0 10px;
   border: 1px solid var(--text-2);
   border-radius: 12px;
-  /* Centred on its time, so one just before an event leaves the event's title clear. */
   transform: translateY(-50%);
   background: var(--panel);
   font-size: var(--type-footnote);
@@ -1160,8 +1121,6 @@ button.event-name {
   outline: none;
 }
 
-/* ---- Health trends (components/health.tsx) ---- */
-
 .strap-status {
   margin: 0;
   font-size: var(--type-footnote);
@@ -1205,7 +1164,6 @@ button.event-name {
   display: block;
   width: 100%;
   height: 84px;
-  /* The latest-day dot sits on the right edge. */
   overflow: visible;
 }
 
@@ -1287,8 +1245,6 @@ button.event-name {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-
-/* ---- Settings ---- */
 
 .line-value.lit {
   color: var(--accent);
@@ -1375,7 +1331,6 @@ button.event-name {
   color: var(--text-2);
 }
 
-/* Settings › General › Places */
 .place-chosen {
   display: flex;
   flex-wrap: wrap;
@@ -1548,7 +1503,6 @@ button.event-name {
   margin-top: 6px;
 }
 
-/* Pushes the buttons after it to the right, as Delete sits apart on the left. */
 .dialog-spacer {
   flex: 1;
 }
@@ -1564,14 +1518,13 @@ button.event-name {
   white-space: pre-line;
 }
 
-/* One above the other: side by side, a datetime input is too narrow for "10:30 PM". */
+/* why: side by side, a datetime input is too narrow for "10:30 PM" */
 .event-times {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-/* Delete, as tall as the buttons beside it. */
 .dialog-actions .device-revoke {
   height: 44px;
   padding: 0 20px;
@@ -1768,8 +1721,6 @@ button.event-name {
   color: var(--text-3);
 }
 
-/* ---- Sign-in ---- */
-
 .sign-in {
   max-width: 420px;
   margin: 18vh auto 0;
@@ -1843,8 +1794,6 @@ button.event-name {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-
-/* ---- Phone ---- */
 
 @media (max-width: 639px), (max-height: 500px) and (pointer: coarse) {
   :root {
@@ -1967,7 +1916,7 @@ button.event-name {
 
   .focus {
     min-height: 0;
-    /* The hill is wider than the screen; unclipped it widens the page and pushes the tab bar off. */
+    /* why: unclipped, the hill widens the page and pushes the tab bar off */
     overflow-x: clip;
   }
 
@@ -1975,12 +1924,10 @@ button.event-name {
     flex-direction: column;
     justify-content: flex-start;
     gap: 14px;
-    /* The scene shows between the words and the road. */
     min-height: calc(330px + env(safe-area-inset-top));
     padding-top: calc(20px + env(safe-area-inset-top));
   }
 
-  /* Each number over its label, so the four read at a glance. */
   .numbers {
     justify-content: space-between;
     gap: 12px;
@@ -2008,7 +1955,6 @@ button.event-name {
     padding: 0 var(--gutter) 12px;
   }
 
-  /* The brow of the hill, over the foot of the scene. */
   .road.phone::before {
     inset: -26px -10% auto;
     height: 60px;
@@ -2112,8 +2058,6 @@ button.event-name {
   }
 }
 
-/* ---- Activity ---- */
-
 .activity {
   --walk: #8fdcc3;
   --walk-fill: color-mix(in srgb, var(--walk) 25%, var(--panel));
@@ -2183,7 +2127,6 @@ button.event-name {
   gap: 24px;
 }
 
-/* A week with runs has a fifth total. */
 .activity-totals {
   grid-template-columns: none;
   grid-auto-flow: column;
@@ -2534,7 +2477,6 @@ button.event-name {
   background: color-mix(in srgb, var(--walk) 55%, var(--panel));
 }
 
-/* The month's chips name themselves; the phone's dots need the legend. */
 .month .legend {
   display: none;
 }
@@ -2645,7 +2587,6 @@ button.event-name {
     display: none;
   }
 
-  /* Too narrow for names: each workout or walk is a dot, styled like its row in the list. */
   .month-day-marks {
     flex-direction: row;
     flex-wrap: wrap;
@@ -2679,8 +2620,6 @@ button.event-name {
   }
 }
 
-/* ---- Navigation: the sidebar, and the phone's tab bar ---- */
-
 .frame {
   display: flex;
   min-height: 100dvh;
@@ -2688,13 +2627,12 @@ button.event-name {
 
 .frame-page {
   position: relative;
-  /* Its own stacking context, so the scene can sit behind the page's content. */
+  /* why: its own stacking context, so the scene sits behind the content */
   isolation: isolate;
   flex: 1;
   min-width: 0;
 }
 
-/* The painted scene behind the page's title (docs/scenery.md). */
 .scenery {
   position: absolute;
   inset: 0 0 auto;
@@ -2714,7 +2652,6 @@ button.event-name {
   height: 100%;
 }
 
-/* Dims the sky enough to read text over it, then ends the scene in the page's own colour. */
 .scenery::after {
   content: "";
   position: absolute;
@@ -2726,7 +2663,6 @@ button.event-name {
   );
 }
 
-/* Today's words sit in the darkest part of the sky, so its scene keeps its colour. */
 .scenery.tall::after {
   background: linear-gradient(color-mix(in srgb, var(--bg) 30%, transparent), transparent 45%);
 }
@@ -2745,7 +2681,6 @@ button.event-name {
   background: var(--side);
 }
 
-/* The week needs the room more in a small window. */
 @media (max-width: 1199px) {
   .sidebar {
     width: 180px;
@@ -2781,7 +2716,6 @@ button.event-name {
   color: var(--bg);
 }
 
-/* More, the phone's other pages (modules/more.tsx) */
 .more-pages {
   display: flex;
   flex-direction: column;
@@ -2817,7 +2751,7 @@ button.event-name {
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   border-top: 1px solid var(--line-3);
   background: var(--bg);
-  /* A long press on a tab is a tap held, not a link preview or a text selection. */
+  /* why: a long press on a tab is a tap held, not a link preview */
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
@@ -2846,21 +2780,16 @@ button.event-name {
     height: calc(330px + env(safe-area-inset-top));
   }
 
-  /* Below the words and numbers, so the sun and moon never sit behind them. */
   .scenery.tall svg {
     height: 190px;
-    /* The afternoon glow reaches above the picture. */
     overflow: visible;
     margin-top: calc(140px + env(safe-area-inset-top));
   }
 
-  /* Room for the tab bar under the last row of every page. */
   .frame-page {
     padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
 }
-
-/* ---- Lists (docs/lists.md): the lists beside the open one; one at a time on the phone ---- */
 
 .list-index nav {
   margin: 0 -10px 14px;
@@ -2886,7 +2815,6 @@ button.event-name {
   color: inherit;
 }
 
-/* The page's main button, and a quieter one. */
 .main-button,
 .soft-button {
   display: inline-flex;
@@ -2909,7 +2837,6 @@ button.event-name {
   font-weight: 600;
 }
 
-/* Under Tasks, which is pinned above the lists. */
 .list-rule {
   margin: 8px 10px;
   border: 0;
@@ -2965,7 +2892,6 @@ button.event-name {
   gap: 8px;
 }
 
-/* The app's dropdown (components/pick-menu.tsx): a pill and the menu it opens. */
 .pick {
   position: relative;
   flex: none;
@@ -3043,7 +2969,6 @@ button.event-name {
   outline: none;
 }
 
-/* A tick beside the current choice. */
 .pick-menu button[aria-checked="true"]::before {
   content: "";
   position: absolute;
@@ -3155,8 +3080,6 @@ button.event-name {
   border-bottom: 0;
 }
 
-/* The handle to drag an item to another section, shown on hover. It sits in the gutter left of
-   the tick, so the rings stay in line with the add box. */
 .list-grip {
   position: absolute;
   left: -20px;
@@ -3189,7 +3112,6 @@ button.event-name {
   color: var(--text-2);
 }
 
-/* While dragging: the row stays as a dim gap, the target section lights up. */
 .list-row.dragging .list-item {
   color: var(--text-3);
 }
@@ -3277,15 +3199,12 @@ button.event-name {
   min-height: 44px;
 }
 
-/* No hover on the phone, so the handle always shows, in the row since the gutter is narrow. */
 .lists.phone .list-grip {
   position: static;
   width: 40px;
   height: 44px;
   opacity: 1;
 }
-
-/* ---- Night ---- */
 
 .night-times {
   margin: 4px 0 16px;
@@ -3357,7 +3276,6 @@ button.event-name {
   font-size: var(--type-footnote);
 }
 
-/* The Health page's day or the Books page's year, between a step each way. */
 .stepper {
   display: flex;
   align-items: center;
@@ -3387,8 +3305,6 @@ button.event-name {
   min-width: 96px;
   text-align: center;
 }
-
-/* ---- Day trace (docs/day-trace.md) ---- */
 
 .day-trace {
   --hr: #f7a3bd;
@@ -3437,7 +3353,6 @@ button.event-name {
   border: 1px dashed var(--text-3);
 }
 
-/* Hairlines and space group the charts, as on the rest of the page; no cards. */
 .trace {
   border-top: 1px solid var(--line-2);
   padding: 16px 0 4px;
@@ -3549,7 +3464,7 @@ button.event-name {
   fill: #8fdcc3;
 }
 
-/* Inside the plot, so the phone keeps the full width; a backing keeps them over the line. */
+/* why: inside the plot, so the phone keeps the full width */
 .trace-tick {
   position: absolute;
   left: 0;
@@ -3610,8 +3525,6 @@ button.event-name {
   font-size: var(--type-footnote);
 }
 
-/* ---- Habits (docs/habits.md#web) ---- */
-
 .habits {
   display: grid;
   grid-template: "head head" auto "week histories" 1fr / 390px minmax(0, 1fr);
@@ -3619,7 +3532,6 @@ button.event-name {
   align-items: start;
 }
 
-/* A picked habit's settings go beside the histories, which move below when there's no room. */
 .habits.open {
   grid-template: "head head head" auto "week histories panel" 1fr / 390px minmax(0, 1fr) 340px;
 }
@@ -3701,7 +3613,6 @@ button.event-name {
   background: var(--fill);
 }
 
-/* An 18 px dot in a slot tall enough to tap. */
 .habit-dot {
   display: grid;
   place-items: center;
@@ -3785,11 +3696,9 @@ button.event-name {
   flex-basis: 100%;
 }
 
-/* The grid and the months over it are right-aligned and clip on the left, so a narrow panel
-   drops the oldest weeks instead of scrolling. */
+/* why: right-aligned to clip on the left, so a narrow panel keeps the newest weeks */
 .habit-months {
   display: flex;
-  /* From the newest week back: the weeks the grid drops wrap to a second line, out of sight. */
   flex-flow: row-reverse wrap;
   gap: 3px;
   padding-right: 2px;
@@ -3829,7 +3738,6 @@ button.event-name {
   display: flex;
   justify-content: flex-end;
   gap: 3px;
-  /* Whole weeks only: a week is 15px, and what doesn't fit falls off the left. */
   width: calc(round(down, 100% - 1px, 15px) + 1px);
   margin: 0 0 0 auto;
   padding: 2px;
@@ -3838,7 +3746,6 @@ button.event-name {
   overflow: hidden;
 }
 
-/* A weekly habit: one bar per week, as tall as a column of days. */
 .habit-grid.weeks .habit-cell {
   flex: none;
   height: 102px;
@@ -4177,11 +4084,6 @@ button.habit-cell {
   height: 44px;
 }
 
-/* Today's habits, under the focus row: quiet chips that fill with the habit's colour when done. */
-
-/* ---- Books (docs/readwise.md#books-page) ---- */
-
-/* Reading now and Books by month, stacked beside the finished list. */
 .book-side {
   display: flex;
   flex-direction: column;
@@ -4307,14 +4209,11 @@ button.habit-cell {
   font-size: var(--type-footnote);
 }
 
-/* On the phone, what you are reading now comes before the long list. */
 @media (max-width: 639px), (max-height: 500px) and (pointer: coarse) {
   .books-page .book-side {
     order: -1;
   }
 }
-
-/* ---- Lifting (docs/lifting.md) ---- */
 
 .lifting,
 .lifting-page {
@@ -4743,7 +4642,6 @@ button.habit-cell {
   white-space: nowrap;
 }
 
-/* The last session shows rest and peak HR; on the phone the table keeps to sets and change. */
 .lifting-page.phone .lift-history th:nth-child(4),
 .lifting-page.phone .lift-history td:nth-child(4),
 .lifting-page.phone .lift-history th:nth-child(5),
@@ -4751,9 +4649,6 @@ button.habit-cell {
   display: none;
 }
 
-/* ---- Lifting: the log screen ---- */
-
-/* The title and its button share a row, so the row carries the spacing the title used to. */
 .lift-index-head {
   display: flex;
   align-items: center;
@@ -5070,29 +4965,24 @@ button.lift-row {
   margin-right: 0;
 }
 
-/* In the side column, line the way back up with the title under it. */
 .lift-back.side {
   margin: 0 10px 4px;
 }
 
-/* ---- iPhone: what makes the page act like an app (docs/design/README.md, iPhone) ---- */
-
 @media (max-width: 639px), (max-height: 500px) and (pointer: coarse) {
-  /* The notch side in landscape. */
   .frame-page {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
 
-  /* The keyboard covers the tab bar in an app; here it would ride above the keyboard. */
+  /* why: the keyboard covers an app's tab bar; here the bar would ride above it */
   body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea):focus)
     .tab-bar {
     visibility: hidden;
   }
 }
 
-/* Touch screens: a pressed control dims, as iOS buttons do. Safari only applies :active on touch
-   when the page listens for touchstart (app.tsx). */
+/* why: Safari applies :active only with the touch listener in app.tsx */
 @media (hover: none) {
   .tab-bar a,
   button {
@@ -5105,9 +4995,6 @@ button.lift-row {
     transition: none;
   }
 }
-
-/* ---- A narrow desktop window, such as half a laptop's screen: between the phone and the full
-   layout (web/lib/use-media.ts). Columns stack and the week scrolls sideways. ---- */
 
 @media (min-width: 640px) and (max-width: 959px) and (min-height: 501px),
   (min-width: 640px) and (max-width: 959px) and (pointer: fine) {
@@ -5126,7 +5013,6 @@ button.lift-row {
     gap: 0;
   }
 
-  /* The numbers sit lower here, where the sun can be behind them. */
   .scenery.tall::after {
     background: linear-gradient(
       color-mix(in srgb, var(--bg) 60%, transparent),
@@ -5151,7 +5037,6 @@ button.lift-row {
     grid-column: 1 / -1;
   }
 
-  /* A panel that would sit alone beside a gap takes the row. */
   .span-1:first-child:has(+ .span-2),
   .span-2 + .span-1:is(:last-child, :has(+ .span-3)),
   .span-1:nth-child(3):is(:last-child, :has(+ .span-3)) {
@@ -5164,7 +5049,6 @@ button.lift-row {
     padding-bottom: 8px;
   }
 
-  /* The hours stay put while the days pass under them. */
   .week-hours {
     position: sticky;
     left: 0;

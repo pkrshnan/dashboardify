@@ -1,10 +1,7 @@
-// Registers web/public/sw.js, which shows reminders, and follows its taps: a tap on a reminder
-// while the app is open asks it to go to the reminder's address.
-
 import { navigate } from "./use-route";
 
 export function startServiceWorker(container = navigator.serviceWorker): void {
-  // Missing over plain http (the demo on a LAN address) and in old browsers; reminders need it.
+  // why: missing over plain HTTP and in old browsers
   if (!container) {
     return;
   }
@@ -19,7 +16,6 @@ export function startServiceWorker(container = navigator.serviceWorker): void {
   });
 }
 
-/** The address in an `{type: "open", hash}` message from the worker, if it is one of ours. */
 export function openHash(data: unknown): string | undefined {
   if (typeof data !== "object" || data === null) {
     return undefined;

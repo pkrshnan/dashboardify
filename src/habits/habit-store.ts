@@ -1,7 +1,3 @@
-// Habits.md and the ticks in daily notes: reading the habits, adding and editing one with the
-// note's etag so a change made in Obsidian meanwhile isn't overwritten, and ticking a day.
-// docs/habits.md has the format.
-
 import { createHash } from "node:crypto";
 import { isIsoDate } from "../vault/time";
 import { habitIds, type Vault } from "../vault/vault";
@@ -23,14 +19,12 @@ export const HABITS_PATH = "Habits.md";
 
 export interface HabitsDoc {
   habits: Habit[];
-  /** A hash of Habits.md; an edit that sends an old one is refused. */
   etag: string;
 }
 
 export interface HabitWithStats {
   habit: Habit;
   stats: HabitStats;
-  /** Its first day: `since`, else its first tick, else today. */
   start: string;
 }
 
@@ -41,7 +35,6 @@ export class StaleHabits extends Error {}
 export class InvalidHabit extends Error {}
 
 export class HabitStore {
-  /** Each daily note's ticks with the mtime they were read at, so a stats call reads only changes. */
   private cache = new Map<string, { mtime: number | null; ids: string[] }>();
 
   constructor(private readonly vault: Vault) {}
@@ -55,7 +48,6 @@ export class HabitStore {
     return (await this.read()).habits.find((h) => h.id === id) ?? null;
   }
 
-  /** Appends a habit to Habits.md (made when missing) with a fresh id and, unless given, colour. */
   async create(fields: NewHabit): Promise<Habit> {
     let added: Habit | undefined;
     await this.vault.update(HABITS_PATH, (current) => {
@@ -78,7 +70,6 @@ export class HabitStore {
     return added;
   }
 
-  /** Rewrites one habit's line. `etag`, when given, must match Habits.md as it is now. */
   async update(id: string, etag: string | undefined, patch: Partial<HabitFields>): Promise<Habit> {
     let stale = false;
     let updated: Habit | null = null;
@@ -102,7 +93,6 @@ export class HabitStore {
     return updated;
   }
 
-  /** Ticks or unticks a habit on a day. Ticking twice is one tick. */
   async mark(id: string, date: string, done: boolean): Promise<void> {
     if (!isIsoDate(date)) {
       throw new InvalidHabit(`${date} isn't a date.`);
@@ -115,7 +105,6 @@ export class HabitStore {
     );
   }
 
-  /** The habit ids ticked on each day from `from` to `to`; days with none are left out. */
   async marks(from: string, to: string): Promise<Map<string, Set<string>>> {
     const marks = new Map<string, Set<string>>();
     for (const date of datesBetween(from, to)) {
@@ -127,10 +116,6 @@ export class HabitStore {
     return marks;
   }
 
-  /**
-   * Every habit with its streak and counts as of `today`. A hand tick always counts; on a day
-   * without one, `mark` can say how it went (auto ticks), or null for not done.
-   */
   async stats(
     today: string,
     mark: (habit: Habit, date: string) => DayMark | null = () => null,
@@ -163,7 +148,6 @@ export class HabitStore {
   }
 }
 
-/** The earlier of `since` and the first tick, so fixing a day before `since` counts; else today. */
 function startOf(habit: Habit, marks: Map<string, Set<string>>, today: string): string {
   const first = [...marks.keys()].sort().find((date) => marks.get(date)?.has(habit.id));
   const earliest = [habit.since, first, today].filter(

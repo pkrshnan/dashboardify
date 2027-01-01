@@ -1,8 +1,3 @@
-// A day's facts and the one rule auto habits use (docs/habits.md#auto-ticks): `auto <fact> <op>
-// <value>` compares a single named value for the day, so a new source is a new fact here, not a
-// resolver per habit. factsFrom is pure; FactReader gathers its inputs from the vault and the
-// derived tables, cached per day by the files' mtimes.
-
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import type { DerivedRow, DerivedStore } from "../health/derived-store";
@@ -20,13 +15,10 @@ export type Op = ">=" | "<=";
 export interface FactDef {
   label: string;
   kind: FactKind;
-  /** A night fact counts for the evening the night started, read from the next day's data. */
   night: boolean;
-  /** What a bare `auto <fact>` means. Times are minutes after noon. */
   rule: { op: Op; value: number };
 }
 
-/** Each fact by its name in a rule. Order is the page's "Ticks itself from" menu. */
 export const FACTS = {
   steps: { label: "Steps", kind: "count", night: false, rule: { op: ">=", value: 8000 } },
   active_kcal: {
@@ -76,16 +68,13 @@ export interface Rule {
 
 export interface FactInputs {
   note: Note | null;
-  /** The next day's note, for the night that started this evening. */
   nextNote: Note | null;
   day: DerivedRow | null;
   nextNight: DerivedRow | null;
   workouts: DerivedRow[];
-  /** Readwise's day: null for a day with nothing, undefined when Readwise isn't connected. */
   reading?: ReadingDay | null;
 }
 
-/** What the Readwise sync has cached (src/readwise/cache.ts), and whether it is connected. */
 export interface ReadingSource {
   connected(): boolean;
   day(date: string): ReadingDay | undefined;
@@ -94,7 +83,6 @@ export interface ReadingSource {
 const RULE = /^([a-z0-9_]+)(?:\s*(≥|≤|>=|<=)\s*(\S+))?$/;
 const TIME = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 const WORKOUT_KINDS = ["lifting", "running", "volleyball", "walking"] as const;
-/** Unsure workouts (`Lifting?`) wait for a review; dismissed ones never count. */
 const COUNTED_STATUSES = new Set(["confirmed", "detected"]);
 const MINUTES_PER_DAY = 1440;
 const NOON = 720;
@@ -103,7 +91,6 @@ export function isFactName(name: string): name is FactName {
   return Object.hasOwn(FACTS, name);
 }
 
-/** "steps ≥ 8000", "lights_out <= 23:30", or a bare fact; null when it isn't a rule. */
 export function parseRule(text: string): Rule | null {
   const match = RULE.exec(text.trim());
   const fact = match?.[1] ?? "";
@@ -128,12 +115,11 @@ function parseValue(kind: FactKind, text: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-/** Minutes after noon, so 00:20 (720 + 20) is later than 23:30 (690). */
+// why: counted from noon, so 00:20 sorts after 23:30
 export function afterNoon(minutesOfDay: number): number {
   return (minutesOfDay + NOON) % MINUTES_PER_DAY;
 }
 
-/** How a day went for `rule`: done when its fact passes, pending while it may still arrive. */
 export function autoMark(rule: Rule, facts: DayFacts, date: string, today: string): DayMark {
   const value = facts[rule.fact];
   const passes = rule.op === ">=" ? (v: number) => v >= rule.value : (v: number) => v <= rule.value;
@@ -145,10 +131,6 @@ export function autoMark(rule: Rule, facts: DayFacts, date: string, today: strin
   return ready >= today ? "pending" : "open";
 }
 
-/**
- * A HabitStore.stats callback over facts already read: each habit with a rule is marked from
- * them, and the rest (or a rule that doesn't parse) fall back to hand ticks.
- */
 export function autoMarker(
   facts: Map<string, DayFacts>,
   today: string,
@@ -166,7 +148,6 @@ export function autoMarker(
   };
 }
 
-/** The day's facts. A fact with no data is left out, never zero, so it can stay pending. */
 export function factsFrom(inputs: FactInputs, timeZone: string): DayFacts {
   const fm = inputs.note?.frontmatter ?? {};
   const facts: DayFacts = {
@@ -195,7 +176,6 @@ function zoneTwoUp(day: DerivedRow | null): number | undefined {
     : zones.reduce((sum = 0, z = 0) => sum + z, 0);
 }
 
-/** The start of the night's sleep window: lying down and still, not sleep onset. */
 function lightsOut(night: DerivedRow | null, timeZone: string): number | undefined {
   const bed = num(night?.bed_ts);
   if (bed === undefined) {
@@ -210,7 +190,6 @@ function journalEntries(note: Note | null): number | undefined {
   return lines ? lines.filter((l) => /^- \d{2}:\d{2} /.test(l)).length : undefined;
 }
 
-/** Once Readwise is connected, a day with no reading is 0, not pending. */
 function readingFacts(day: ReadingDay | null | undefined): DayFacts {
   if (day === undefined) {
     return {};
@@ -219,15 +198,11 @@ function readingFacts(day: ReadingDay | null | undefined): DayFacts {
   return { reading_min: minutes, highlights: day?.highlights ?? 0 };
 }
 
-/** Sets logged under `## Workouts`. */
 function hasLiftingLog(note: Note | null): boolean {
   return note !== null && loggedSets(parseLiftingLog(note.body)).length > 0;
 }
 
-/**
- * Workouts by kind. Logged sets count as a lift even with no lifting workout: when HR stays low
- * the strap finds none, and the sets are matched to moving in place instead.
- */
+// why: when HR stays low the strap finds no workout, so logged sets count too
 function workoutCounts(rows: DerivedRow[], lifted: boolean): DayFacts {
   if (rows.length === 0 && !lifted) {
     return {};
@@ -244,7 +219,6 @@ function workoutCounts(rows: DerivedRow[], lifted: boolean): DayFacts {
   return counts;
 }
 
-/** Reads each day's facts, keeping them until one of the files they came from changes. */
 export class FactReader {
   private cache = new Map<string, { key: string; facts: DayFacts }>();
 

@@ -1,6 +1,3 @@
-// One habit's history on the Habits page (docs/habits.md#web): its streak over a GitHub-style
-// grid of weeks, Monday at the top. A habit done so many times a week has a square per week.
-
 import { dayMonth } from "../lib/format";
 import {
   cellLabel,
@@ -20,7 +17,6 @@ export function HabitHistory(props: {
   days: HabitDayView[];
   facts: FactView[];
   weeks: number;
-  /** Makes each square a button that fixes its day; left out on the phone. */
   onTick?: (date: string, done: boolean) => void;
 }) {
   const { habit, days, weeks, onTick } = props;
@@ -76,7 +72,6 @@ function Streak({ habit, facts }: { habit: HabitView; facts: FactView[] }) {
   );
 }
 
-/** A weekly habit's grid: one square per week, filled once the week is met. Read-only. */
 function WeekGrid(props: { boxes: WeekBox[]; times: number; name: string }) {
   return (
     <div
@@ -95,7 +90,6 @@ function WeekGrid(props: { boxes: WeekBox[]; times: number; name: string }) {
   );
 }
 
-/** Weeks as columns, Monday at the top. With `onToggle` each square is a button. */
 function HabitGrid(props: {
   cells: GridCell[][];
   name: string;

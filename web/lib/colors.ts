@@ -1,7 +1,3 @@
-// Status, category and health colours, as listed in docs/design/README.md, for colours computed in
-// code (alpha fills, charts). Text follows the scene (web/lib/scene.ts), so it is a CSS variable.
-// Status colours carry meaning and are never used for categories.
-
 import type { Category, HealthGroup, Tone } from "../../src/home/types";
 
 export const TEXT = "var(--text)";
@@ -15,7 +11,6 @@ export const STATUS = {
   warn: "#FF9F0A",
 };
 
-/** Paper colours, light enough that a block in one carries the page's dark ground as text. */
 export const CATEGORY: Record<Category, string> = {
   work: "#B9A5F5",
   fitness: "#8FDCC3",
@@ -39,7 +34,6 @@ export function toneColor(tone: Tone): string {
   return tone === "bad" ? STATUS.bad : TEXT_3;
 }
 
-/** A hex colour with an alpha byte, e.g. alpha("#3395FF", 0.15). */
 export function alpha(hex: string, amount: number): string {
   const byte = Math.round(Math.min(1, Math.max(0, amount)) * 255);
   return `${hex}${byte.toString(16).padStart(2, "0").toUpperCase()}`;

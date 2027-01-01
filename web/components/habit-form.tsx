@@ -1,6 +1,3 @@
-// A habit's settings: its name, how often, what ticks it, and its colour (docs/habits.md#web).
-// The same form adds a habit and edits one; Return or the button saves.
-
 import { useState } from "preact/hooks";
 import type { HabitInput } from "../api";
 import {
@@ -115,7 +112,6 @@ function HowOften(props: { schedule: HabitSchedule; onChange: (s: HabitSchedule)
   );
 }
 
-/** A daily habit has no days of its own yet; Set days starts from Monday, Wednesday, Friday. */
 function withKind(schedule: HabitSchedule, kind: ScheduleKind): HabitSchedule {
   const days = schedule.days.length > 0 ? schedule.days : NEW_SCHEDULE.days;
   return { ...schedule, kind, days };

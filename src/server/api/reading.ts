@@ -1,6 +1,3 @@
-// ReadingService: a year in Readwise Books from readwise-cache.db (docs/readwise.md#books-page).
-// The sync fills the cache; this only reads it.
-
 import type { ReadwiseAccount } from "../../readwise/account";
 import type { CachedBook, ReadingCache } from "../../readwise/cache";
 import { localDate } from "../../vault/time";

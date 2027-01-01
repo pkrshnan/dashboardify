@@ -1,6 +1,3 @@
-// NotificationService: when reminders go, and the browsers that get them. A browser's endpoint
-// and keys go in and are never returned.
-
 import type { Notifier } from "../../notifications/notifier";
 import {
   type NotificationPrefs,
@@ -62,7 +59,7 @@ export class NotificationsService {
     const input = request.pushSubscription;
     const subject = currentOrigin();
     if (!subject?.startsWith("https://")) {
-      // VAPID's subject must be https: or mailto:, and Apple refuses every push signed otherwise.
+      // why: Apple refuses every push whose VAPID subject isn't https: or mailto:
       failedPrecondition(
         "Open the app over https, as Tailscale Serve gives it, to turn notifications on.",
       );

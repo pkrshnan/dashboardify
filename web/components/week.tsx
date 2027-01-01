@@ -1,8 +1,3 @@
-// The calendar as hours with blocks in them (docs/scenery.md): on desktop a panel per day for a
-// rolling week from today, on the phone one day. All-day events and untimed tasks sit on top. An
-// event opens its panel. Nothing here can be ticked: that happens on Today and in Tasks. Done tasks
-// stay, struck through, so the week shows what got done.
-
 import type { AgendaEvent, DayAgenda } from "../../src/home/types";
 import { alpha, CATEGORY } from "../lib/colors";
 import { dayLabel, hourLabel } from "../lib/format";
@@ -12,7 +7,6 @@ import { EventName } from "./event-open";
 const FIRST_HOUR = 7;
 const LAST_HOUR = 22;
 export const HOUR_PX = 38;
-/** Under this a block has room for its title only. */
 const TWO_LINES_PX = 44;
 const MIN_BLOCK_PX = 26;
 
@@ -23,23 +17,20 @@ const HOURS = Array.from(
 
 const BODY_HEIGHT = `${(LAST_HOUR - FIRST_HOUR) * HOUR_PX}px`;
 
-/** Minutes of the day to pixels down the grid, kept inside its hours. */
 function gridY(min: number): number {
   const inside = Math.min(Math.max(min, FIRST_HOUR * 60), LAST_HOUR * 60);
   return ((inside - FIRST_HOUR * 60) / 60) * HOUR_PX;
 }
 
 interface Props {
-  /** The server's date: that day is outlined, with a line for now. */
   today: string;
   days: DayAgenda[];
-  /** Opens the event panel for "events/{id}". */
   onOpen: (event: string) => void;
 }
 
 export function WeekGrid(props: Props & { nowMin: number }) {
   const { days, nowMin, onOpen } = props;
-  // Every day leaves the same room on top, so the hours line up across the week.
+  // why: every day leaves the same room on top, so the hours line up
   const rows = Math.max(1, ...days.map(untimedCount));
   return (
     <div class="week-grid" style={{ "--untimed": rows, "--days": days.length }}>
@@ -70,7 +61,6 @@ function Hours() {
   );
 }
 
-/** One day; `nowMin` only on today. */
 function DayPanel(props: { day: DayAgenda; nowMin: number | null; onOpen: Props["onOpen"] }) {
   const { day, nowMin, onOpen } = props;
   const inHours = nowMin !== null && nowMin >= FIRST_HOUR * 60 && nowMin <= LAST_HOUR * 60;
@@ -94,7 +84,6 @@ function untimedCount(day: DayAgenda): number {
   return day.allDay.length + day.dated.length + day.datedDone.length;
 }
 
-/** Over the hours: all-day events, then tasks with no time, done ones last. */
 function Untimed({ day, onOpen }: { day: DayAgenda; onOpen: Props["onOpen"] }) {
   return (
     <div class="week-untimed">
@@ -120,11 +109,9 @@ function Untimed({ day, onOpen }: { day: DayAgenda; onOpen: Props["onOpen"] }) {
   );
 }
 
-/** A day's events, overlapping ones side by side. Finished ones fade. */
 function Blocks(props: { day: DayAgenda; nowMin: number; onOpen: Props["onOpen"] }) {
   const { events } = props.day;
   const spans = events.map((e) => {
-    // One that starts after the last hour still shows, at the foot.
     const top = Math.min(gridY(e.startMin), gridY(LAST_HOUR * 60) - MIN_BLOCK_PX);
     return { start: top, end: top + Math.max(MIN_BLOCK_PX, gridY(e.endMin) - top - 3) };
   });

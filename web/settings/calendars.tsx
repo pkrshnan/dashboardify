@@ -1,6 +1,3 @@
-// Settings › Calendars (the "Settings › Calendars" artboards): connect one iCloud account, choose
-// how each calendar shows, and say where new events go. Changes save as you make them.
-
 import { useCallback, useEffect, useState } from "preact/hooks";
 import {
   type CalendarAccountView,
@@ -23,7 +20,6 @@ import { NewEvents } from "./new-events";
 import type { SectionProps } from "./settings";
 
 interface Loaded {
-  /** The iCloud account and its calendars. */
   account?: CalendarAccountView;
   calendars: CalendarView[];
   links: Link[];
@@ -65,7 +61,6 @@ export function Calendars({ token, onUnauthorized }: SectionProps) {
   );
 }
 
-/** The iCloud account, its calendars, the links and the preferences, reloaded on demand. */
 function useCalendars(
   token: SectionProps["token"],
   onUnauthorized: SectionProps["onUnauthorized"],

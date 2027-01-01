@@ -1,7 +1,3 @@
-// The event panel: tap an event on Today or in the week to see it, then Edit or Delete.
-// Repeating events and read-only calendars open read-only, with why. Saves and deletes send the etag, so a change
-// made in Apple Calendar meanwhile is refused rather than overwritten.
-
 import { useEffect, useState } from "preact/hooks";
 import { deleteEvent, type EventDetail, getEvent, type Token, updateEvent } from "../api";
 import {
@@ -17,11 +13,9 @@ type Step = "view" | "edit" | "delete";
 
 interface Props {
   token: Token;
-  /** "events/{id}". */
   name: string;
   timeZone: string;
   onClose: () => void;
-  /** After a save or delete, to refresh the home screen. */
   onChanged: () => Promise<void>;
 }
 

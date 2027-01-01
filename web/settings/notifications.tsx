@@ -1,7 +1,3 @@
-// Settings › Notifications: turn reminders on for this browser, choose when they go, and see
-// every browser that gets them. The server sends them (src/notifications/); this page only
-// subscribes the browser and saves the settings, which apply to every device.
-
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import {
   createPushSubscription,
@@ -29,7 +25,6 @@ import { whenLabel } from "./device-dialog";
 import { ErrorNote, Row } from "./general";
 import type { SectionProps } from "./settings";
 
-/** The times offered before an event; the server takes up to three. */
 const OFFSETS = [5, 10, 15, 30, 60, 120, 1440];
 const MAX_OFFSETS = 3;
 
@@ -84,15 +79,13 @@ export function Notifications({ token, onUnauthorized }: SectionProps) {
   );
 }
 
-/** The browsers getting reminders, and turning this one on and off. */
 function useBrowsers(token: SectionProps["token"], fail: Fail, cleared: () => void) {
   const [list, setList] = useState<PushSubscriptionView[]>([]);
-  /** This browser's subscription id, when it has one. */
   const [hereId, setHereId] = useState<string | null>(null);
   const [support] = useState(() => pushSupport(browserEnv()));
   const [busy, setBusy] = useState(false);
   const loads = useRef(0);
-  // Only the latest load is kept, so the first one finishing late can't undo turning on.
+  // why: the first load finishing late can't undo turning on
   const load = useCallback(async () => {
     const n = ++loads.current;
     const next = await listPushSubscriptions(token);
@@ -107,7 +100,6 @@ function useBrowsers(token: SectionProps["token"], fail: Fail, cleared: () => vo
     load().catch(fail("browsers"));
   }, [load, fail]);
   const hereName = hereId ? `pushSubscriptions/${hereId}` : undefined;
-  /** Runs one change at a time, then reloads the list. */
   const run = async (field: string, change: () => Promise<unknown>) => {
     if (busy) {
       return;
@@ -137,12 +129,11 @@ function useBrowsers(token: SectionProps["token"], fail: Fail, cleared: () => vo
 }
 
 async function addThisBrowser(token: SectionProps["token"], publicKey: string): Promise<void> {
-  // First, with nothing awaited before it: Safari asks for permission only during a tap.
+  // why: Safari asks for permission only during a tap, so this comes first
   const subscription = await subscribeBrowser(publicKey);
   await createPushSubscription(token, { ...subscription, displayName: browserName(browserEnv()) });
 }
 
-/** This browser also drops its own subscription, so the push service forgets it too. */
 async function removeBrowser(token: SectionProps["token"], name: string, here: boolean) {
   if (here) {
     await (await currentSubscription())?.unsubscribe();
@@ -256,7 +247,6 @@ function BrowsersGroup({ browsers, errorFor }: { browsers: Browsers; errorFor: E
   );
 }
 
-/** Each time before an event as a chip with ×, then a menu to add one, up to three. */
 function OffsetChips(props: { offsets: number[]; onChange: (offsets: number[]) => void }) {
   const { offsets, onChange } = props;
   const left = OFFSETS.filter((m) => !offsets.includes(m));

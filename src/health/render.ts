@@ -1,6 +1,3 @@
-// What the daily note shows: frontmatter numbers (for Dataview, charts and the API) and a short
-// Health block for reading. Units are in the frontmatter key names, so values are plain numbers.
-
 import type { LiftingDay } from "./lifting";
 import { type Load, loadBand } from "./metrics/load";
 import type { Recovery } from "./metrics/recovery";
@@ -15,23 +12,17 @@ export interface DaySummary {
   night: NightMetrics | null;
   day: DayMetrics;
   recovery: Recovery | null;
-  /** Nights of history so far, for "calibrating" until there are enough. */
   baselineNights: number;
   tempDevC: number | null;
-  /** Which params file version scored this day (see params.ts). */
   paramsVersion: string;
-  /** The day's workouts with your reviews applied; dismissed ones are kept but not shown. */
   workouts: ReviewedWorkout[];
-  /** The note's lifting log, joined to the strap; null without a log. */
   lifting: LiftingDay | null;
   load: Load;
-  /** ml/kg/min; null without a measured max HR or enough nights. */
   vo2max: number | null;
 }
 
 type Fields = Record<string, number | null | undefined>;
 
-/** Frontmatter keys from the health data contract. Missing values are left out. */
 export function frontmatter(s: DaySummary): Record<string, number> {
   const fields: Fields = {
     recovery_pct: round(s.recovery?.pct, 0),
@@ -69,10 +60,6 @@ function round(value: number | null | undefined, digits: number): number | null 
   return Math.round(value * factor) / factor;
 }
 
-/**
- * The Health block for the daily note. `clock` formats an epoch-ms time as local HH:MM. `synced`
- * is the last line, today only; without a summary the block is just that line.
- */
 export function healthBlock(
   s: DaySummary | null,
   needed: number,
@@ -96,7 +83,6 @@ export function healthBlock(
   return ["## Health", "", ...[...lines, synced].filter((l): l is string => l !== null)].join("\n");
 }
 
-/** "- Synced 14:02", plus how far behind once the data lags. `when` formats the sample time. */
 export function syncLine(sync: HealthSync, now: number, when: (ts: number) => string): string {
   const behind = lag(sync.latestSampleTs, now);
   const line = `- Synced ${when(sync.latestSampleTs)}`;
@@ -128,7 +114,6 @@ function sleepLine(night: NightMetrics, clock: (ts: number) => string): string {
   return `- Sleep **${score}** · ${slept} · ${clock(night.onset)}–${clock(night.wake)}`;
 }
 
-/** "- Deep 1h 25m · REM 1h 40m · Light 4h 07m", ending "· unusual" when not plausible. */
 function stagesLine(stages: SleepStages): string {
   const line = `- Deep ${duration(stages.deepMin)} · REM ${duration(stages.remMin)} · Light ${duration(stages.lightMin)}`;
   return stages.plausible ? line : `${line} · unusual`;
@@ -151,7 +136,6 @@ function strainLine(day: DayMetrics): string | null {
   return `- Strain **${day.strain.toFixed(1)}** · Zones ${day.zoneMin.join(" / ")} min`;
 }
 
-/** "- Load steady · 1.08 (7 d vs 28 d)". The band is read from the ratio as shown. */
 function loadLine(load: Load): string | null {
   const ratio = round(load.ratio, 2);
   if (ratio === null) {
@@ -160,7 +144,6 @@ function loadLine(load: Load): string | null {
   return `- Load ${loadBand(ratio)} · ${ratio.toFixed(2)} (7 d vs 28 d)`;
 }
 
-/** "- Calories 2,640 · 610 active" */
 function caloriesLine(day: DayMetrics): string | null {
   if (!day.calories) {
     return null;
@@ -169,7 +152,6 @@ function caloriesLine(day: DayMetrics): string | null {
   return `- Calories ${kcal(day.calories.kcal)} · ${kcal(day.calories.activeKcal)} active`;
 }
 
-/** "- VO2max 57 (estimate)". Its error is ±10–15%, so a decimal would claim too much. */
 function vo2maxLine(vo2max: number | null): string | null {
   return vo2max === null ? null : `- VO2max ${Math.round(vo2max)} (estimate)`;
 }
@@ -182,10 +164,6 @@ const KIND_NAMES: Record<Workout["kind"], string> = {
   workout: "Workout",
 };
 
-/**
- * "- Volleyball 20:30–21:15 · 45 min · 138 avg / 179 max · strain 8.3 · 410 kcal"; a Strava run
- * adds "· 5.1 km · 6:16 /km" after the minutes.
- */
 function workoutLine(w: ReviewedWorkout, clock: (ts: number) => string): string {
   const hr = `${Math.round(w.avgHr)} avg / ${Math.round(w.maxHr)} max`;
   const when = `${clock(w.start)}–${clock(w.end)}`;
@@ -204,16 +182,11 @@ function workoutLine(w: ReviewedWorkout, clock: (ts: number) => string): string 
   return `- ${parts.join(" · ")}`;
 }
 
-/** Minutes per km as "6:16". */
 function pace(minutes: number, meters: number): string {
   const seconds = Math.round((minutes * 60) / (meters / 1000));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-/**
- * "- Lifting log · 3 exercises · 12 sets · 4,650 lb · sets matched 18:02–19:05", or "· not
- * matched to the strap" when no session or not every set's climb was found.
- */
 function liftingLine(l: LiftingDay, clock: (ts: number) => string): string {
   const volume = `${Math.round(l.volumeLb).toLocaleString("en-US")} lb`;
   const log = `- Lifting log · ${count(l.exercises, "exercise")} · ${count(l.sets.length, "set")} · ${volume}`;
@@ -224,7 +197,6 @@ function liftingLine(l: LiftingDay, clock: (ts: number) => string): string {
     : `${log} · not matched to the strap`;
 }
 
-/** "- Walk 16:01–16:28 · 27 min · 2,790 steps · 104 spm" */
 function walkLine(w: Walk, clock: (ts: number) => string): string {
   const steps = `${w.steps.toLocaleString("en-US")} steps · ${Math.round(w.cadence)} spm`;
   return `- Walk ${clock(w.start)}–${clock(w.end)} · ${Math.round(w.minutes)} min · ${steps}`;

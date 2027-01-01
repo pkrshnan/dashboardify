@@ -1,18 +1,13 @@
-// The few words at the top of Today and the line under them (docs/scenery.md): how to take the
-// day, not what is on, since the road below shows that. Rule-based, like the sentence.
-
 import { healthVerdict, overduePart, type Verdict } from "./sentence";
 import type { AgendaEvent, Headline, MetricTrend, TaskGroup } from "./types";
 
 export interface HeadlineInput {
-  /** Today's timed events. */
   events: AgendaEvent[];
   nowMin: number;
   health: MetricTrend[];
   tasks: TaskGroup[];
 }
 
-/** From here on, how hard to push today no longer matters. */
 const EVENING = 17 * 60;
 
 const ADVICE: Record<Verdict, Headline> = {

@@ -1,7 +1,3 @@
-// The list notes in the vault's Lists/ folder: finding them, reading one, creating one, and
-// editing one with the note's etag so a change made in Obsidian meanwhile isn't overwritten.
-// docs/lists.md has the format.
-
 import { createHash } from "node:crypto";
 import type { Vault } from "../vault/vault";
 import { type ListItem, parseList } from "./list-note";
@@ -9,7 +5,6 @@ import { type ListItem, parseList } from "./list-note";
 export const LISTS_FOLDER = "Lists";
 
 export interface ListSummary {
-  /** The file name's slug: Lists/Gift ideas.md → "gift-ideas". */
   slug: string;
   title: string;
   path: string;
@@ -23,7 +18,6 @@ export interface ListSection {
 
 export interface ListDoc extends ListSummary {
   sections: ListSection[];
-  /** A hash of the note; an edit that sends an old one is refused. */
   etag: string;
 }
 
@@ -34,7 +28,6 @@ export class InvalidTitle extends Error {}
 export class ListStore {
   constructor(private readonly vault: Vault) {}
 
-  /** Every list, by title. */
   async lists(): Promise<ListSummary[]> {
     const found: ListSummary[] = [];
     for (const path of await this.paths()) {
@@ -52,7 +45,6 @@ export class ListStore {
     return doc(path, (await this.vault.read(path)) ?? "");
   }
 
-  /** Makes Lists/<title>.md, or returns the list already there with that slug. */
   async create(title: string): Promise<{ list: ListDoc; created: boolean }> {
     const name = checkTitle(title);
     const existing = await this.get(slugOf(name));
@@ -64,10 +56,6 @@ export class ListStore {
     return { list: doc(path, (await this.vault.read(path)) ?? ""), created: true };
   }
 
-  /**
-   * Runs `edit` on the note's text. `etag`, when given, must match the note as it is now.
-   * `edit` returns the new text, or null to change nothing.
-   */
   async edit(
     slug: string,
     etag: string | undefined,
@@ -106,7 +94,6 @@ export class ListStore {
   }
 }
 
-/** "Gift ideas" → "gift-ideas"; accents are dropped, so "Café" → "cafe". */
 export function slugOf(title: string, fallback = "list"): string {
   const slug = title
     .normalize("NFKD")
@@ -117,7 +104,6 @@ export function slugOf(title: string, fallback = "list"): string {
   return slug || fallback;
 }
 
-/** A title that can be a file name in Lists/: no slashes, no leading dot, at most 80 characters. */
 function checkTitle(title: string): string {
   const name = title.trim();
   if (name === "" || name.length > 80 || /[/\\:]/.test(name) || name.startsWith(".")) {
@@ -142,7 +128,6 @@ function summary(path: string, text: string): ListSummary {
 
 function doc(path: string, text: string): ListDoc {
   const list = parseList(text);
-  // A heading used twice is one section, as it reads on the page.
   const sections = [...new Set(list.sections)].map((title) => ({
     title,
     items: list.items.filter((item) => item.section === title),

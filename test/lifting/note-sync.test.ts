@@ -51,7 +51,6 @@ describe("exercise notes", () => {
     expect(text).toStartWith(
       "---\nreps: 8-10\n---\nSeat on 4.\n\n<!-- cc:lifting -->\n## History\n",
     );
-    // At the top of 8–10 the suggestion adds weight.
     expect(text).toContain("Next: 85 lb, 3x8");
     expect(await notes.sync()).toEqual([]);
   });

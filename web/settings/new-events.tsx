@@ -1,6 +1,3 @@
-// Settings › Calendars › New events: the default calendar and keyword rules. Only calendars you
-// can write to are offered.
-
 import { useState } from "preact/hooks";
 import {
   type CalendarPreferencesView,

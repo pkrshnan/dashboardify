@@ -1,7 +1,3 @@
-// Web Push state in settings.db: the server's VAPID key pair, the browsers that get reminders,
-// and when reminders go. A subscription's endpoint and keys are sealed like any other secret:
-// with them, and our private key, anyone could push to the phone.
-
 import { createHash } from "node:crypto";
 import "../settings/core";
 import "../settings/devices";
@@ -18,8 +14,7 @@ SettingsStore.register("notifications", [
         private_key_sealed BLOB NOT NULL,
         create_time TEXT NOT NULL
       )`);
-      // A device's subscriptions go when it is revoked. Tailnet sign-ins have no row to follow,
-      // so PushStore drops theirs once the login is no longer allowed.
+      // why: tailnet sign-ins have no device row to cascade from
       db.run(`CREATE TABLE push_subscriptions (
         id TEXT PRIMARY KEY,
         device_id TEXT REFERENCES devices(id) ON DELETE CASCADE,
@@ -45,7 +40,6 @@ SettingsStore.register("notifications", [
   {
     version: 2,
     up: (db) => {
-      // Reminders already sent, so a restart doesn't send them again. Pruned after two days.
       db.run("CREATE TABLE sent_reminders (key TEXT PRIMARY KEY, sent_time TEXT NOT NULL)");
     },
   },
@@ -54,10 +48,7 @@ SettingsStore.register("notifications", [
 SettingsStore.registerSealed("push_keys", "id", ["private_key_sealed"]);
 SettingsStore.registerSealed("push_subscriptions", "id", ["endpoint_sealed", "keys_sealed"]);
 
-/**
- * Push services we post to. Anything else is refused, so a signed-in device can't point the
- * server at an address on the home network.
- */
+// why: a signed-in device could otherwise point the server at the home network
 const PUSH_HOSTS = [
   /^web\.push\.apple\.com$/,
   /^[a-z0-9-]+\.push\.apple\.com$/,
@@ -68,23 +59,18 @@ const PUSH_HOSTS = [
 ];
 
 export interface NotificationPrefs {
-  /** Minutes before a timed event, largest first. */
   eventOffsets: number[];
   taskReminders: boolean;
 }
 
-/** A subscription as it can be shown: no endpoint or keys. */
 export interface StoredSubscription {
   id: string;
-  /** `devices/<id>` or `tailnet:<login>`. */
   device: string;
   displayName: string;
   createTime: string;
 }
 
-/** What sending needs. */
 export interface Target extends StoredSubscription, Subscription {
-  /** VAPID `sub`: the https: address the browser subscribed from. */
   subject: string;
 }
 
@@ -110,7 +96,6 @@ export class PushStore {
     private readonly now: () => Date = () => new Date(),
   ) {}
 
-  /** The VAPID pair, made on first use. */
   keys(): VapidKeys {
     const row = this.store.db
       .query<{ public_key: string; private_key_sealed: Uint8Array }, []>(
@@ -152,12 +137,7 @@ export class PushStore {
     return this.prefs();
   }
 
-  /**
-   * Adds a browser for `device`. The same endpoint again replaces the old row, keeping its
-   * create time, since browsers resubscribe with new keys.
-   */
   subscribe(
-    /** The sign-in: a device id, or `tailnet:<login>`. */
     device: string,
     subscription: Subscription & { displayName: string; subject: string },
   ): StoredSubscription {
@@ -198,15 +178,10 @@ export class PushStore {
     return this.rows().map(view);
   }
 
-  /**
-   * Every subscription with what sending needs, or only those added by one sign-in. Only the
-   * rows returned are unsealed.
-   */
   targets(signedIn?: string): Target[] {
     return this.rows(signedIn).map((row) => ({ ...view(row), ...this.openRow(row) }));
   }
 
-  /** How many browsers get reminders, without unsealing any. */
   count(): number {
     return this.rows().length;
   }
@@ -215,7 +190,6 @@ export class PushStore {
     return this.store.db.query("SELECT 1 FROM sent_reminders WHERE key = ?").get(key) !== null;
   }
 
-  /** Logs a reminder as sent, and forgets ones older than two days. */
   markSent(key: string): void {
     const now = this.now();
     this.store.db
@@ -244,13 +218,8 @@ export class PushStore {
       .all(owner.deviceId, owner.tailnetLogin);
   }
 
-  /**
-   * A tailnet login taken off the allowed list, or tailnet sign-in turned off, keeps no browsers,
-   * as revoking a device drops its own.
-   */
   private dropRetiredLogins(): void {
-    // Read from the settings row each time: GeneralSettings caches, and the Settings API writes
-    // through its own copy on this same connection.
+    // why: GeneralSettings caches, and the API writes through its own copy
     this.store.db.run(
       `DELETE FROM push_subscriptions WHERE tailnet_login IS NOT NULL AND tailnet_login NOT IN (
         SELECT logins.value FROM settings, json_each(settings.tailnet_logins) AS logins
@@ -281,10 +250,8 @@ export class PushStore {
 }
 
 const KEY_AAD = "push_keys/vapid/private_key_sealed";
-/** Longer than any reminder's window, so an entry is gone only once it can't fire again. */
 const SENT_KEPT_MS = 2 * 86_400_000;
 
-/** The first 16 hex digits of the endpoint's SHA-256; the web app works it out the same way. */
 export function subscriptionId(endpoint: string): string {
   return createHash("sha256").update(endpoint).digest("hex").slice(0, 16);
 }
@@ -296,7 +263,6 @@ function checkEndpoint(endpoint: string): void {
   }
 }
 
-/** A sign-in as the API names it: `devices/<id>`, or `tailnet:<login>` as it is. */
 function deviceName(signedIn: string): string {
   return signedIn.startsWith("tailnet:") ? signedIn : `devices/${signedIn}`;
 }

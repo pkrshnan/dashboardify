@@ -1,6 +1,3 @@
-// Connect iCloud: Apple ID and app-specific password, Test (which saves nothing), then the
-// calendars found, each with a category and a Show switch, then Connect.
-
 import { useState } from "preact/hooks";
 import { type CalendarView, connectICloud, type Token, updateCalendar } from "../api";
 import { calendarNote, changesAfterConnect } from "./calendar-helpers";
@@ -99,7 +96,6 @@ function Credentials(props: {
   login: { username: string; password: string };
   busy: boolean;
   error: string | null;
-  /** Takes an update, so typing in one field never overwrites the other. */
   onChange: (
     update: (login: { username: string; password: string }) => {
       username: string;
@@ -147,7 +143,6 @@ function Credentials(props: {
   );
 }
 
-/** Runs one step at a time, keeping whether it is running and the server's refusal. */
 function useAttempt() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

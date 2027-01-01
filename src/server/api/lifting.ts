@@ -1,7 +1,3 @@
-// LiftingService: each exercise's history and next time from the daily notes, and writing a day's
-// log one exercise at a time (docs/lifting.md). The day's log refuses an etag older than its
-// `## Workouts`.
-
 import type { DerivedRow } from "../../health/derived-store";
 import type { ExerciseNote } from "../../lifting/exercise-notes";
 import { rangeOf } from "../../lifting/exercise-notes";
@@ -19,7 +15,6 @@ import type { DateParts } from "./requests";
 export interface LiftingDeps {
   notes: ExerciseNotes;
   store: LiftingStore;
-  /** The day's sets matched to HR climbs. */
   setsOn: (date: string) => Promise<DerivedRow[]>;
   today: () => string;
 }
@@ -117,7 +112,6 @@ export class LiftingService {
     return (await this.deps.notes.histories()).find((f) => f.history.key === key)?.history;
   }
 
-  /** The store's writes with a stale etag as `409`. */
   private async write(fn: () => Promise<DayLift>): Promise<DayLift> {
     try {
       return await fn();
@@ -151,7 +145,6 @@ export class LiftingService {
   }
 }
 
-/** The history as it stood before `date`; records are left as they are. */
 function sessionsBefore(history: ExerciseHistory, date: string): ExerciseHistory {
   return { ...history, sessions: history.sessions.filter((s) => s.date < date) };
 }
@@ -180,7 +173,6 @@ function loggedName(name: string): { date: string; slug: string } {
   return { date: match[1], slug: match[2] };
 }
 
-/** The title sent, else as the day's log or the history writes it. */
 function titleFor(
   sent: string | undefined,
   slug: string,

@@ -20,7 +20,6 @@ import { useApi } from "../server/api/helpers";
 describe("home UI API adapter", () => {
   const api = useApi();
 
-  /** The view the server works out, as JSON, to check the adapter turns GetHome back into it. */
   async function serverView() {
     const vault = new Vault(join(api.dir, "vault"), "UTC");
     const deps = storeHomeDeps({

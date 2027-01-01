@@ -1,6 +1,3 @@
-// The capture box's state and what it shows, kept apart from the component so it can be tested.
-// The parsing itself is the shared parser in src/capture, the same one the server runs.
-
 import { chooseCalendar } from "../../src/capture/choose-calendar";
 import { type CaptureKind, type CaptureParse, parseCapture } from "../../src/capture/parse";
 import { hhmm, isoDate, wallClock } from "../../src/capture/zone";
@@ -9,17 +6,13 @@ import type { AgendaEvent, Category, HomeView } from "../../src/home/types";
 import type { PlaceView } from "../api";
 import { shortDate } from "./format";
 
-/** What's typed, and the kind and calendar if they were picked by hand. */
 export interface BoxState {
   text: string;
   override?: CaptureKind;
-  /** `calendarAccounts/{a}/calendars/{c}` */
   calendar?: string;
-  /** The search result picked for the typed place, while that place stays the same. */
   place?: { query: string; index: number };
 }
 
-/** The calendar an event will go on, and why. */
 export interface PreviewCalendar {
   name: string;
   displayName: string;
@@ -27,7 +20,6 @@ export interface PreviewCalendar {
   reason: string;
 }
 
-/** A run of the typed text, highlighted when it is a time, a person or a place. */
 export interface Segment {
   text: string;
   kind?: "when" | "who" | "where";
@@ -36,24 +28,18 @@ export interface Segment {
 export interface Preview {
   parse: CaptureParse;
   reason: string;
-  /** "Today · 12:30–13:30", "Fri 13 Nov · 10:00" or "Someday". */
   when: string;
-  /** Where it will land: "Inbox", or the calendar's name. */
   where: string;
-  /** Events only. */
   calendar?: PreviewCalendar;
-  /** Events at a place: the search result that will be saved, filled in by the box. */
   place?: PlaceView;
 }
 
 export interface Context {
   now: Date;
   timeZone: string;
-  /** Null until a writable calendar is connected: everything is a reminder. */
   hints: CaptureHints | null;
 }
 
-/** Typing keeps a hand switch and a picked calendar; clearing the box drops them. */
 export function typed(state: BoxState, text: string): BoxState {
   return text.trim() ? { ...state, text } : { text };
 }
@@ -62,14 +48,12 @@ export function switched(state: BoxState, kind: CaptureKind): BoxState {
   return { ...state, override: kind };
 }
 
-/** The calendar after `current` in the writable list, for the preview line's picker. */
 export function nextCalendar(state: BoxState, hints: CaptureHints, current: string): BoxState {
   const names = hints.calendars.map((c) => c.name);
   const next = names[(names.indexOf(current) + 1) % names.length] ?? current;
   return { ...state, calendar: next };
 }
 
-/** The search result shown for the typed place: the one picked, else the best. */
 export function chosenPlace(
   state: BoxState,
   query: string | undefined,
@@ -79,12 +63,10 @@ export function chosenPlace(
   return { place: query ? places[index % Math.max(places.length, 1)] : undefined, index };
 }
 
-/** The next search result, for the place picker. */
 export function nextPlace(state: BoxState, query: string, index: number, count: number): BoxState {
   return { ...state, place: { query, index: (index + 1) % Math.max(count, 1) } };
 }
 
-/** The text cut into plain and highlighted runs, covering every character once. */
 export function segments(text: string, parse: CaptureParse | undefined): Segment[] {
   const runs: Segment[] = [];
   let at = 0;
@@ -123,7 +105,6 @@ export function preview(state: BoxState, context: Context): Preview | undefined 
   };
 }
 
-/** A calendar picked by hand, else the same guess the server will make. */
 function calendarFor(
   title: string,
   state: BoxState,
@@ -137,12 +118,7 @@ function calendarFor(
   return calendar && guess ? { ...calendar, reason: guess.reason } : undefined;
 }
 
-/**
- * Events still being saved, drawn on their day straight away (with "Saving to iCloud…") and
- * dropped once a refresh brings the real one.
- */
 export interface Pending {
-  /** The request id, so the block can be dropped when its request ends. */
   key: string;
   date: string;
   event: AgendaEvent;
@@ -160,7 +136,6 @@ export function withPending(view: HomeView, pending: Pending[]): HomeView {
   return { ...view, days };
 }
 
-/** The event as drawn while it is being saved: its own day's minutes, marked pending. */
 export function pendingEvent(shown: Preview, timeZone: string, key: string): Pending | undefined {
   const { parse, calendar } = shown;
   if (!(parse.start && parse.end && calendar)) {

@@ -1,6 +1,3 @@
-// Settings › General: time zone, tasks inbox, where place searches look, and Tailscale sign-in.
-// Changes save as you make them.
-
 import { useEffect, useState } from "preact/hooks";
 import { getSettings, type SettingsView, Unauthorized, updateSettings } from "../api";
 import { PlacesNear } from "./places-near";
@@ -73,7 +70,7 @@ interface GroupProps {
 function TimeSection({ settings, restart, error, save }: GroupProps & { restart: string | null }) {
   const [typed, setTyped] = useState(settings.timeZone);
   const zones = timeZones();
-  // Read from the field, not state: picking from the list fires input and change together.
+  // why: picking from the list fires input and change together
   const commit = (value: string) => {
     if (value !== settings.timeZone && (zones.length === 0 || zones.includes(value))) {
       save("time_zone", { timeZone: value });
@@ -165,7 +162,6 @@ function TailnetSection({ settings, error, save }: GroupProps) {
   );
 }
 
-/** Each login as a chip with ×, then a field to add one (Return or leaving it adds). */
 function LoginChips(props: { logins: string[]; onChange: (logins: string[]) => Promise<void> }) {
   const { logins, onChange } = props;
   const [login, setLogin] = useState("");
@@ -202,7 +198,6 @@ function LoginChips(props: { logins: string[]; onChange: (logins: string[]) => P
   );
 }
 
-/** A labelled row of a settings group; the other sections use it too. */
 export function Row({
   label,
   id,

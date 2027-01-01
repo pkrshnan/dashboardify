@@ -1,8 +1,3 @@
-// The Health page (docs/scenery.md): recovery and strain, sleep with the night's stages, heart,
-// vitals, then the day by the minute (web/components/day-trace.tsx), each group under its heading.
-// The day is the address's `?night=`, today without it; the range is `?range=`. Everything is as of
-// that day, so stepping back reads as if that day were today.
-
 import { useEffect, useState } from "preact/hooks";
 import type { MetricTrend } from "../../src/home/types";
 import { fetchHome, type Token, Unauthorized } from "../api";
@@ -32,7 +27,6 @@ export const health: Module = {
 };
 
 function HealthPage({ route, home }: PageProps) {
-  // The shell shows a module with needsHome only once the home view is loaded.
   return home ? <HealthPanels home={home} query={route.query} /> : null;
 }
 
@@ -106,10 +100,6 @@ function HealthPanels({ home, query }: { home: LoadedHome; query: Record<string,
   );
 }
 
-/**
- * The day the page shows, Today or "Sun 15 Nov": the night that ended that morning, the day
- * since, and every row as of it. Steps replace the history entry, so Back leaves the page.
- */
 function DayStep(props: { date: string; today: string }) {
   const { date, today } = props;
   const step = (night: string) => setQuery({ night: night === today ? "" : night });
@@ -124,15 +114,10 @@ function DayStep(props: { date: string; today: string }) {
   );
 }
 
-/** `?range=`; a month when it is missing or unknown, as on home. */
 export function healthRange(value: string | undefined): Range {
   return RANGES.some((r) => r.value === value) ? (value as Range) : "1m";
 }
 
-/**
- * The trends ending on `day`. Today's come with the home view; a past day's are fetched, and the
- * rows keep the last ones they had until they arrive, so stepping doesn't blank the page.
- */
 function useTrendsAsOf(
   token: Token,
   day: string,

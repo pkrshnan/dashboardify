@@ -1,6 +1,3 @@
-// HabitService: habits in Habits.md, ticks in daily notes, and auto ticks from the day's facts
-// (docs/habits.md). Days are habit days, which run until 04:00 in the vault's time zone.
-
 import { autoMarker, FACTS, type FactDef } from "../../habits/facts";
 import type { HabitFields, HabitState, Schedule, Weekday } from "../../habits/habit-note";
 import type { HabitProgress } from "../../habits/habit-progress";
@@ -38,7 +35,6 @@ export interface HabitDeps {
 
 const HABIT_FIELDS = ["displayName", "schedule", "auto", "color", "state"];
 const DAY_NAMES = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
-/** The page's grid: 36 weeks. */
 const DEFAULT_DAYS = 252;
 
 export class HabitsService {
@@ -158,7 +154,6 @@ export class HabitsService {
     return days;
   }
 
-  /** Store errors as API errors. */
   private async guard<T>(fn: () => Promise<T>): Promise<T> {
     try {
       return await fn();
@@ -204,10 +199,7 @@ function notFound(name: string): ApiError {
   return new ApiError(404, `${name} not found`, "not_found");
 }
 
-/**
- * The fields to change. Protobuf JSON leaves out empty strings and unset enums, so a masked
- * field that's missing means cleared: no rule, no colour, active.
- */
+// why: protobuf JSON leaves out empty values, so a missing masked field is cleared
 function habitPatch(input: HabitInput, fields: string[]): Partial<HabitFields> {
   return {
     ...(fields.includes("displayName") && { name: input.displayName ?? "" }),

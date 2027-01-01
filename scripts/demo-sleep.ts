@@ -1,13 +1,7 @@
-// Made-up nights for the demo's night view: bed around 23:30, then sleep cycles of about 90
-// minutes, deep early in the night and REM longer towards morning, with a few brief wakings. The
-// stage minutes and time asleep are added up from the runs, so the rows and the hypnogram agree.
-
 import type { DerivedRow } from "../src/health/derived-store";
 
 export interface DemoNight {
-  /** Columns for the night's row in `nights`. */
   row: DerivedRow;
-  /** Its stage runs, for `stages`. */
   runs: DerivedRow[];
 }
 
@@ -15,10 +9,6 @@ type Stage = "awake" | "light" | "deep" | "rem";
 
 const MIN = 60_000;
 
-/**
- * The night you woke from on `date`, asleep for about `asleepMin`. `noise` gives numbers from
- * -0.5 to 0.5.
- */
 export function demoNight(
   date: string,
   timeZone: string,
@@ -56,7 +46,6 @@ export function demoNight(
   };
 }
 
-/** Cycles of light, deep, light and REM until `asleepMin`, sometimes with a waking between. */
 function cycles(asleepMin: number, noise: () => number): [Stage, number][] {
   const out: [Stage, number][] = [];
   let asleep = 0;

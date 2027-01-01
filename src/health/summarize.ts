@@ -1,9 +1,3 @@
-// Command line: compute health summaries for a range of dates, oldest first, e.g. to backfill
-// history or after changing a calculation. Uses the server's .env and its Settings (time zone).
-//
-//   bun src/health/summarize.ts 2026-10-13 2026-11-03
-//   bun src/health/summarize.ts 2026-11-03
-
 import { loadStartup } from "../server/config";
 import { configFromSettings } from "../settings/startup";
 import { RunCache } from "../strava/cache";

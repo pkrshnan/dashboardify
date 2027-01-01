@@ -1,6 +1,3 @@
-// Merging raw sample uploads: one stream, one UTC day, rows keyed by `ts` (epoch ms). Pure
-// functions only; raw-store.ts reads and writes the Parquet files.
-
 import { fail, ok, type Parsed } from "../parsed";
 
 export type Cell = number | string | null;
@@ -8,7 +5,6 @@ export type ColumnType = "number" | "text";
 
 export interface Column {
   name: string;
-  /** null until a non-empty value has been seen, e.g. battery before the strap reports it. */
   type: ColumnType | null;
 }
 
@@ -22,10 +18,6 @@ export interface Upload {
   samples: Sample[];
 }
 
-/**
- * The stream's columns after this upload. The first upload fixes the names; a later upload must
- * send the same header. A column's type is fixed by the first value seen in it.
- */
 export function mergeColumns(known: Column[] | null, upload: Upload): Parsed<Column[]> {
   const names = upload.header.slice(1);
   const columns = known ?? names.map((name) => ({ name, type: null }));
@@ -42,7 +34,6 @@ export function mergeColumns(known: Column[] | null, upload: Upload): Parsed<Col
   return ok(merged);
 }
 
-/** Set each column's type from this sample's values. Returns an error on a mismatch. */
 function typeColumns(columns: Column[], sample: Sample): string | null {
   for (const [i, value] of sample.values.entries()) {
     const column = columns[i];
@@ -68,7 +59,6 @@ export interface MergeResult {
   replaced: number;
 }
 
-/** Merge an upload into a day's samples by ts. On a repeated ts the newer upload wins. */
 export function mergeSamples(existing: Sample[], incoming: Sample[]): MergeResult {
   const byTs = new Map(existing.map((s) => [s.ts, s]));
   let added = 0;

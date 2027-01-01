@@ -1,9 +1,7 @@
-/** REST annotations from proto/dashboardify/v1. Voice methods are RPC-only. */
 export interface RestBinding {
   method: string;
   path: string;
   bodyField?: string;
-  /** How to rebuild the resource name from the path; `nested` adds "/<nested>/:child". */
   resource?: { field: string; prefix: string; suffix?: string; nested?: string };
 }
 

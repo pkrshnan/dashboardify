@@ -1,7 +1,3 @@
-// settings.db: settings, devices and each feature's own tables, in SQLite outside the vault.
-// Feature modules register numbered migrations under their own name, so none of them edits a
-// central list. Secrets are sealed with the SecretBox before they are written.
-
 import { Database } from "bun:sqlite";
 import { chmod, mkdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -12,14 +8,12 @@ export interface Migration {
   up: (db: Database) => void;
 }
 
-/** Columns holding sealed values; rotate-key re-seals them with AAD "<table>/<id>/<field>". */
 export interface SealedColumns {
   table: string;
   idColumn: string;
   columns: string[];
 }
 
-/** Migrations and sealed columns, by module. Modules add to the default one when imported. */
 export class Registry {
   readonly modules = new Map<string, Migration[]>();
   readonly sealed: SealedColumns[] = [];
@@ -62,10 +56,6 @@ export class SettingsStore {
     registry.registerSealed(table, idColumn, columns);
   }
 
-  /**
-   * Opens $DATA_PATH/settings.db (mode 0600), runs every migration not yet applied with `core`
-   * first, and checks the key against the one the database was made with.
-   */
   static async open(dataPath: string, box: SecretBox, from = registry): Promise<SettingsStore> {
     await mkdir(dataPath, { recursive: true, mode: 0o700 });
     const path = join(dataPath, "settings.db");
@@ -89,7 +79,6 @@ export class SettingsStore {
     return this.db.transaction(() => fn(this.db))();
   }
 
-  /** Changes whenever another connection (the CLI) writes; caches compare it. */
   version(): number {
     const row = this.db.query<{ data_version: number }, []>("PRAGMA data_version").get();
     return row?.data_version ?? 0;
@@ -116,7 +105,7 @@ export class SettingsStore {
       const done = new Set(applied.all(module).map((row) => row.version));
       for (const migration of from.modules.get(module) ?? []) {
         if (!done.has(migration.version)) {
-          // The migration and its record commit together, so a failure leaves neither.
+          // why: committed together, so a failure leaves neither
           this.transaction((db) => {
             migration.up(db);
             record.run(module, migration.version, new Date().toISOString());
@@ -126,7 +115,6 @@ export class SettingsStore {
     }
   }
 
-  /** The first open seals a known value; later opens must be able to open it. */
   private checkKey(): void {
     this.db.run("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value BLOB NOT NULL)");
     const row = this.db

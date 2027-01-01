@@ -89,7 +89,6 @@ function put(calendarId: string, name: string, occurrences: Occurrence[]) {
   );
 }
 
-/** 0 → "a", 25 → "z", 26 → "ba": distinct titles that titleKey (letters only) keeps distinct. */
 function letters(n: number): string {
   let out = "";
   let i = n;

@@ -1,12 +1,6 @@
-// The current date and time in the server's time zone, which is the one the vault and the
-// calendar use, whatever time zone the browser is in.
-
 export interface Now {
-  /** YYYY-MM-DD */
   date: string;
-  /** HH:MM */
   time: string;
-  /** Minutes after midnight. */
   minutes: number;
 }
 

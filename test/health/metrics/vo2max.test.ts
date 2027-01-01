@@ -8,7 +8,6 @@ describe("vo2max", () => {
   test("is 15.3 × max HR ÷ resting HR for a man", () => {
     const result = vo2max({ maxHrMeasured: 205, sex: "male", restingHrs: nights(30, 55) });
 
-    // The user's own numbers: about 57.
     expect(result).toBeCloseTo((15.3 * 205) / 55, 6);
     expect(Math.round(result ?? 0)).toBe(57);
   });
@@ -28,8 +27,6 @@ describe("vo2max", () => {
       ...nights(11, 70),
     ];
 
-    // The last 30 hold 9 × 50 and 11 × 70: median 70. Counting the older 40s, or the gaps as
-    // zeros, would give 50.
     expect(vo2max({ maxHrMeasured: 200, sex: "male", restingHrs })).toBeCloseTo(
       (15.3 * 200) / 70,
       6,

@@ -1,14 +1,9 @@
-// Shown only when the server wants a token: when the page is not opened through Tailscale, as in
-// local development or the demo. On a fresh install it opens on "Set up this device", which uses
-// the one-time code the server printed to add this browser as a device.
-
 import { useState } from "preact/hooks";
 import { setUpDevice } from "../api";
 
 interface Props {
   onToken: (token: string) => void;
   failed: boolean;
-  /** The server is waiting for its setup code. */
   setup: boolean;
 }
 
@@ -129,7 +124,6 @@ function SetUp({
   );
 }
 
-/** "Mac", "iPhone" or "This browser", as a first guess the user can change. */
 function defaultName(): string {
   const agent = navigator.userAgent;
   if (/iPhone/.test(agent)) {

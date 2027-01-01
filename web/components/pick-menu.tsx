@@ -1,29 +1,19 @@
-// A dropdown in the app's own style, in place of <select>, whose menu the browser draws in its
-// own font and colours: a pill that opens a small menu with a tick beside the current choice.
-// Opening focuses that choice; the arrow keys move; Escape closes back to the pill; Tab or a tap
-// outside just closes.
-
 import type { RefObject } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 
 export interface PickChoice {
   value: string;
   label: string;
-  /** Set apart under a line, like Lists' "New section…". */
   apart?: boolean;
-  /** Picking it hands the keyboard to something else, so the pill isn't focused again. */
   handsOff?: boolean;
 }
 
 export function PickMenu(props: {
-  /** The pill's accessible name, such as "Section". */
   label: string;
   value: string;
   choices: PickChoice[];
   onChange: (value: string) => void;
-  /** What the pill says, when not the current choice's label. */
   shown?: string;
-  /** Fills its row, as a form field does. */
   wide?: boolean;
 }) {
   const wrap = useRef<HTMLDivElement>(null);

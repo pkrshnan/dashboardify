@@ -14,7 +14,6 @@ import {
 import { knownSection, SECTIONS, timeZones } from "../../web/settings/sections";
 import { useApi } from "../server/api/helpers";
 
-/** Runs the adapter against the test server, from an https page as a browser would. */
 function through<T>(api: ReturnType<typeof useApi>, run: () => Promise<T>): Promise<T> {
   const original = globalThis.fetch;
   globalThis.fetch = ((url: string, init?: RequestInit) =>

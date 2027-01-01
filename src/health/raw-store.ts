@@ -1,8 +1,3 @@
-// Raw sample storage: health-raw/<stream>/YYYY/MM/YYYY-MM-DD.parquet, one file per stream per
-// UTC day, plus health-raw/<stream>/columns.json. Kept outside the vault: it is too big for
-// Markdown tools and git, and it is backed up separately. health-raw/sync.json says when data
-// last arrived (see sync.ts).
-
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Mutex } from "async-mutex";
@@ -21,7 +16,7 @@ import { type HealthSync, nextSync } from "./sync";
 
 const SYNC_FILE = "sync.json";
 
-/** Shared by every RawStore, since the app opens more than one on the same directory. */
+// why: the app opens more than one RawStore on the same directory
 const syncLock = new Mutex();
 
 export interface StoreResult {
@@ -31,7 +26,6 @@ export interface StoreResult {
 }
 
 export class RawStore {
-  // One lock per stream: columns.json and the day file change together.
   private readonly locks = new Map<string, Mutex>();
 
   constructor(
@@ -43,7 +37,6 @@ export class RawStore {
     return join(stream, day.slice(0, 4), day.slice(5, 7), `${day}.parquet`);
   }
 
-  /** Merge an upload into the stream's file for `day`. */
   store(
     stream: string,
     day: string,
@@ -76,7 +69,6 @@ export class RawStore {
     });
   }
 
-  /** The samples stored for a stream and day, oldest first. */
   async readDay(path: string, columns: Column[]): Promise<Sample[]> {
     const bytes = await this.read(path);
     if (!bytes) {
@@ -89,10 +81,6 @@ export class RawStore {
     }));
   }
 
-  /**
-   * Rows of a stream with from <= ts < to, as objects keyed by column name, oldest first.
-   * Reads every UTC day file the range touches; a missing stream or day is just no rows.
-   */
   async readRange(stream: string, from: number, to: number): Promise<Row[]> {
     const columns = await this.readColumns(stream);
     if (!columns) {
@@ -109,7 +97,6 @@ export class RawStore {
     return rows;
   }
 
-  /** When strap data last arrived, or null before the first upload. */
   async readSync(): Promise<HealthSync | null> {
     const bytes = await this.read(SYNC_FILE);
     return bytes ? (JSON.parse(new TextDecoder().decode(bytes)) as HealthSync) : null;
@@ -138,7 +125,6 @@ export class RawStore {
     }
   }
 
-  /** Temp file + rename, so a backup never copies half a file. */
   private async write(rel: string, data: string | ArrayBuffer): Promise<void> {
     const abs = join(this.root, rel);
     await mkdir(dirname(abs), { recursive: true });
@@ -157,7 +143,6 @@ export class RawStore {
   }
 }
 
-/** A stored sample as `{ ts, column: value, … }`. */
 export type Row = { ts: number } & Record<string, Cell>;
 
 function toRow(columns: Column[], sample: Sample): Row {
@@ -170,7 +155,6 @@ function toRow(columns: Column[], sample: Sample): Row {
 
 const DAY_MS = 86_400_000;
 
-/** The UTC dates (YYYY-MM-DD) that [from, to) touches. */
 export function utcDays(from: number, to: number): string[] {
   const days: string[] = [];
   for (let t = Math.floor(from / DAY_MS) * DAY_MS; t < to; t += DAY_MS) {
@@ -179,7 +163,6 @@ export function utcDays(from: number, to: number): string[] {
   return days;
 }
 
-/** ts is INT64 epoch ms; number columns are DOUBLE, text columns STRING. */
 function toParquet(columns: Column[], samples: Sample[]): ArrayBuffer {
   return parquetWriteBuffer({
     columnData: [

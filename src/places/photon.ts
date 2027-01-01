@@ -1,6 +1,4 @@
-// Place search through Photon (photon.komoot.io), an OpenStreetMap geocoder that needs no key.
-// The public server asks for fair use, so answers are cached for an hour and each request names
-// this app. PHOTON_URL points it at a self-hosted server instead.
+// why: the public Photon asks for fair use: cache answers and name this app
 
 import { type LatLng, type Place, type PlaceSearch, PlacesUnavailable } from "./place";
 
@@ -11,12 +9,10 @@ const TIMEOUT_MS = 5_000;
 const CACHE_MS = 60 * 60_000;
 const CACHE_SIZE = 200;
 
-/** Countries that write the house number before the street. */
 const NUMBER_FIRST = new Set(["AU", "CA", "GB", "IE", "IN", "NZ", "US", "ZA"]);
 
 type Fetch = (request: Request) => Promise<Response>;
 
-/** The parts of a Photon feature this reads. */
 interface Feature {
   geometry?: { coordinates?: [number, number] };
   properties?: Record<string, string | undefined>;
@@ -85,7 +81,6 @@ function placeOf(feature: Feature): Place | undefined {
   if (latitude === undefined || longitude === undefined || !name) {
     return undefined;
   }
-  // The district tells apart two of a chain in one city ("Covent Garden", "Soho").
   const town = p.city ?? p.town ?? p.village ?? p.county;
   const parts = [street, p.district, town, p.country].filter(
     (part, i, all): part is string => !!part && part !== name && all.indexOf(part) === i,
@@ -93,7 +88,6 @@ function placeOf(feature: Feature): Place | undefined {
   return { name, address: parts.join(", "), latitude, longitude };
 }
 
-/** "7 Boundary Street" in the UK and US, "Kastanienallee 7" in Germany. */
 function streetLine(p: Record<string, string | undefined>): string | undefined {
   if (!p.street) {
     return undefined;

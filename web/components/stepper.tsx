@@ -1,13 +1,8 @@
-// "‹ Today ›": what a page shows, between a step back and a step on. The Health page's day and the
-// Books page's year.
-
 export function Stepper(props: {
   label: string;
-  /** What each arrow does, for screen readers: "Day before", "Day after". */
   before: string;
   after: string;
   onBefore: () => void;
-  /** Undefined at the last one, which disables the arrow. */
   onAfter: (() => void) | undefined;
 }) {
   return (

@@ -1,7 +1,3 @@
-// Seals secrets for settings.db with AES-256-GCM. Each value gets a random nonce, and the
-// additional data names where it is stored ("calendar_accounts/icloud/password"), so a sealed
-// value copied into another row or field won't open.
-
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { KEY_BYTES } from "./key";
 
@@ -9,7 +5,6 @@ const VERSION = 0x01;
 const NONCE_BYTES = 12;
 const TAG_BYTES = 16;
 
-/** Wrong key, wrong place, changed bytes or an unknown format: one error, no detail. */
 export class OpenError extends Error {
   constructor() {
     super("Can't open the sealed value");
@@ -26,7 +21,7 @@ export class SecretBox {
     this.key = Buffer.from(key);
   }
 
-  /** Version byte 0x01, a 12-byte nonce, then the ciphertext and its 16-byte tag. */
+  // why: the AAD names where a value lives, so one copied elsewhere won't open
   seal(aad: string, plaintext: string): Uint8Array {
     const nonce = randomBytes(NONCE_BYTES);
     const cipher = createCipheriv("aes-256-gcm", this.key, nonce);

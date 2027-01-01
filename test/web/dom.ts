@@ -1,5 +1,4 @@
-// A browser DOM for component tests, from happy-dom. It is registered only while a file that
-// calls useDom() runs, since it replaces fetch, Request and Response, which the server tests need.
+// why: registering replaces fetch, Request and Response, which server tests need
 
 import { afterAll, afterEach, beforeAll } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
@@ -18,7 +17,6 @@ export function useDom(): void {
   });
 }
 
-/** A timed event from minutes after midnight; its clock times are worked out from them. */
 export function event(
   title: string,
   startMin: number,

@@ -6,7 +6,6 @@ import { ApiError, invalidArgument } from "./errors";
 import { paginate } from "./pagination";
 import type { ApiRequests, ColumnInput, SampleUpload } from "./requests";
 
-/** Validates columnar uploads before merging samples into Parquet. */
 export class SamplesService {
   constructor(
     private readonly raw: RawStore,

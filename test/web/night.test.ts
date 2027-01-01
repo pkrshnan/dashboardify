@@ -27,8 +27,8 @@ describe("night view", () => {
   });
 
   test("hour ticks fall on the zone's whole hours, even half an hour off UTC", () => {
-    const bed = Date.parse("2026-11-02T18:11:00Z"); // 23:41 in Kolkata
-    const wake = Date.parse("2026-11-03T01:35:00Z"); // 07:05
+    const bed = Date.parse("2026-11-02T18:11:00Z");
+    const wake = Date.parse("2026-11-03T01:35:00Z");
 
     const ticks = hourTicks(bed, wake, "Asia/Kolkata");
 

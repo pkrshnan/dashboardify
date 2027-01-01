@@ -1,7 +1,3 @@
-// GetDayTrace: reads a local day's heart rate, steps, skin temperature and wear from health-raw/,
-// and its nights, workouts and walks from health-derived/, and shapes them for the Health page's
-// Day section (docs/day-trace.md). Nothing is stored.
-
 import { profileMaxHr } from "../../health/metrics/summary";
 import type { Span } from "../../health/metrics/types";
 import { parseProfile } from "../../health/profile";
@@ -16,7 +12,6 @@ import {
 } from "../../health/trace";
 import type { ActivityDeps } from "./activity";
 
-/** How far back to look for the wear row that says whether the strap was on at midnight. */
 const WEAR_LOOKBACK_MS = 7 * 86_400_000;
 
 export async function dayTrace(deps: ActivityDeps, date: string) {
@@ -46,7 +41,6 @@ export async function dayTrace(deps: ActivityDeps, date: string) {
   };
 }
 
-/** Local midnight to the next, cut at now; a day still to come is empty. */
 function dayOf(deps: ActivityDeps, date: string): Span {
   const midnight = Temporal.PlainDate.from(date).toZonedDateTime(deps.timeZone);
   const start = midnight.epochMilliseconds;
@@ -79,7 +73,6 @@ function span(kind: string, start: unknown, end: unknown) {
   return { kind, start: Number(start), end: Number(end) };
 }
 
-/** Rows whose column is a number, as `{ ts, <key>: value }`. */
 function numbers<K extends string>(rows: Row[], key: K): ({ ts: number } & Record<K, number>)[] {
   return rows.flatMap((r) => {
     const value = r[key];
@@ -89,7 +82,6 @@ function numbers<K extends string>(rows: Row[], key: K): ({ ts: number } & Recor
   });
 }
 
-/** A series as the proto sends it: dense values with the missing buckets listed. */
 function wire(series: Series) {
   return {
     bucketSeconds: series.bucketMs / 1000,

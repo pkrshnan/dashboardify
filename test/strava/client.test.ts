@@ -33,7 +33,6 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-/** A client whose clock is the fake's, in milliseconds. */
 function client(): StravaClient {
   return new StravaClient(accounts, strava.fetch, strava.baseUrl, () => strava.now * 1000);
 }
@@ -112,7 +111,7 @@ describe("StravaClient", () => {
 
     expect(athlete.id).toBe(777);
     expect(accounts.credentials()?.refreshToken).toBe("refresh-2");
-    // The old refresh token is gone at Strava, so only the saved one could work.
+    // why: the old refresh token is gone at Strava, so only the saved one works
     strava.now += 6 * 3600;
     await client().get("/athlete");
     expect(accounts.credentials()?.refreshToken).toBe("refresh-3");

@@ -1,18 +1,11 @@
-// What the strap says about a session: how long you rested between sets and how hard each set
-// pushed your heart. Both come from the day's sets already matched to HR climbs (the derived
-// `sets` rows written by the daily summary), so a day whose sets weren't matched has neither.
-
 import type { DerivedRow } from "../health/derived-store";
 import { exerciseKey } from "./names";
 
 export interface SessionHeartRate {
-  /** The median gap from one set's end to the next set's start. */
   restSeconds: number | null;
-  /** The mean peak HR of the working sets. */
   peakHr: number | null;
 }
 
-/** The HR of `key`'s sets in a day's set rows; null when none of them were matched. */
 export function sessionHeartRate(rows: DerivedRow[], key: string): SessionHeartRate | null {
   const sets = rows
     .filter((r) => exerciseKey(String(r.exercise)) === key && typeof r.peak_ts === "number")
@@ -31,7 +24,7 @@ export function sessionHeartRate(rows: DerivedRow[], key: string): SessionHeartR
 function rests(sets: DerivedRow[]): number[] {
   return sets.slice(1).flatMap((set, i) => {
     const before = sets[i];
-    // Rows from before motion edges have no end; the peak stood for it then.
+    // why: rows from before motion edges have no end
     const gap = Number(set.start_ts) - Number(before?.end_ts ?? before?.peak_ts);
     return typeof set.start_ts === "number" && gap > 0 ? [Math.round(gap / 1000)] : [];
   });

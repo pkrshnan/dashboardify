@@ -1,9 +1,5 @@
-// Whether the window matches a media query, kept current as it is resized.
-
 import { useEffect, useState } from "preact/hooks";
 
-// The three sizes, as in styles.css. Half a laptop's screen is a narrow desktop, not a phone; a
-// phone on its side is still a phone.
 export const PHONE_QUERY = "(max-width: 639px), (max-height: 500px) and (pointer: coarse)";
 export const NARROW_QUERY = "(max-width: 959px)";
 

@@ -17,7 +17,6 @@ const DATES = [
   "2026-11-15",
 ];
 
-/** A week from Mon 9 Nov, with the given items on its first day. */
 function week(
   first: Partial<DayAgenda> = {},
   rest: Record<number, Partial<DayAgenda>> = {},
@@ -148,7 +147,6 @@ describe("WeekGrid", () => {
     expect(blocks(0).map((b) => [b.style.top, b.style.height])).toEqual([
       ["0px", "35px"],
       ["494px", "73px"],
-      // After the last hour: at the foot, inside the panel.
       ["544px", "26px"],
     ]);
   });

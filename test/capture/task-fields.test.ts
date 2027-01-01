@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { parseCapture } from "../../src/capture/parse";
 import { taskFields } from "../../src/capture/task-fields";
 
-// Tuesday 10 November 2026, 08:00 in London.
 const context = { now: new Date("2026-11-10T08:00:00Z"), timeZone: "Europe/London" };
 
 describe("taskFields", () => {

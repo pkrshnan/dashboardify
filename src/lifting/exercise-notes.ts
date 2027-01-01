@@ -1,7 +1,3 @@
-// One note per exercise in the vault's Lifting/ folder. You own the note; the server reads its
-// title, `aliases`, `reps` and `step`, and rewrites only the `cc:lifting` history block (and
-// `reps`/`step` when you change them on the page). docs/lifting.md has the format.
-
 import type { WeightUnit } from "../vault/lifting";
 import type { Frontmatter } from "../vault/markdown";
 import type { SessionHeartRate } from "./heart-rate";
@@ -15,10 +11,8 @@ export const HISTORY_BLOCK = "lifting";
 
 export interface ExerciseNote {
   path: string;
-  /** The file name. */
   title: string;
   aliases: string[];
-  /** `reps: 8-12`; null when the note doesn't say. */
   reps: { low: number; high: number } | null;
   step: number | null;
 }
@@ -51,7 +45,6 @@ function repRange(value: unknown): { low: number; high: number } | null {
   return match && low > 0 && high >= low ? { low, high } : null;
 }
 
-/** Each note's title and aliases, by name key, to the note's title. */
 export function titlesOf(notes: ExerciseNote[]): Map<string, string> {
   const titles = new Map<string, string>();
   for (const note of notes) {
@@ -62,18 +55,15 @@ export function titlesOf(notes: ExerciseNote[]): Map<string, string> {
   return titles;
 }
 
-/** The note's range, filling in the defaults for the exercise's unit. */
 export function rangeOf(note: ExerciseNote | undefined, unit: WeightUnit): RepRange {
   const fallback = defaultRange(unit);
   return { ...fallback, ...(note?.reps ?? {}), step: note?.step ?? fallback.step };
 }
 
-/** A title that is safe as a file name in Obsidian. */
 export function fileTitle(title: string): string {
   return title.replace(/[\\/:*?"<>|#^[\]]/g, "").trim() || "Exercise";
 }
 
-/** The `cc:lifting` block: next time, records, and every session, newest first. */
 export function historyBlock(
   history: ExerciseHistory,
   next: NextTime | null,
@@ -104,7 +94,6 @@ function sessionRow(s: Session, unit: WeightUnit, hr: SessionHeartRate | null): 
   return `| ${cells.join(" | ")} |`;
 }
 
-/** `60 lb, 1x10 W · 80 lb, 3x10` */
 export function setsText(sets: WorkSet[], unit: WeightUnit): string {
   return setRuns(sets)
     .map((run) => {
@@ -129,7 +118,6 @@ function recordsText(history: ExerciseHistory): string {
   return parts.join(" · ");
 }
 
-/** "2026-11-08" → "8 Nov" */
 export function dayMonth(date: string): string {
   const [, month, day] = date.split("-").map(Number);
   return `${day} ${MONTHS[(month ?? 1) - 1]}`;

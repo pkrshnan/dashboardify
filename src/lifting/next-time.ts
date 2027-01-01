@@ -1,35 +1,26 @@
-// What to do next time, so the log screen opens already filled in. Double progression: add a rep
-// to each set until every set reaches the top of the rep range, then add weight and start again
-// from the bottom. docs/lifting.md has the rules.
-
 import type { WeightUnit } from "../vault/lifting";
 import type { ExerciseHistory, Session, WorkSet } from "./history";
 
 export interface RepRange {
   low: number;
   high: number;
-  /** The weight added or taken off, in the exercise's unit. */
   step: number;
 }
 
 export type Reason = "more-reps" | "add-weight" | "stuck" | "break";
 
 export interface NextTime {
-  /** Warm-ups first, then the working sets. */
   sets: WorkSet[];
   reason: Reason;
 }
 
-/** After this many days off, repeat the last session before pushing on. */
 const BREAK_DAYS = 21;
-/** This many sessions in a row at one weight without more reps is a stall. */
 const STALL_SESSIONS = 3;
 
 export function defaultRange(unit: WeightUnit): RepRange {
   return { low: 8, high: 12, step: unit === "kg" ? 2.5 : 5 };
 }
 
-/** The suggestion for the session after `history`'s last, on `today`; null with no history. */
 export function nextTime(
   history: ExerciseHistory,
   range: RepRange,
@@ -68,7 +59,6 @@ function working(sessions: Session[], last: Session, range: RepRange) {
   return { weight: top, reps: more, reason: "more-reps" as const };
 }
 
-/** The last few sessions all at one weight, and the reps at it no higher than at the first. */
 function isStuck(sessions: Session[]): boolean {
   const recent = sessions.slice(-STALL_SESSIONS);
   const [first] = recent;

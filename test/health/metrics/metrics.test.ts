@@ -64,12 +64,10 @@ describe("HRV", () => {
   test("cleaning drops a missed beat and doesn't join across it", () => {
     const beats = cleanRr(beatsFrom(T0, [1000, 1010, 2005, 995, 1000, 1005]));
     expect(beats.map((b) => b.kept)).toEqual([true, true, false, true, true, true]);
-    // 1010 → 995 straddles the dropped gap, so it isn't a successive difference.
     expect(successiveDiffs(beats)).toEqual([10, 5, 5]);
   });
 
   test("a gap 20%+ off the one before is not a successive difference", () => {
-    // 820 and 1150 both pass cleaning against the median, but not one after the other.
     const beats = cleanRr(beatsFrom(T0, [1000, 1000, 820, 1150, 1000, 1000]));
 
     expect(beats.every((b) => b.kept)).toBe(true);
@@ -77,7 +75,6 @@ describe("HRV", () => {
   });
 
   test("beats stamped to the second are still consecutive", () => {
-    // About 75 bpm, so packets hold one beat or two; a 150 ms join kept a fifth of these.
     const beats = breathingBeats(T0, 10 * 60_000, { base: 800, swing: 40 });
     const stamped = packetStamped(beats);
     const exact = successiveDiffs(cleanRr(beats));
@@ -108,7 +105,6 @@ describe("HRV", () => {
     const beats = cleanRr(breathingBeats(T0, HOUR, { swing: 40 }));
     const hrv = nightHrv(beats, { start: T0, end: T0 + HOUR });
     expect(hrv?.windows).toBeGreaterThanOrEqual(11);
-    // A sine of amplitude 40 at 15 breaths/min and 60 bpm: RMSSD ≈ 40·√2·sin(π/4) ≈ 40.
     expect(hrv?.rmssdMs).toBeGreaterThan(30);
     expect(hrv?.rmssdMs).toBeLessThan(50);
   });
@@ -144,7 +140,6 @@ describe("sleep window", () => {
 
 describe("heart rate", () => {
   test("resting HR is the 10th percentile of 5-minute means", () => {
-    // 100 minutes, each minute's HR = 50 + minute index / 10 (50.0 … 59.9).
     const samples = heartRate(
       T0,
       T0 + 100 * 60_000,
@@ -168,7 +163,6 @@ describe("strain", () => {
       ...Array.from({ length: 600 }, (_, i) => ({ ts: 200 + i, bpm: 65 })),
     ];
     const total = trimp(minutes, 55, 190, "male");
-    // The doc rounds each step and gets 101 and 13.4; unrounded it is 102.5 and 13.5.
     expect(total).toBeCloseTo(102.5, 0);
     expect(strain(total)).toBeCloseTo(13.5, 1);
   });
@@ -177,7 +171,6 @@ describe("strain", () => {
 describe("steps", () => {
   test("handles counter wraps and resets", () => {
     const counts = [65_530, 65_535, 3, 10, 0, 4].map((count, i) => ({ ts: T0 + i * 2000, count }));
-    // +5, +4 (wrap), +7, reset to 0 counts 0, +4
     expect(stepsTaken(counts)).toBe(20);
   });
 });
@@ -272,13 +265,11 @@ describe("summaries", () => {
     expect(night?.skinTemp).toBe(34.5);
     expect(night?.asleepMin).toBeCloseTo(480, -1);
     expect(night?.sleep.score).toBeGreaterThan(99);
-    // Staged from the same epochs: every asleep minute gets a stage.
     const stages = night?.stages;
     expect((stages?.lightMin ?? 0) + (stages?.deepMin ?? 0) + (stages?.remMin ?? 0)).toBe(
       night?.asleepMin ?? 0,
     );
     expect(stages?.runs[0]?.start).toBe(night?.bed);
-    // Whole epochs only, so the last run ends within 30 s of waking.
     const end = stages?.runs[(stages?.runs.length ?? 0) - 1]?.end ?? 0;
     expect((night?.wake ?? 0) - end).toBeLessThan(30_000);
     expect((night?.wake ?? 0) - end).toBeGreaterThanOrEqual(0);

@@ -1,7 +1,5 @@
-// Time zone math with Intl only, so the same code runs on the server and in any browser.
-// Temporal would be simpler, but it isn't in every browser the phone may use.
+// why: Intl only, since Temporal isn't in every browser the phone may use
 
-/** A wall-clock date and time, with no zone. Months are 1-12. */
 export interface WallClock {
   year: number;
   month: number;
@@ -30,7 +28,6 @@ function formatter(timeZone: string): Intl.DateTimeFormat {
   return found;
 }
 
-/** The wall clock in `timeZone` at the instant `at`. */
 export function wallClock(at: Date, timeZone: string): WallClock {
   const parts: Record<string, number> = {};
   for (const part of formatter(timeZone).formatToParts(at)) {
@@ -47,7 +44,6 @@ export function wallClock(at: Date, timeZone: string): WallClock {
   };
 }
 
-/** Minutes east of UTC for `timeZone` at the instant `at` (London in summer is 60). */
 export function offsetMinutes(at: Date, timeZone: string): number {
   const clock = wallClock(at, timeZone);
   const asUtc = Date.UTC(clock.year, clock.month - 1, clock.day, clock.hour, clock.minute);
@@ -55,10 +51,6 @@ export function offsetMinutes(at: Date, timeZone: string): number {
   return Math.round((asUtc - wholeMinute) / 60_000);
 }
 
-/**
- * The instant a wall clock reads `clock` in `timeZone`. A time skipped by a DST jump moves
- * forward by the jump; a repeated time takes the first of the two.
- */
 export function instantAt(clock: WallClock, timeZone: string): Date {
   const asUtc = Date.UTC(clock.year, clock.month - 1, clock.day, clock.hour, clock.minute);
   const before = offsetMinutes(new Date(asUtc - 86_400_000), timeZone);
@@ -70,7 +62,6 @@ export function instantAt(clock: WallClock, timeZone: string): Date {
       return candidate;
     }
   }
-  // Skipped by a spring-forward jump: read it with the offset from before the jump.
   return new Date(asUtc - before * 60_000);
 }
 
@@ -84,12 +75,10 @@ function sameClock(a: WallClock, b: WallClock): boolean {
   );
 }
 
-/** YYYY-MM-DD. */
 export function isoDate(clock: Pick<WallClock, "year" | "month" | "day">): string {
   return `${clock.year}-${pad(clock.month)}-${pad(clock.day)}`;
 }
 
-/** HH:MM, 24-hour. */
 export function hhmm(hour: number, minute: number): string {
   return `${pad(hour)}:${pad(minute)}`;
 }

@@ -1,7 +1,3 @@
-// Writing the log screen's sets into a daily note's `## Workouts`, in the form you type them. The
-// server rewrites only the load lines of the exercise it was sent; other exercises, notes under
-// it and the rest of the note are kept. docs/lifting.md and docs/vault-format.md have the format.
-
 import { isLoadLine, LIFTING_SECTION, type WeightUnit } from "../vault/lifting";
 import type { WorkSet } from "./history";
 import { exerciseKey } from "./names";
@@ -17,11 +13,9 @@ interface Style {
 export interface SetRun {
   weight: number | null;
   warmUp: boolean;
-  /** `2x11, 1x10` is [{ count: 2, reps: 11 }, { count: 1, reps: 10 }]. */
   groups: { count: number; reps: number }[];
 }
 
-/** Consecutive sets at one weight, warm-up or not, as one run of sets×reps groups. */
 export function setRuns(sets: WorkSet[]): SetRun[] {
   const runs: SetRun[] = [];
   for (const set of sets) {
@@ -40,12 +34,10 @@ export function setRuns(sets: WorkSet[]): SetRun[] {
   return runs;
 }
 
-/** `2x11, 1x10` */
 export function groupsText(run: SetRun): string {
   return run.groups.map((g) => `${g.count}x${g.reps}`).join(", ");
 }
 
-/** A run per line, weight first: `80lbs, 2x11, 1x10`, `7.5lbs, 1x10, warm-up`. */
 export function loadLines(sets: WorkSet[], unit: WeightUnit): string[] {
   return setRuns(sets).map((run) =>
     [
@@ -56,12 +48,10 @@ export function loadLines(sets: WorkSet[], unit: WeightUnit): string[] {
   );
 }
 
-/** Two decimals at most, no trailing zeros: 7.5, 12.5, 60. */
 export function round(weight: number): number {
   return Number(weight.toFixed(2));
 }
 
-/** Sets `title`'s load lines in `body`, adding the exercise, or the section, when missing. */
 export function replaceExercise(
   body: string,
   title: string,
@@ -90,7 +80,6 @@ export function replaceExercise(
   return lines.join("\n");
 }
 
-/** Takes `title` and everything indented under it out of `body`; unchanged when it isn't there. */
 export function removeExercise(body: string, title: string): string {
   const lines = body.split("\n");
   const section = findSection(lines);
@@ -116,7 +105,6 @@ function findSection(lines: string[]): Span | null {
   return { start, end: next === -1 ? lines.length : next };
 }
 
-/** The exercise's bullet and the indented lines under it. */
 function findExercise(lines: string[], section: Span, title: string): Span | null {
   const key = exerciseKey(title);
   for (let i = section.start + 1; i < section.end; i++) {
@@ -131,7 +119,6 @@ function findExercise(lines: string[], section: Span, title: string): Span | nul
   return null;
 }
 
-/** The key of a top-level exercise bullet; null for anything else. */
 function exerciseName(line: string): string | null {
   const bullet = BULLET.exec(line);
   const text = bullet?.[3] ?? "";
@@ -147,14 +134,12 @@ function isLoad(line: string): boolean {
   return bullet !== null && bullet[1] !== "" && isLoadLine(bullet[3] ?? "");
 }
 
-/** The section's bullet and indent, so new lines look like the ones you typed. */
 function styleOf(lines: string[]): Style {
   const top = lines.map((l) => BULLET.exec(l)).find((b) => b && b[1] === "");
   const sub = lines.map((l) => BULLET.exec(l)).find((b) => b && (b[1] ?? "") !== "");
   return { bullet: top?.[2] ?? sub?.[2] ?? "-", indent: sub?.[1] ?? "    " };
 }
 
-/** Just after the section's last non-blank line. */
 function lastContent(lines: string[], section: Span): number {
   let at = section.end;
   while (at > section.start + 1 && (lines[at - 1] ?? "").trim() === "") {
@@ -163,7 +148,6 @@ function lastContent(lines: string[], section: Span): number {
   return at;
 }
 
-/** A new `## Workouts`, before `## Journal` as in your notes, or at the end. */
 function addSection(lines: string[], title: string, loads: string[]): string {
   const block = [`## ${LIFTING_SECTION}`, `- ${title}`, ...loads.map((l) => `    - ${l}`), ""];
   const journal = lines.findIndex((l) => l.trim() === "## Journal");

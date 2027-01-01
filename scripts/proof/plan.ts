@@ -1,12 +1,9 @@
-// The rules for `bun run proof` that need no browser: steps, file names and the Markdown.
-
 export type Step =
   | { kind: "click" | "hover" | "scroll"; selector: string }
   | { kind: "type"; selector: string; text: string }
   | { kind: "press"; key: string }
   | { kind: "wait"; ms: number };
 
-/** Reads one --do value. Only the first "=" splits it, since CSS selectors have their own. */
 export function parseStep(value: string): Step {
   const at = value.indexOf("=");
   const kind = value.slice(0, at);
@@ -30,7 +27,6 @@ export function parseStep(value: string): Step {
   }
 }
 
-/** The last "|" splits, since a selector can hold one and the text rarely does. */
 function typeStep(rest: string): Step {
   const bar = rest.lastIndexOf("|");
   if (bar <= 0) {
@@ -70,7 +66,6 @@ export function fileName(shot: {
   return `${parts.join("-")}.${shot.video ? "gif" : "png"}`;
 }
 
-/** The pictures as Markdown for the Proof section, each before beside its after. */
 export function markdown(files: string[], baseUrl: string): string {
   const image = (file: string) => {
     const width = file.includes("-phone") ? 300 : 800;

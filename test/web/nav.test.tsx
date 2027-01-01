@@ -8,7 +8,6 @@ import { useDom } from "./dom";
 
 useDom();
 
-/** A made-up page, for the rules that only start to matter with more pages than exist today. */
 function page(id: string, group: 1 | 2 | 3 | 4 | "bottom", phone: "tab" | "more"): Module {
   return {
     id,

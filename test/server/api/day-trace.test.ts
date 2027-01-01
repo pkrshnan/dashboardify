@@ -8,7 +8,6 @@ import { dayTrace } from "../../../src/server/api/day-trace";
 import { Vault } from "../../../src/vault/vault";
 import { useApi } from "./helpers";
 
-// The test server is on UTC, and its now is 3 Nov 12:00, so 2 Nov is a whole day.
 const DAY = "2026-11-02";
 const START = Date.parse(`${DAY}T00:00:00Z`);
 const MIN = 60_000;
@@ -22,7 +21,6 @@ describe("day trace API", () => {
   const raw = () => new RawStore(join(api.dir, "raw"));
   const derived = () => new DerivedStore(join(api.dir, "derived"));
 
-  /** Five minutes of 1 Hz heart rate, steps and skin temperature from 08:00. */
   async function seedStreams(day = DAY) {
     const from = Date.parse(`${day}T08:00:00Z`);
     const ts = Array.from({ length: 300 }, (_, i) => from + i * 1000);
@@ -161,7 +159,6 @@ describe("dayTrace", () => {
   test("a local day reads both UTC days it spans", async () => {
     const dir = await mkdtemp(join(tmpdir(), "day-trace-"));
     const raw = new RawStore(join(dir, "raw"));
-    // 23:30 in Los Angeles on 2 Nov is 07:30 UTC on 3 Nov.
     const late = Date.parse("2026-11-03T07:30:00Z");
     await raw.store("heart_rate", "2026-11-03", {
       header: ["ts", "bpm"],

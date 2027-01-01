@@ -1,7 +1,3 @@
-// The web app's shell: sign-in, then the page the address names (web/modules/). The home view
-// (GET /v1/home) is loaded here, once, for every page that needs it, and refreshed every few
-// minutes, when the tab comes back, and at midnight.
-
 import { render } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { HomeView } from "../src/home/types";
@@ -22,7 +18,6 @@ import { tokenFromHash } from "./settings/sign-in-link";
 const REFRESH_MS = 5 * 60_000;
 const TICK_MS = 15_000;
 
-/** Straight to the page; the sign-in screen only when the server wants a token. */
 function App() {
   const [token, setToken] = useState<Token>(tokenFromLink);
   const [signIn, setSignIn] = useState<"no" | "ask" | "failed" | "setup">("no");
@@ -51,10 +46,6 @@ function App() {
   return <Shell token={token} onUnauthorized={unauthorized} />;
 }
 
-/**
- * The saved token, or a new one from an Add device sign-in link (#token=…), which is saved and
- * then removed from the address bar so it doesn't stay in history.
- */
 function tokenFromLink(): Token {
   const linked = tokenFromHash(window.location.hash);
   if (!linked) {
@@ -65,10 +56,6 @@ function tokenFromLink(): Token {
   return linked;
 }
 
-/**
- * The page for the address, beside the sidebar on desktop and above the tab bar on the phone.
- * A page that needs the home view waits for it; the nav shows at once.
- */
 function Shell(props: { token: Token; onUnauthorized: (setup: boolean) => void }) {
   const { token, onUnauthorized } = props;
   const route = useRoute();
@@ -99,11 +86,10 @@ function Shell(props: { token: Token; onUnauthorized: (setup: boolean) => void }
   );
 }
 
-/** The home view, refreshed on a timer, when the tab comes back, and when the day changes. */
 function useHome(token: Token, onUnauthorized: (setup: boolean) => void) {
   const [view, setView] = useState<HomeView | null>(null);
   const [error, setError] = useState(false);
-  // A ref, so a new callback on each render doesn't restart the refresh timer.
+  // why: a ref, so a new callback on each render doesn't restart the timer
   const unauthorized = useRef(onUnauthorized);
   unauthorized.current = onUnauthorized;
 
@@ -142,7 +128,6 @@ function useHome(token: Token, onUnauthorized: (setup: boolean) => void) {
   return { view, error, load };
 }
 
-/** The live clock in the server's time zone, updated every few seconds. */
 function useNow(timeZone: string | undefined): Now | null {
   const [at, setAt] = useState(() => new Date());
   useEffect(() => {
@@ -152,7 +137,7 @@ function useNow(timeZone: string | undefined): Now | null {
   return timeZone ? nowIn(timeZone, at) : null;
 }
 
-/** The hour's colours. The browser's own clock stands in until the server's time zone is known. */
+// why: the browser's clock stands in until the server's time zone is known
 function useScene(now: Now | null): SceneName {
   const scene = sceneAt(now?.minutes ?? minutesHere());
   useLayoutEffect(() => showScene(scene), [scene]);
@@ -167,7 +152,7 @@ function minutesHere(): number {
 const root = document.getElementById("app");
 if (root) {
   render(<App />, root);
-  // Without a touch listener Safari never applies :active, so a pressed button wouldn't dim.
+  // why: without a touch listener Safari never applies :active
   document.addEventListener("touchstart", () => undefined, { passive: true });
   startServiceWorker();
 }

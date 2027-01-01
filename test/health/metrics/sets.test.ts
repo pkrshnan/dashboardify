@@ -5,7 +5,6 @@ import { heartRate, random, T0 } from "./fixtures";
 const SET_S = 45;
 const REST_S = 120;
 
-/** 0 to 1 through a set, then back to 0 over the first minute of rest. */
 function effort(secondsIntoCycle: number): number {
   if (secondsIntoCycle < SET_S) {
     return secondsIntoCycle / SET_S;
@@ -13,7 +12,6 @@ function effort(secondsIntoCycle: number): number {
   return Math.max(0, 1 - (secondsIntoCycle - SET_S) / 60);
 }
 
-/** HR at 1 Hz: `sets` climbs of `climb` bpm from 100, each followed by a rest, plus noise. */
 function session(sets: number, climb: (i: number) => number, noise = 2) {
   const rand = random(5);
   const cycle = SET_S + REST_S;
@@ -35,7 +33,6 @@ describe("set climbs", () => {
     const climbs = setClimbs(samples, span, 12);
 
     expect(climbs).toHaveLength(12);
-    // Each set peaks at the end of its 45 seconds, one cycle apart.
     const peaks = (climbs ?? []).map((c) => (c.peak - T0) / 1000);
     for (const [i, p] of peaks.entries()) {
       expect(Math.abs(p - (60 + i * 165 + SET_S))).toBeLessThanOrEqual(10);

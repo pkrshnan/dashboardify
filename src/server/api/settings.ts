@@ -1,6 +1,3 @@
-// SettingsService: the time zone, tasks inbox, tailnet sign-in and where place searches look
-// first, from settings.db.
-
 import type { GeneralSettings, SettingsChange, StoredSettings } from "../../settings/core";
 import { ApiError, invalidArgument } from "./errors";
 import { type PlaceInput, placeFromInput, placeView } from "./places";
@@ -17,7 +14,7 @@ export interface SettingsInput {
 
 const FIELDS = ["timeZone", "tasksInbox", "tailnet", "placesNear"];
 
-/** Fields that apply only after a restart: the vault and schedulers take the zone at start. */
+// why: the vault and the schedulers take the zone at start
 const RESTART_FIELDS = new Set(["timeZone"]);
 
 export class SettingsService {
@@ -81,7 +78,6 @@ export class SettingsService {
   }
 }
 
-/** A vault-relative .md path that can't climb out of the vault. */
 function inboxPath(value: string | undefined): string {
   const inbox = value?.trim() ?? "";
   if (!inbox.endsWith(".md") || inbox.startsWith("/") || inbox.split("/").includes("..")) {

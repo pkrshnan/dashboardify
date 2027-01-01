@@ -27,7 +27,6 @@ import { T0, whiteNoise } from "../metrics/fixtures";
 
 type Levels = Record<SleepStage, Record<FittedFeature, number>>;
 
-/** Levels unlike the hand-set ones, in the literature's direction. */
 const TRUE_LEVELS: Levels = {
   light: { hrvZ: -0.3, breathingZ: 0.2, dfaZ: 0.1 },
   deep: { hrvZ: 1.4, breathingZ: 1.2, dfaZ: -1.1 },
@@ -35,10 +34,6 @@ const TRUE_LEVELS: Levels = {
 };
 const NOISE_SD = 0.5;
 
-/**
- * 90-minute cycles of light, deep, light and REM, all asleep with no HR, so only the fitted
- * features and the trained transitions say which stage an epoch is.
- */
 function cycleStage(minute: number): SleepStage {
   const m = minute % 90;
   if (m < 25) {
@@ -112,7 +107,6 @@ describe("stage EM", () => {
 
     const fit = fitEmissions([night], DEFAULT_EMISSIONS);
 
-    // No stage can have more than every epoch, so none moves over 40/240 of the way to 2.
     const most = epochs / (epochs + PRIOR_EPOCHS);
     eachPair((stage, key) => {
       const now = DEFAULT_EMISSIONS[stage][key].mean;
@@ -157,7 +151,6 @@ describe("stage fit guardrails", () => {
   });
 
   test("rejects a fit that turns the literature's order round", () => {
-    // DFA α1 higher in deep than in light, against Penzel 2003.
     const flipped: Levels = {
       ...TRUE_LEVELS,
       light: { ...TRUE_LEVELS.light, dfaZ: -1 },
@@ -172,7 +165,6 @@ describe("stage fit guardrails", () => {
   });
 
   test("rejects a fit that leaves most nights implausible", () => {
-    // Every epoch looks deep: far more deep sleep than any lab night.
     const allDeep: Levels = {
       light: TRUE_LEVELS.deep,
       deep: TRUE_LEVELS.deep,

@@ -1,6 +1,3 @@
-// The top of the Activity page (docs/scenery.md): today's strain and steps beside the six days
-// before them, and this week's zone 2 minutes against the 150 a week that health advice asks for.
-
 import type { MetricTrend } from "../../src/home/types";
 import { addDays, monday } from "../lib/activity";
 import { usualText } from "../lib/chart";
@@ -24,7 +21,6 @@ export function TodayPanels({ metrics, today }: { metrics: MetricTrend[]; today:
   );
 }
 
-/** A number and its last seven days as bars, today's the brightest. */
 function WeekBars(props: { title: string; metric: MetricTrend; color: string }) {
   const { metric } = props;
   const values = metric.values.slice(-7);

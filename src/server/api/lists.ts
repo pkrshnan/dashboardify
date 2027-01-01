@@ -1,6 +1,3 @@
-// ListService: checklists kept as notes in Lists/ (docs/lists.md). Each write edits only the
-// lines it names, through ListStore, and refuses an etag older than the note.
-
 import { addItems, clearDone, type ListItem, removeItem, updateItem } from "../../lists/list-note";
 import {
   InvalidTitle,
@@ -96,7 +93,6 @@ export class ListsService {
   clearDoneItems = async (request: { name: string; etag?: string }) =>
     listView(await this.edit(slugFrom(request.name), request.etag, (text) => clearDone(text).text));
 
-  /** ListStore.edit with its errors as API errors. */
   private async edit(slug: string, etag: string | undefined, fn: (text: string) => string | null) {
     try {
       return await this.store.edit(slug, etag, fn);
@@ -112,10 +108,7 @@ export class ListsService {
   }
 }
 
-/**
- * The fields to change. Protobuf JSON leaves out `done: false` and `section: ""`, so a masked
- * field that is missing means unticked, or before the first heading.
- */
+// why: protobuf JSON leaves out false and "", so a missing masked field is those
 function itemChange(item: ItemInput, fields: string[]) {
   return {
     ...(fields.includes("text") && { text: item.text ?? "" }),

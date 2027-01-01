@@ -102,7 +102,6 @@ describe("set text", () => {
 });
 
 describe("charts", () => {
-  // Newest first, as the API sends them.
   const sessions = [
     session("2026-11-08", 80, [10, 10, 10]),
     session("2026-10-31", 80, [10, 10, 9]),
@@ -127,7 +126,6 @@ describe("charts", () => {
     expect(chart?.steps.match(/V/g)).toHaveLength(3);
     expect(chart?.dots.map((d) => d.heaviest)).toEqual([false, true, false, false]);
     expect(chart?.ticks.map((t) => t.label)).toEqual(["75", "80"]);
-    // The est. 1RM rises across the three sessions at 80 lb, so y falls.
     const ys = (chart?.estimate ?? "").split(" ").map((p) => Number(p.split(",")[1]));
     expect(ys[1]).toBeGreaterThan(ys[2] ?? 0);
     expect(ys[2]).toBeGreaterThan(ys[3] ?? 0);
@@ -139,7 +137,6 @@ describe("charts", () => {
     expect(chart?.groups.map((g) => g.label)).toEqual(["75 lb", "80 lb"]);
     expect(chart?.dividers).toHaveLength(1);
     expect(chart?.bars.map((b) => b.shade)).toEqual([0, 1, 1, 1]);
-    // 36 reps is the tallest bar.
     expect(chart?.bars[0]?.height).toBeGreaterThan(chart?.bars[3]?.height ?? 0);
   });
 

@@ -1,5 +1,3 @@
-// Every page of the web app, in sidebar order. Adding a page means adding its module here.
-
 import { matchPath } from "../lib/router";
 import { activity } from "./activity";
 import { books } from "./books";
@@ -26,12 +24,10 @@ export const MODULES: Module[] = [
   settings,
 ];
 
-/** More lists what the phone's tab bar has no room for; it is routed but not in the nav. */
 export const MORE = moreModule(() => MODULES);
 
 const ROUTED = [...MODULES, MORE, week];
 
-/** The page an address shows, with its parameters; an unknown path shows Today. */
 export function pageFor(
   path: string,
   modules: Module[] = ROUTED,

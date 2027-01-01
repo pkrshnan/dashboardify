@@ -61,7 +61,6 @@ describe("chart", () => {
 
     const shape = chartShape(metric(values, { mean: 50, sd: 5 }), "2w");
 
-    // 40 to 60 maps onto y 94…6, so 45 to 55 is the middle half.
     expect(shape.band?.y).toBeCloseTo(28);
     expect(shape.band?.height).toBeCloseTo(44);
     expect(shape.line.startsWith("M0.0,50.0")).toBe(true);

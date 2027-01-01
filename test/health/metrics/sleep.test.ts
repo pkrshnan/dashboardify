@@ -32,7 +32,6 @@ describe("scoring 30-second epochs", () => {
   });
 
   test("lying still but awake shows up as a raised heart rate", () => {
-    // Awake for the first 20 minutes (HR 70, jumpy), then asleep at 55.
     const bpm = (ts: number) => (ts < minute(20) ? 70 + ((ts / 1000) % 7) * 3 : 55);
     const epochs = scoreEpochs(window, still, heartRate(window.start, window.end, bpm));
     const times = sleepTimes(window, epochs);
@@ -80,7 +79,7 @@ describe("scoring 30-second epochs", () => {
 });
 
 describe("sleep score", () => {
-  const usual = { onsetMin: 660, wakeMin: 1140, asleepMin: 480 }; // 23:00 to 07:00
+  const usual = { onsetMin: 660, wakeMin: 1140, asleepMin: 480 };
 
   test("need adds a third of the last three nights' shortfall, up to an hour", () => {
     expect(sleepNeed(480, [usual, usual, usual])).toBe(480);
@@ -108,7 +107,6 @@ describe("sleep score", () => {
     expect(result.sufficiency).toBe(75);
     expect(result.efficiencyScore).toBeCloseTo(76.7, 1);
     expect(result.consistency).toBeCloseTo(66.7, 1);
-    // 0.6 × 75 + 0.2 × 76.7 + 0.2 × 66.7
     expect(result.score).toBeCloseTo(73.7, 1);
   });
 

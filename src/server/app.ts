@@ -1,6 +1,3 @@
-// The HTTP app: the web app's files, /healthz, and the v1 services behind sign-in. Each service
-// lives in its own file under api/; this file only wires them up.
-
 import { Hono } from "hono";
 import { DailySummary } from "../health/daily-summary";
 import { DerivedStore } from "../health/derived-store";
@@ -22,30 +19,21 @@ import { webRoutes } from "./routes/web";
 import type { TailnetAuth } from "./tailnet";
 
 export interface AppDeps {
-  /** Who may call the API: the DeviceStore in settings.db, or a fixed list in tests. */
   devices: DeviceMatcher;
-  /** settings.db, for the Settings and Device APIs and a live tasks inbox. */
   settings?: SettingsDeps;
-  /** The first-run setup code, accepted only to add a device. */
   setupCode?: SetupCode;
-  /** Tailnet sign-in as it is now; read per request. Defaults to `config.tailnet`. */
   tailnet?: () => TailnetAuth | null;
   vault?: Vault;
-  /** Told about every stored strap upload, e.g. to recompute health summaries. */
   onSamples?: (stream: string, day: string) => void;
   calendar?: CalendarSource;
-  /** Readwise's account and cached reading, for the reading habit facts and ReadingService. */
   readwise?: { accounts: ReadingDeps["accounts"]; cache: ReadingCache };
-  /** Recomputes a day's health summary after a workout review; defaults to running it now. */
   recompute?: (date: string) => Promise<unknown>;
-  /** The clock for the home screen; tests pin it. */
   now?: () => Date;
 }
 
 export function createApp(config: Config, deps: AppDeps): Hono<AuthEnv> {
   const vault = deps.vault ?? new Vault(config.vaultPath, config.timeZone);
   const general = deps.settings?.general;
-  // The inbox in Settings applies to the next new task.
   const tasks = new TaskStore(vault, general ? () => general.get().tasksInbox : config.tasksInbox);
   const { raw, derived, activity } = healthStores(config, deps, vault);
   const home = storeHomeDeps({
@@ -83,8 +71,6 @@ export function createApp(config: Config, deps: AppDeps): Hono<AuthEnv> {
   return app;
 }
 
-/** The strap's stores, and the Activity service on them. A review recomputes the day with the daily
- * summary unless deps set another way. */
 function healthStores(config: Config, deps: AppDeps, vault: Vault) {
   const raw = new RawStore(config.healthRawPath);
   const derived = new DerivedStore(config.healthDerivedPath);

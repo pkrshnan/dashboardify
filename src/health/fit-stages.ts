@@ -1,13 +1,3 @@
-// Command line: fit the sleep stages' HRV, breathing and DFA α1 levels to your own nights by EM,
-// check the result against the guardrails, and (with --apply) make it live if it passed. Uses
-// the server's .env and Settings.
-//
-//   bun src/health/fit-stages.ts                     last 60 nights, report only
-//   bun src/health/fit-stages.ts 2026-11-04 2026-11-09
-//   bun src/health/fit-stages.ts --apply             apply if it passed, then rerun summarize.ts
-//
-// See docs/health-feedback.md.
-
 import { loadStartup } from "../server/config";
 import { configFromSettings } from "../settings/startup";
 import { isIsoDate, localDate } from "../vault/time";
@@ -52,7 +42,6 @@ async function main(args: string[]): Promise<void> {
   }
 }
 
-/** Make `stages` live as the next params version, keeping recovery's weights. */
 export async function applyStages(store: ParamsStore, stages: StageEmissions): Promise<string> {
   const params = await store.load();
   const version = nextVersion(params.version);
@@ -60,14 +49,12 @@ export async function applyStages(store: ParamsStore, stages: StageEmissions): P
   return version;
 }
 
-/** FROM and TO as given, else the DEFAULT_DAYS nights to this morning's. */
 function dateRange(args: string[], today: string): { from: string; to: string } | null {
   const end = Temporal.PlainDate.from(today);
   const [from = end.subtract({ days: DEFAULT_DAYS - 1 }).toString(), to = end.toString()] = args;
   return isIsoDate(from) && isIsoDate(to) ? { from, to } : null;
 }
 
-/** Each night in the range with an asleep epoch, oldest first, keyed by the morning it ended. */
 async function loadNights(
   summary: DailySummary,
   range: { from: string; to: string },

@@ -1,7 +1,3 @@
-// Calendar accounts and their calendars, in settings.db. The password is sealed with the
-// SecretBox (AAD "calendar_accounts/<id>/password") and only ever opened to talk to the server.
-// The table already has the columns calendar links (ICS URLs) will use, so they need no migration.
-
 import { SettingsStore } from "../settings/store";
 
 SettingsStore.register("calendar", [
@@ -63,7 +59,6 @@ export type AccountStatus = "ok" | "auth_failed" | "unreachable";
 
 export interface Account {
   id: string;
-  /** caldav: the iCloud account. ics: a calendar link, read-only, with one calendar. */
   kind: "caldav" | "ics";
   provider: string;
   displayName: string;
@@ -71,7 +66,6 @@ export interface Account {
   homeUrl?: string;
   username: string;
   passwordSet: boolean;
-  /** Links only: the URL's host, the only part of it ever shown. */
   feedHost?: string;
   lastUsedTime?: string;
   lastSyncTime?: string;
@@ -94,7 +88,6 @@ export interface StoredCalendar {
   sort: number;
 }
 
-/** A calendar as the server described it, before it is saved. */
 export interface FoundCalendar {
   href: string;
   displayName: string;
@@ -104,12 +97,10 @@ export interface FoundCalendar {
 
 export interface KeywordRule {
   words: string[];
-  /** "<account>/<calendar>" */
   calendar: string;
 }
 
 export interface CalendarPreferences {
-  /** "<account>/<calendar>" */
   defaultCalendar?: string;
   keywordRules: KeywordRule[];
 }
@@ -177,7 +168,6 @@ export class CalendarAccounts {
     return row ? toAccount(row) : undefined;
   }
 
-  /** Saves an account and the calendars found for it, in one transaction. */
   create(account: NewAccount, calendars: FoundCalendar[]): Account {
     const time = this.now().toISOString();
     try {
@@ -212,7 +202,6 @@ export class CalendarAccounts {
     return this.get(account.id) as Account;
   }
 
-  /** Saves a calendar link as an account with one read-only calendar, "feed". */
   createLink(link: {
     id: string;
     displayName: string;
@@ -234,7 +223,6 @@ export class CalendarAccounts {
     return this.get(link.id) as Account;
   }
 
-  /** A link's URL, opened to fetch it. */
   feedUrl(id: string): string {
     const row = this.store.db
       .query<{ feed_url_sealed: Uint8Array | null }, [string]>(
@@ -247,7 +235,6 @@ export class CalendarAccounts {
     return this.store.box.open(`calendar_accounts/${id}/feed_url_sealed`, row.feed_url_sealed);
   }
 
-  /** Replaces a link's URL (and forgets the old one's cache validators), or renames it. */
   updateLink(id: string, change: { url?: string; host?: string; displayName?: string }): Account {
     const time = this.now().toISOString();
     this.store.transaction((db) => {
@@ -271,7 +258,6 @@ export class CalendarAccounts {
     return this.get(id) as Account;
   }
 
-  /** The validators from the last fetch, for a conditional GET. */
   httpCache(id: string): { etag?: string; lastModified?: string } {
     const row = this.store.db
       .query<{ http_etag: string | null; http_last_modified: string | null }, [string]>(
@@ -284,7 +270,6 @@ export class CalendarAccounts {
     };
   }
 
-  /** A link fetched: keep its validators and mark it working. */
   linkFetched(id: string, cache: { etag?: string; lastModified?: string }): void {
     const time = this.now().toISOString();
     this.store.db
@@ -294,7 +279,6 @@ export class CalendarAccounts {
       .run(cache.etag ?? null, cache.lastModified ?? null, time, time, id);
   }
 
-  /** The stored password, opened for a request to the server. */
   password(id: string): string {
     const row = this.store.db
       .query<{ password_sealed: Uint8Array | null }, [string]>(
@@ -326,7 +310,6 @@ export class CalendarAccounts {
     return this.get(id) as Account;
   }
 
-  /** A check of the server succeeded: the account's sync time is now, and it is working. */
   synced(id: string): void {
     this.store.db
       .query(
@@ -341,7 +324,6 @@ export class CalendarAccounts {
       .run(status, detail ?? null, id);
   }
 
-  /** Removes the account and, through the foreign key, its calendars. */
   delete(id: string): boolean {
     return this.store.transaction((db) => {
       db.query(
@@ -364,10 +346,6 @@ export class CalendarAccounts {
     return this.calendars(accountId).find((calendar) => calendar.id === id);
   }
 
-  /**
-   * Brings the saved calendars in line with what the server now has: new ones are added with
-   * a guessed category, renamed ones keep their settings, and removed ones are dropped.
-   */
   refreshCalendars(accountId: string, found: FoundCalendar[]): void {
     const time = this.now().toISOString();
     this.store.transaction((db) => {
@@ -430,7 +408,6 @@ export class CalendarAccounts {
       .run(accountId ?? null, calendarIdPart ?? null, JSON.stringify(preferences.keywordRules));
   }
 
-  /** Whether new events can go on this calendar: the server allows it and it isn't locked here. */
   writable(accountId: string, id: string): boolean {
     const calendar = this.calendar(accountId, id);
     return Boolean(calendar?.serverWritable && !calendar.forceReadOnly);
@@ -471,7 +448,6 @@ function aad(id: string): string {
   return `calendar_accounts/${id}/password_sealed`;
 }
 
-/** The last path segment of the collection URL, as a lower-case slug. */
 export function calendarId(href: string): string {
   const segment = new URL(href).pathname.split("/").filter(Boolean).at(-1) ?? "calendar";
   return (
@@ -481,7 +457,6 @@ export function calendarId(href: string): string {
   );
 }
 
-/** A first guess from the calendar's name; Settings lets you change it. */
 export function guessCategory(name: string): Category {
   if (/\bwork|office|team\b/i.test(name)) {
     return "work";

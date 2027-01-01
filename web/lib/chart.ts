@@ -1,9 +1,3 @@
-// Geometry for the health trend charts (docs/design/README.md, "Charts"):
-// - each day up to a month, 7-day means for three months, weekly means for a year;
-// - a band for the usual range, the baseline ± 1 SD;
-// - the area under the line is filled, and the latest day is a dot at the right edge.
-// The chart is drawn in a 600 × 100 box that the SVG stretches to fit.
-
 import type { MetricTrend } from "../../src/home/types";
 import { duration } from "./activity";
 import { addDays, dayMonth } from "./format";
@@ -19,11 +13,8 @@ const ROLLING = 7;
 
 export interface ChartShape {
   band: { y: number; height: number } | null;
-  /** SVG path of the line, broken where there is no data. */
   line: string;
-  /** The same line closed down to the foot of the chart. */
   area: string;
-  /** SVG path of the latest day's dot, or "" when it has no data. */
   latest: string;
 }
 
@@ -42,7 +33,6 @@ export function chartShape(metric: MetricTrend, range: Range): ChartShape {
   };
 }
 
-/** Each unbroken run of the line, closed down to the foot. */
 function areaUnder(line: string): string {
   return line
     .split("M")
@@ -55,9 +45,8 @@ function areaUnder(line: string): string {
     .join("");
 }
 
-/** Days as they were up to a month, then 7-day means, then weekly ones. */
 function linePoints(metric: MetricTrend, range: Range, days: number): (number | null)[] {
-  // Today's running total would end the line in a dive, so it is left to the dot.
+  // why: today's running total would end the line in a dive
   const completed = metric.partial ? [...metric.values.slice(0, -1), null] : metric.values;
   if (range === "1y") {
     return weeklyMeans(completed, days);
@@ -65,7 +54,6 @@ function linePoints(metric: MetricTrend, range: Range, days: number): (number | 
   return range === "3m" ? rollingMeans(completed, days) : completed.slice(-days);
 }
 
-/** The 7-day rolling mean for each of the last `days` days; null where the week is empty. */
 export function rollingMeans(values: (number | null)[], days: number): (number | null)[] {
   const start = values.length - days;
   return Array.from({ length: days }, (_, i) =>
@@ -73,7 +61,6 @@ export function rollingMeans(values: (number | null)[], days: number): (number |
   );
 }
 
-/** Means of consecutive 7-day weeks covering the last `days` days. */
 export function weeklyMeans(values: (number | null)[], days: number): (number | null)[] {
   const start = values.length - days;
   return Array.from({ length: Math.ceil(days / ROLLING) }, (_, w) =>
@@ -81,7 +68,6 @@ export function weeklyMeans(values: (number | null)[], days: number): (number | 
   );
 }
 
-/** Value to y over the data and the usual range, with a little room above and below. */
 function yScale(metric: MetricTrend, values: (number | null)[]): (v: number) => number {
   const { baseline } = metric;
   const usual = baseline ? [baseline.mean - baseline.sd, baseline.mean + baseline.sd] : [];
@@ -90,7 +76,7 @@ function yScale(metric: MetricTrend, values: (number | null)[]): (v: number) => 
     return () => (TOP + BOTTOM) / 2;
   }
   const lo = Math.min(...present);
-  // A flat line sits in the middle rather than dividing by nothing.
+  // why: a flat line sits in the middle rather than dividing by zero
   const span = Math.max(...present) - lo || 1;
   return (v) => BOTTOM - ((v - lo) / span) * (BOTTOM - TOP);
 }
@@ -122,13 +108,11 @@ function mean(values: (number | null)[]): number | null {
   return present.length > 0 ? present.reduce((s, v) => s + v, 0) / present.length : null;
 }
 
-/** "5 Oct – 3 Nov", with the first year on 1Y. */
 export function rangeLabel(lastDate: string, range: Range): string {
   const first = addDays(lastDate, -(RANGE_DAYS[range] - 1));
   return `${dayMonth(first, range === "1y")} – ${dayMonth(lastDate)}`;
 }
 
-/** The dates under a chart: its first day, the middle, and the last. */
 export function chartDates(lastDate: string, range: Range, today: string): string[] {
   const days = RANGE_DAYS[range];
   const last = lastDate === today ? "Today" : dayMonth(lastDate);
@@ -139,7 +123,6 @@ export function chartDates(lastDate: string, range: Range, today: string): strin
   ];
 }
 
-/** The mean of the baseline as the value is written: "58", "33.4", "8,739" or "6h 58m". */
 export function usualText(metric: MetricTrend): string | null {
   if (!metric.baseline) {
     return null;

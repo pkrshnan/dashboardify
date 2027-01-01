@@ -1,7 +1,3 @@
-// CalendarAccountService: connect one iCloud account, choose how its calendars show, and say
-// where new events go. Creating or replacing a password signs in first, so a wrong one is
-// caught in Settings rather than at the next sync. The password is never returned.
-
 import {
   type Account,
   AccountExists,
@@ -24,13 +20,11 @@ import { slug } from "../../settings/devices";
 import { ApiError, failedPrecondition, invalidArgument } from "./errors";
 import { requestedFields } from "./update-mask";
 
-/** The iCloud defaults: where discovery starts, and the only domain the password may go to. */
 const ICLOUD = { serverUrl: "https://caldav.icloud.com/", domains: ["icloud.com"] };
 
 const BAD_PASSWORD =
   "iCloud didn't accept that password. Use an app-specific password from account.apple.com, not your Apple ID password.";
 
-/** Makes the client for an account; tests hand it the fake server. */
 export type ConnectCalDav = (account: {
   serverUrl: string;
   username: string;
@@ -63,7 +57,6 @@ export class CalendarAccountService {
   constructor(
     private readonly accounts: CalendarAccounts,
     private readonly connect: ConnectCalDav = connectICloud,
-    /** How calendar links are fetched; tests pass a fake server. */
     private readonly feedFetch?: (request: Request) => Promise<Response>,
     private readonly now: () => Date = () => new Date(),
   ) {}
@@ -145,7 +138,6 @@ export class CalendarAccountService {
   syncCalendarAccount = async (request: { name: string }) => {
     const account = this.account(request.name);
     if (account.kind === "ics") {
-      // Links are fetched by the sync loop every 15 minutes.
       return accountView(account);
     }
     try {
@@ -217,7 +209,6 @@ export class CalendarAccountService {
     return this.settingsView(next);
   };
 
-  /** Fetches the link once to check it, then saves it (unless only validating). */
   private async createLink(
     input: AccountInput,
     requestedId: string | undefined,
@@ -265,7 +256,6 @@ export class CalendarAccountService {
     return accountView(this.accounts.updateLink(current.id, change));
   }
 
-  /** The link must be https (or webcal) and answer with iCalendar. Errors name only the host. */
   private async checkLink(input: string) {
     try {
       const url = feedUrl(input);
@@ -297,7 +287,6 @@ export class CalendarAccountService {
     return id;
   }
 
-  /** Signs in and lists event calendars. A refused password is FAILED_PRECONDITION. */
   private async signIn(login: { serverUrl: string; username: string; password: string }) {
     try {
       const client = this.connect(login);
@@ -363,7 +352,6 @@ export class CalendarAccountService {
     return account;
   }
 
-  /** "calendarAccounts/a/calendars/c" → "a/c", if that calendar takes new events. */
   private writableKey(name: string): string {
     const [accountId, id] = calendarParts(name);
     if (!this.accounts.calendar(accountId, id)) {
@@ -429,7 +417,6 @@ function accountView(account: Account) {
   };
 }
 
-/** What `validate_only` returns: the account as it would be saved, with what was found. */
 function previewView(
   id: string,
   login: { serverUrl: string; username: string },

@@ -1,7 +1,3 @@
-// Settings › Devices: who can sign in with a token. Add device shows the new token once, as a QR
-// code that opens the dashboard signed in on the phone, and as text to copy. Revoking this
-// device signs you out, so it asks for a tick first.
-
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { renderSVG } from "uqr";
 import {

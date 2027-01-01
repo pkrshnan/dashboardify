@@ -1,6 +1,3 @@
-// Scoring a stage model against the sleep lab: leave one subject out, pool the held-out epochs,
-// and report what a reviewer needs to judge it.
-
 import { EPOCH_MS } from "../metrics/sleep-epochs";
 import type { EpochFeatures } from "../metrics/sleep-features";
 import {
@@ -21,7 +18,6 @@ export interface HeldOutNight {
   predicted: Stage[];
 }
 
-/** Decode each night with a model that never saw it. */
 export function leaveOneOut(
   nights: LabelledNight[],
   modelWithout: (others: LabelledNight[]) => StageModel,
@@ -34,10 +30,6 @@ export function leaveOneOut(
   });
 }
 
-/**
- * A model decoded as H12–H14 did: scoreEpochs' awake all night, so the model only splits its
- * asleep epochs. Kept to score the decoded awake against.
- */
 export function fixedAwake(model: {
   emission(stage: SleepStage, f: EpochFeatures): number;
   transitions(t: number): number[][];
@@ -53,7 +45,6 @@ export function fixedAwake(model: {
   };
 }
 
-/** confusion[true][predicted], in STATES order, over the epochs the lab scored. */
 export function confusion(
   nights: HeldOutNight[],
   classes: (s: Stage) => number = stateIndex,
@@ -76,7 +67,6 @@ function stateIndex(s: Stage): number {
   return STATES.indexOf(s);
 }
 
-/** Wake, NREM, REM: the classes Walch 2019 reports. */
 export function threeClass(s: Stage): number {
   if (s === "awake") {
     return 0;
@@ -89,7 +79,6 @@ export function accuracy(matrix: number[][]): number {
   return total > 0 ? sum(matrix.map((row, i) => row[i] ?? 0)) / total : 0;
 }
 
-/** Cohen's kappa: agreement beyond what the two sets of shares would give by chance. */
 export function kappa(matrix: number[][]): number {
   const total = sum(matrix.flat());
   if (total === 0) {
@@ -103,12 +92,10 @@ export function kappa(matrix: number[][]): number {
   return chance < 1 ? (observed - chance) / (1 - chance) : 0;
 }
 
-/** Of each true class, the share predicted as it. */
 export function recall(matrix: number[][]): number[] {
   return matrix.map((row, i) => (sum(row) > 0 ? (row[i] ?? 0) / sum(row) : 0));
 }
 
-/** Light, deep and REM as shares of the night's asleep epochs. */
 export function shares(stages: (Stage | null)[]): Record<SleepStage, number> {
   const asleep = stages.filter((s) => s !== null && s !== "awake").length;
   const share = (stage: SleepStage) =>
@@ -117,15 +104,11 @@ export function shares(stages: (Stage | null)[]): Record<SleepStage, number> {
 }
 
 export interface WakeBouts {
-  /** Runs of awake between the first and last sleep epoch, per night. */
   bouts: number;
-  /** Of those, runs of a minute or less. */
   short: number;
-  /** Minutes awake between the first and last sleep epoch, per night. */
   wasoMin: number;
 }
 
-/** Wake bouts per night, averaged; `pick` chooses the lab's stages or the model's. */
 export function wakeBouts(
   nights: HeldOutNight[],
   pick: (n: HeldOutNight) => (Stage | null)[],
@@ -163,7 +146,6 @@ export interface Scores {
   kappa3: number;
   meanNightKappa: number;
   recall: number[];
-  /** Of the lab's sleep epochs, the share not called awake. Wake sensitivity is recall[0]. */
   wakeSpecificity: number;
   predicted: Record<SleepStage, number>;
   truth: Record<SleepStage, number>;
@@ -190,12 +172,6 @@ export function score(nights: HeldOutNight[]): Scores {
   };
 }
 
-/**
- * Bounds that hold 95% of held-out nights' predicted shares: mean ± 1.96 SD, widened to whole
- * percent. With 20-odd nights, the empirical 2.5th and 97.5th percentiles would just be the two
- * most extreme nights. Only nights with at least `minAsleepMin` asleep count: a short lab night
- * has no late REM.
- */
 export function plausibleBounds(
   nights: HeldOutNight[],
   minAsleepMin: number,

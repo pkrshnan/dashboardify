@@ -24,7 +24,6 @@ import { SettingsStore } from "../../../src/settings/store";
 import type { FakeCalDav } from "../../calendar/fake-caldav";
 import type { FakePhoton } from "../../places/fake-photon";
 
-/** CalDAV through the fake server, or a client that fails if a test reaches the network. */
 function fakeConnect(server: (() => FakeCalDav) | undefined): ConnectCalDav {
   return (account) =>
     new CalDavClient({ ...account, allowedDomains: ["icloud.com"] }, (request) => {
@@ -35,24 +34,15 @@ function fakeConnect(server: (() => FakeCalDav) | undefined): ConnectCalDav {
     });
 }
 
-/**
- * Call inside a describe block to give each test an isolated vault, sample store and
- * settings.db, with one device ("test", token "secret"). `recompute` is passed to the app, e.g. to
- * watch what it recomputes.
- */
 export function useApi(
   options: {
     calDav?: () => FakeCalDav;
     recompute?: AppDeps["recompute"];
     calendar?: CalendarSource;
     setupCode?: SetupCode;
-    /** Answers calendar link requests. */
     feeds?: (request: Request) => Response;
-    /** Answers place searches. */
     photon?: () => FakePhoton;
-    /** Answers Web Push requests. */
     push?: (request: Request) => Response;
-    /** Serves ReadingService over readwise-cache.db in the test's data folder. */
     readwise?: boolean;
   } = {},
 ) {
@@ -141,7 +131,6 @@ export function useApi(
     get app() {
       return app;
     },
-    /** The test's temporary directory: vault/, raw/ and derived/ live under it. */
     get dir() {
       return dir;
     },
@@ -151,14 +140,12 @@ export function useApi(
     get cache() {
       return cache;
     },
-    /** readwise-cache.db, with `readwise: true`. */
     get reading() {
       if (!reading) {
         throw new Error("Pass readwise: true to useApi");
       }
       return reading;
     },
-    /** A file in the test's vault, such as Inbox.md. */
     vaultFile(name: string): Promise<string> {
       return Bun.file(join(dir, "vault", name)).text();
     },
@@ -170,7 +157,7 @@ export function useApi(
       method = "GET",
       body?: unknown,
       token = "secret",
-      /** As a browser sends it; the web app is served over https by Tailscale Serve. */
+      // why: Tailscale Serve serves the web app over https
       origin = "https://dash.example.ts.net",
     ) {
       const response = await app.request(path, {

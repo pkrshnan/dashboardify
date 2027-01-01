@@ -1,6 +1,3 @@
-// The shapes in each painted scene, as SVG path data on a 1200 × 500 canvas (docs/scenery.md).
-// The "random" wobble is seeded, so a scene is the same on every load and can be tested.
-
 import type { SceneName } from "./scene";
 
 export const ART_WIDTH = 1200;
@@ -12,22 +9,17 @@ export interface Shape {
   stroke?: string;
   width?: number;
   opacity?: number;
-  /** Torn-paper edges; left off thin lines. */
   rough?: boolean;
 }
 
 export interface Art {
-  /** The sky, top to horizon. */
   sky: [string, string];
-  /** The sun or moon. The sea hides the part of it below `horizon`. */
   sun: { x: number; y: number; r: number; color: string; glow: number; horizon?: number };
-  /** Back to front. */
   shapes: Shape[];
 }
 
 const PAPER = "#F1EFE8";
 
-/** A small seeded generator (mulberry32), 0 to 1. */
 function seeded(seed: number): () => number {
   let state = seed;
   return () => {
@@ -38,10 +30,8 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** x, height, width */
 type Peak = [number, number, number];
 
-/** A pointed mountain range standing on `base`. */
 function peaks(base: number, tops: Peak[]): (x: number) => number {
   return (x) =>
     base -
@@ -50,14 +40,12 @@ function peaks(base: number, tops: Peak[]): (x: number) => number {
     4 * Math.sin(x / 13);
 }
 
-/** Round-topped river cliffs standing on `base`. */
 function pillars(base: number, tops: Peak[]): (x: number) => number {
   const height = (x: number, [at, h, w]: Peak) =>
     h * Math.max(0, 1 - Math.abs((x - at) / w) ** 3.2) ** 0.6;
   return (x) => base - Math.max(0, ...tops.map((top) => height(x, top))) - 4 * Math.sin(x / 17);
 }
 
-/** A range filled down to the bottom, with a light broken line along its top. */
 function range(top: (x: number) => number, fill: string, light: string): Shape[] {
   const points: string[] = [];
   for (let x = -20; x <= ART_WIDTH + 20; x += 8) {

@@ -1,6 +1,3 @@
-// Settings › General › Places: where place searches look first. Type a town, pick it from the
-// list, and event locations near it come up before ones of the same name elsewhere.
-
 import { useState } from "preact/hooks";
 import type { PlaceView, SettingsView, Token } from "../api";
 import { usePlaces } from "../lib/use-places";

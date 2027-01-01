@@ -47,7 +47,6 @@ describe("calendar accounts API", () => {
       "Dinners with Alex",
     ]);
     expect(body.calendars[1]).toMatchObject({ category: "work", writable: true });
-    // Protobuf JSON leaves out false booleans.
     expect(body.calendars[3].writable).toBeUndefined();
     expect(listed.body.calendarAccounts).toBeUndefined();
   });

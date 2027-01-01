@@ -1,8 +1,3 @@
-// Today's and yesterday's strap streams for the demo's Day section on the Health page: heart rate,
-// the step counter and skin temperature once a second, shaped by the demo's own nights, walks and
-// workouts, plus a shower with the strap off. demo-activity.ts gives workouts heart rate every 5
-// seconds, too sparse for a minute to count, so those seconds are filled from its samples.
-
 import type { DerivedStore } from "../src/health/derived-store";
 import type { RawStore } from "../src/health/raw-store";
 import type { Sample } from "../src/health/samples";
@@ -37,7 +32,6 @@ async function writeDay(opts: Options, date: Temporal.PlainDate) {
   const asleep = { start, end: Number(night?.wake_ts ?? start + 7 * 3_600_000) };
   const walks = (await opts.derived.readAll("walks", day)).map(spanOf);
   const workouts = (await opts.derived.readAll("workouts", day)).map(spanOf);
-  // A shower half an hour after waking, before the morning gym: the strap is off and sends nothing.
   const shower = { start: asleep.end + 30 * 60_000, end: asleep.end + 50 * 60_000 };
   const workoutHr = await opts.raw.readRange("heart_rate", start, end);
   const signals = { asleep, walks, workouts };
@@ -70,7 +64,6 @@ interface Signals {
   workouts: Span[];
 }
 
-/** Slow drift and some noise on a resting level that depends on what you're doing. */
 function heartRate(ts: number, s: Signals): number {
   const drift = 4 * Math.sin(ts / 1_700_000) + 3 * (hash(Math.floor(ts / 240_000)) - 0.5);
   const jitter = 6 * (hash(Math.floor(ts / 10_000)) - 0.5);
@@ -83,7 +76,6 @@ function heartRate(ts: number, s: Signals): number {
   return 74 + 2 * drift + jitter;
 }
 
-/** About 110 a minute on a walk; awake, a quarter of minutes have a short burst; none asleep. */
 function stepsAt(ts: number, s: Signals): number {
   if (inside(ts, s.walks)) {
     return ts % 6_000 < 1_000 ? 2 : 1 + (ts % 10_000 < 8_000 ? 1 : 0);
@@ -96,13 +88,11 @@ function stepsAt(ts: number, s: Signals): number {
   return ts % 60_000 < burst * 1_000 ? 1 : 0;
 }
 
-/** A repeatable 0..1 from a number, so the demo draws the same day each run. */
 function hash(n: number): number {
   const x = Math.sin(n * 12.9898) * 43_758.5453;
   return x - Math.floor(x);
 }
 
-/** The workout heart rate demo-activity.ts wrote nearest to `ts`. */
 function nearest(samples: { ts: number; bpm?: unknown }[], ts: number): number {
   let best: { ts: number; bpm?: unknown } | undefined;
   for (const sample of samples) {
@@ -113,7 +103,6 @@ function nearest(samples: { ts: number; bpm?: unknown }[], ts: number): number {
   return Number(best?.bpm ?? 0);
 }
 
-/** Warm in bed, cooler and more changeable up and about, cooler still outdoors on a walk. */
 function skinTemp(ts: number, s: Signals): number {
   const drift = 0.3 * Math.sin(ts / 2_400_000);
   if (inside(ts, [s.asleep])) {
@@ -142,7 +131,6 @@ function spanOf(row: Record<string, unknown>): Span {
   return { start: Number(row.start_ts), end: Number(row.end_ts) };
 }
 
-/** demo-activity.ts writes a workout's heart rate from 5 minutes before to 5 after. */
 function widened(span: Span): Span {
   return { start: span.start - MARGIN_MS, end: span.end + MARGIN_MS };
 }

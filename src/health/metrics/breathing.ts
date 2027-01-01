@@ -1,20 +1,10 @@
-// Breathing rate from heartbeats (respiratory sinus arrhythmia).
-//
-// Breathing in briefly releases the vagal brake, so the heart speeds up; breathing out slows it.
-// The beat gaps therefore rise and fall once per breath. We find that rhythm's frequency with a
-// Fourier transform, following Natarajan et al. 2021 (Fitbit). See docs/health-metrics.md.
-
 import type { CleanBeat } from "./hrv";
 import { median } from "./stats";
 
-/** Resample the uneven beat series at 4 Hz so it can be transformed. */
 export const SAMPLE_HZ = 4;
-/** 6 to 30 breaths a minute. */
 const MIN_HZ = 0.1;
 const MAX_HZ = 0.5;
-/** A peak must stand 2.5× above the band's typical power to count. */
 const MIN_SNR = 2.5;
-/** 4.5 minutes of a 5-minute window: a resolution of 1/270 Hz, about 0.2 breaths a minute. */
 const SPECTRUM_SAMPLES = SAMPLE_HZ * 270;
 
 export interface SpectrumBin {
@@ -22,7 +12,6 @@ export interface SpectrumBin {
   power: number;
 }
 
-/** Evenly sampled gap values (ms) over the window, linearly interpolated between kept beats. */
 export function resample(window: CleanBeat[]): number[] {
   const kept = window.filter((b) => b.kept);
   const first = kept[0];
@@ -52,7 +41,6 @@ function interpolate(a: CleanBeat | undefined, b: CleanBeat | undefined, t: numb
   return a.ms + ((b.ms - a.ms) * (t - a.ts)) / (b.ts - a.ts);
 }
 
-/** Remove the straight-line trend (slow heart-rate drift), so only the wobble is left. */
 export function detrend(values: number[]): number[] {
   const n = values.length;
   const xMean = (n - 1) / 2;
@@ -67,10 +55,6 @@ export function detrend(values: number[]): number[] {
   return values.map((v, i) => v - yMean - slope * (i - xMean));
 }
 
-/**
- * Power at each frequency in the breathing band, from a Hann-windowed discrete Fourier
- * transform. Frequencies step by 1/duration, the finest a window this long can resolve.
- */
 export function bandSpectrum(values: number[]): SpectrumBin[] {
   const n = values.length;
   const basis = bandBasis(n);
@@ -92,10 +76,6 @@ interface BandBasis {
   bins: { hz: number; cos: Float64Array; sin: Float64Array }[];
 }
 
-/**
- * The Hann taper and each band frequency's cosines and sines for n samples. Windows share a
- * length, so these are worked out once: sleep-features.ts transforms a window per epoch.
- */
 const bases = new Map<number, BandBasis>();
 
 function bandBasis(n: number): BandBasis {
@@ -122,10 +102,6 @@ function bandBasis(n: number): BandBasis {
   return basis;
 }
 
-/**
- * Breaths per minute for the night: average the windows' spectra (each scaled to sum to 1, so a
- * noisy window can't dominate), take the tallest peak, and keep it only if it stands out.
- */
 export function breathingRate(windows: CleanBeat[][]): number | null {
   const total = new Map<number, number>();
   for (const window of windows) {
@@ -138,7 +114,6 @@ export function breathingRate(windows: CleanBeat[][]): number | null {
   return peak.hz * 60;
 }
 
-/** The tallest bin, and how many times the band's median power it is. */
 export function sharpestPeak(spectrum: SpectrumBin[]): { hz: number; ratio: number } | null {
   const peak = spectrum.reduce<SpectrumBin | null>(
     (best, bin) => (best === null || bin.power > best.power ? bin : best),
@@ -151,10 +126,6 @@ export function sharpestPeak(spectrum: SpectrumBin[]): { hz: number; ratio: numb
   return { hz: peak.hz, ratio: peak.power / typical };
 }
 
-/**
- * The band spectrum of a window's first `length` samples. Every window is cut to the same length
- * so their frequency bins line up. Null when the window is shorter.
- */
 export function windowSpectrum(window: CleanBeat[], length: number): SpectrumBin[] | null {
   const samples = resample(window);
   if (samples.length < length) {

@@ -9,7 +9,7 @@ import {
   vapidAuthorization,
 } from "../../src/notifications/web-push";
 
-// RFC 8291 appendix A.
+// why: RFC 8291 appendix A
 const RFC = {
   plaintext: "When I grow up, I want to be a watermelon",
   serverPrivate: "yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw",
@@ -21,7 +21,6 @@ const RFC = {
   body: "DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN",
 };
 
-/** A browser: its key pair, and how it would read a push. */
 function browser(): Subscription & { decrypt: (body: Uint8Array) => string } {
   const ecdh = createECDH("prime256v1");
   ecdh.generateKeys();
@@ -34,7 +33,7 @@ function browser(): Subscription & { decrypt: (body: Uint8Array) => string } {
   };
 }
 
-/** RFC 8291 from the browser's side, written separately from the code under test. */
+// why: written from the RFC, apart from the code under test
 function decrypt(body: Buffer, ecdh: ReturnType<typeof createECDH>, auth: Buffer): string {
   const salt = body.subarray(0, 16);
   const keyLength = body.readUInt8(20);

@@ -1,6 +1,3 @@
-// The home screen's calendar, read from calendar-cache.db with the calendars' settings from
-// settings.db: category, shown or hidden, and whether new events can go on them.
-
 import type { CalendarEvent, CalendarSource, CaptureHints } from "../home/calendar";
 import type { Category } from "../home/types";
 import { mapsUrl } from "../places/place";
@@ -8,9 +5,7 @@ import type { CalendarAccounts } from "./accounts";
 import type { CachedEvent, CalendarInfo, EventCache } from "./cache";
 
 const DAY_MS = 86_400_000;
-/** The capture box's history: titles from this far back… */
 const HISTORY_MS = 180 * DAY_MS;
-/** …at most this many, so the home response stays small. */
 export const MAX_TITLE_HINTS = 300;
 
 interface Calendar {
@@ -23,7 +18,6 @@ interface Calendar {
 }
 
 export function cacheSource(cache: EventCache, accounts: CalendarAccounts): CalendarSource {
-  /** "<account>/<calendar>" → what the reader needs, in Settings order across accounts. */
   const calendars = (): Map<string, Calendar> => {
     const all = new Map<string, Calendar>();
     for (const account of accounts.list()) {
@@ -105,7 +99,6 @@ function toCalendarEvent(event: CachedEvent, known: Map<string, Calendar>): Cale
     start: event.start.getTime(),
     end: event.end.getTime(),
     detail: event.location.split("\n")[0] || undefined,
-    // Only a located place gets a Maps link: a search for "Room 4B" helps no one.
     mapsUrl: event.geo
       ? mapsUrl(event.location.split("\n")[0] || event.title, event.geo)
       : undefined,

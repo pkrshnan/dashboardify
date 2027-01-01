@@ -1,12 +1,5 @@
-// Siri's "add to list": which list was meant, what the items are, and the sentence to speak.
-// Pure; VoiceService.addToList reads and writes through the list services.
-
 import { type ListSummary, slugOf } from "../lists/list-store";
 
-/**
- * The list a spoken name means: "shopping", "the shopping list", "Shopping" all find Shopping.
- * An exact name wins, then one that starts with it, then one that contains it.
- */
 export function findList(spoken: string, lists: ListSummary[]): ListSummary | undefined {
   const name = slugOf(
     spoken
@@ -21,11 +14,6 @@ export function findList(spoken: string, lists: ListSummary[]): ListSummary | un
   );
 }
 
-/**
- * What was said, as items. Commas always separate. Dictation rarely puts commas in, so "and"
- * separates too, unless the whole phrase is something already on the list: "mac and cheese"
- * you've bought before stays one item.
- */
 export function spokenEntries(text: string, known: string[]): string[] {
   const onList = new Set(known.map((item) => item.toLowerCase()));
   return text
@@ -37,7 +25,6 @@ export function spokenEntries(text: string, known: string[]): string[] {
     .filter((part) => part !== "");
 }
 
-/** "Added oat milk and eggs to Shopping. Bread was already on it." */
 export function addedSentence(list: string, added: string[], already: string[]): string {
   const parts: string[] = [];
   if (added.length > 0) {
@@ -51,13 +38,11 @@ export function addedSentence(list: string, added: string[], already: string[]):
   return parts.join(" ");
 }
 
-/** "There's no list called films. Your lists are Shopping and Packing." */
 export function noListSentence(spoken: string, lists: ListSummary[]): string {
   const yours = lists.length > 0 ? ` Your lists are ${joined(lists.map((l) => l.title))}.` : "";
   return `There's no list called ${spoken.trim()}.${yours}`;
 }
 
-/** "a", "a and b", "a, b and c". */
 function joined(items: string[]): string {
   if (items.length <= 1) {
     return items.join("");

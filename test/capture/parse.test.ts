@@ -1,11 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { type CaptureOptions, parseCapture } from "../../src/capture/parse";
 
-// Tuesday 10 November 2026, 08:00 in London (GMT, so UTC and local agree).
 const now = new Date("2026-11-10T08:00:00Z");
 const timeZone = "Europe/London";
 
-/** The parse as plain values, with each span as the words it covers. */
 function read(text: string, options: Partial<CaptureOptions> = {}) {
   const parse = parseCapture(text, { now, timeZone, ...options });
   if (!parse) {
@@ -171,7 +169,6 @@ describe("parseCapture: times", () => {
   });
 
   test("an event on the day the clocks go back uses the new offset", () => {
-    // Saturday 24 October 2026 is BST (UTC+1); Sunday 25th is GMT.
     const saturday = new Date("2026-10-24T10:00:00Z");
 
     expect(read("Dentist tomorrow 10:00", { now: saturday })?.start).toBe(
@@ -180,7 +177,6 @@ describe("parseCapture: times", () => {
   });
 
   test("an event on the day the clocks go forward uses the new offset", () => {
-    // Saturday 28 March 2026 is GMT; Sunday 29th is BST (UTC+1).
     const saturday = new Date("2026-03-28T10:00:00Z");
 
     expect(read("Gym tomorrow 7am for 1h", { now: saturday })).toMatchObject({

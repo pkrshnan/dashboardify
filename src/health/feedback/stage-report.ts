@@ -1,6 +1,3 @@
-// The stage-fit report: what EM found, which guardrail stopped it if any, and what it does to
-// each night's light, deep and REM.
-
 import { FITTED_FEATURES, type FittedFeature, SLEEP_STAGES } from "../metrics/sleep-stages";
 import { PRIOR_EPOCHS, SD_FLOOR } from "./stage-em";
 import {

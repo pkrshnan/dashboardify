@@ -1,11 +1,3 @@
-// Replay past nights with two sets of weights and compare them, before anything changes.
-//
-// Two questions decide whether a re-fit is worth applying:
-//   1. On mornings the fit never saw, does recovery agree better with how you felt?
-//      (walk-forward: fit on everything before a week, score that week, repeat)
-//   2. Does any day's recovery swing so much that the history would look rewritten?
-// See docs/health-feedback.md.
-
 import {
   BASELINE_NIGHTS,
   baselines,
@@ -17,20 +9,16 @@ import { rankCorrelation } from "../metrics/stats";
 import type { RecoveryWeights } from "../params";
 import { type RatedNight, refitWeights } from "./refit";
 
-/** One stored night, oldest first, with the feel rating from that morning if there was one. */
 export interface PastNight {
   date: string;
   signals: NightSignals;
   feel: number | null;
 }
 
-/** A re-fit must raise held-out agreement by at least this much to be proposed. */
 export const MIN_GAIN = 0.05;
-/** …and must not move any single day's recovery by more than this many points. */
 export const MAX_DAY_SHIFT = 25;
 export const HELD_OUT_WEEKS = 4;
 
-/** Recovery for every night that has enough history, scored as the daily summary would. */
 export function replay(nights: PastNight[], weights: RecoveryWeights): Map<string, number> {
   const scores = new Map<string, number>();
   nights.forEach((night, i) => {
@@ -42,10 +30,6 @@ export function replay(nights: PastNight[], weights: RecoveryWeights): Map<strin
   return scores;
 }
 
-/**
- * The nights a daily summary for nights[i] would see: those in the 60 calendar days before it.
- * (Nights without data have no row, so this can be fewer than 60.)
- */
 function historyBefore(nights: PastNight[], i: number): NightSignals[] {
   const date = nights[i]?.date;
   if (!date) {
@@ -58,7 +42,6 @@ function historyBefore(nights: PastNight[], i: number): NightSignals[] {
     .map((n) => n.signals);
 }
 
-/** Mornings with a feel rating, broken into recovery's terms, for re-fitting. */
 export function ratedNights(nights: PastNight[]): RatedNight[] {
   const rated: RatedNight[] = [];
   nights.forEach((night, i) => {
@@ -78,7 +61,6 @@ export interface Shift {
   maxDate: string | null;
 }
 
-/** How much each day's recovery moves between two sets of weights. */
 export function shift(nights: PastNight[], before: RecoveryWeights, after: RecoveryWeights): Shift {
   const a = replay(nights, before);
   const b = replay(nights, after);
@@ -97,17 +79,11 @@ export function shift(nights: PastNight[], before: RecoveryWeights, after: Recov
 }
 
 export interface HeldOut {
-  /** Rated mornings that were scored without being fitted on. */
   mornings: number;
-  /** Rank correlation of recovery with feel on those mornings. */
   current: number | null;
   refit: number | null;
 }
 
-/**
- * Walk forward over the last `weeks` weeks: for each, re-fit on the nights before it and score
- * the week with both the current and the re-fitted weights.
- */
 export function walkForward(
   nights: PastNight[],
   current: RecoveryWeights,
@@ -155,7 +131,6 @@ function scoreWeek(
   }
 }
 
-/** Whether a re-fit earned its place: better on unseen mornings, and no wild swings. */
 export function worthApplying(heldOut: HeldOut, moved: Shift): boolean {
   if (heldOut.refit === null) {
     return false;

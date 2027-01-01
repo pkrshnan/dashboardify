@@ -1,10 +1,6 @@
-// Reads the bits of Profile.md (vault root) that the metrics need. Every field is optional:
-// without them the metrics that need them are left out rather than guessed.
-
 import type { Sex } from "./metrics/strain";
 import type { Profile } from "./metrics/summary";
 
-/** The profile as of `date` (YYYY-MM-DD): age is computed for that day. */
 export function parseProfile(frontmatter: Record<string, unknown> | null, date: string): Profile {
   const fields = frontmatter ?? {};
   return {
@@ -16,8 +12,7 @@ export function parseProfile(frontmatter: Record<string, unknown> | null, date: 
   };
 }
 
-// Wide enough for any adult, narrow enough to catch a typo or height in metres or inches. A
-// value outside is treated as missing, so calories are left out rather than wrong.
+// why: narrow enough to catch a typo, or height in metres or inches
 const WEIGHT_KG = { min: 30, max: 300 };
 const HEIGHT_CM = { min: 120, max: 230 };
 

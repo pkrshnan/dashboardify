@@ -43,7 +43,7 @@ describe("TaskStore", () => {
 
     const first = names(await tasks.listPolled());
     const listed = names(await tasks.list());
-    // Same size, so only the modified time tells the poll it changed.
+    // why: same size, so only the modified time tells the poll it changed
     await write("- [x] Call bank\n");
     await Bun.write(join(dir, "Later.md"), "- [ ] Renew passport <!-- id:p1 -->\n");
     await rm(join(dir, "Trips/Napa.md"));

@@ -1,6 +1,3 @@
-// The vault is the source of truth. Every write goes through this module, which only
-// ever builds paths from validated dates and fixed folder names.
-
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Mutex } from "async-mutex";
@@ -19,13 +16,9 @@ import { localDate, localTime } from "./time";
 
 export type HealthMetrics = Record<string, number>;
 
-/** A check-in's answers. Each is optional; only the ones given are written. */
 export interface Checkin {
-  /** How you feel this morning, 1 (awful) to 5 (great). */
   feel?: number;
-  /** How hard a workout felt, 0 (rest) to 10 (maximal). */
   rpe?: number;
-  /** What might explain the night: alcohol, sick, stressed, … */
   tags?: string[];
 }
 
@@ -49,11 +42,9 @@ async function exists(path: string): Promise<boolean> {
   );
 }
 
-/** Called after every successful write with the vault-relative path. Used by git sync. */
 export type WriteListener = (path: string) => void;
 
 export class Vault {
-  /** One lock per file, so read-modify-write cycles on the same file never interleave. */
   private locks = new Map<string, Mutex>();
   private listeners: WriteListener[] = [];
 
@@ -65,8 +56,6 @@ export class Vault {
   onWrite(listener: WriteListener): void {
     this.listeners.push(listener);
   }
-
-  // ---- paths -------------------------------------------------------------
 
   dailyPath(date: string): string {
     return `Daily/${date.slice(0, 4)}/${date}.md`;
@@ -80,10 +69,6 @@ export class Vault {
     return `inbox/messages/${date}.md`;
   }
 
-  /**
-   * Renames the folders and note the server once wrote in lower case, so the vault reads
-   * the same as the user's own capitalised folders. Leaves both alone if the new name exists.
-   */
   async renameLowercasePaths(): Promise<void> {
     for (const [from, to] of LEGACY_PATHS) {
       if ((await exists(join(this.root, from))) && !(await exists(join(this.root, to)))) {
@@ -91,8 +76,6 @@ export class Vault {
       }
     }
   }
-
-  // ---- low-level IO ------------------------------------------------------
 
   async read(rel: string): Promise<string | null> {
     try {
@@ -105,7 +88,6 @@ export class Vault {
     }
   }
 
-  /** When the file last changed, in ms since the epoch, or null when there's no such file. */
   async mtime(rel: string): Promise<number | null> {
     try {
       return (await stat(join(this.root, rel))).mtimeMs;
@@ -117,7 +99,7 @@ export class Vault {
     }
   }
 
-  /** Atomic write: temp file + rename, so Obsidian or git never sees half a file. */
+  // why: a rename is atomic, so Obsidian never sees half a file
   private async write(rel: string, text: string): Promise<void> {
     const abs = join(this.root, rel);
     await mkdir(dirname(abs), { recursive: true });
@@ -126,10 +108,6 @@ export class Vault {
     await rename(tmp, abs);
   }
 
-  /**
-   * Read-modify-write one file. `edit` returns the new text, or `null` to leave the file as it
-   * is. Updates to the same file run one at a time. Resolves to whether the file changed.
-   */
   update(rel: string, edit: (current: string | null) => string | null): Promise<boolean> {
     return this.lockFor(rel).runExclusive(async () => {
       const current = await this.read(rel);
@@ -154,8 +132,6 @@ export class Vault {
     return lock;
   }
 
-  // ---- daily notes -------------------------------------------------------
-
   private newDaily(date: string): Note {
     return { frontmatter: { date, tags: ["daily"] }, body: `# ${date}\n\n## Journal\n` };
   }
@@ -164,10 +140,6 @@ export class Vault {
     return this.update(this.dailyPath(date), (text) => editNote(text, this.newDaily(date), fn));
   }
 
-  /**
-   * Rewrites the day's note body with `edit`, which returns the new body or null to change
-   * nothing. Makes the note when it's missing. Resolves to whether the note changed.
-   */
   editDailyBody(date: string, edit: (body: string) => string | null): Promise<boolean> {
     return this.update(this.dailyPath(date), (text) => {
       const note = text === null ? this.newDaily(date) : parseNote(text);
@@ -181,7 +153,6 @@ export class Vault {
     return text === null ? null : parseNote(text);
   }
 
-  /** Append a timestamped line to `## Journal` in the note for the day `at` falls on. */
   async appendJournal(at: Date, text: string): Promise<{ path: string }> {
     const date = localDate(at, this.timeZone);
     const time = localTime(at, this.timeZone);
@@ -194,9 +165,6 @@ export class Vault {
     return { path: this.dailyPath(date) };
   }
 
-  // ---- health ------------------------------------------------------------
-
-  /** Merge metrics into the daily note's frontmatter and that day's row in the monthly CSV. */
   async recordHealth(
     date: string,
     metrics: HealthMetrics,
@@ -208,10 +176,6 @@ export class Vault {
     return { paths: [this.dailyPath(date), csv] };
   }
 
-  /**
-   * Store a morning check-in (how you feel, workout effort, tags) in the daily note's
-   * frontmatter. Tags are added to any already there; other fields replace earlier answers.
-   */
   async recordCheckin(date: string, checkin: Checkin): Promise<{ path: string }> {
     await this.updateDaily(date, (note) => {
       const earlier = note.frontmatter.health_tags;
@@ -226,10 +190,6 @@ export class Vault {
     return { path: this.dailyPath(date) };
   }
 
-  /**
-   * Edit the daily note's `habits:` list of habit ids (docs/habits.md). An empty list removes
-   * the key, and a day without a note gets one only when a habit is ticked.
-   */
   async editHabitMarks(date: string, edit: (ids: string[]) => string[]): Promise<boolean> {
     return this.update(this.dailyPath(date), (text) => {
       const note = text === null ? this.newDaily(date) : parseNote(text);
@@ -246,7 +206,6 @@ export class Vault {
     });
   }
 
-  /** Replace the daily note's `<!-- cc:name -->` region, placing it under the title if new. */
   async setDailyBlock(date: string, name: string, content: string): Promise<boolean> {
     return this.updateDaily(date, (note) => ({
       ...note,
@@ -254,15 +213,11 @@ export class Vault {
     }));
   }
 
-  /** Profile.md's frontmatter (birth date, sex, height, …), or null without a profile. */
   async readProfile(): Promise<Frontmatter | null> {
     const text = await this.read("Profile.md");
     return text === null ? null : parseNote(text).frontmatter;
   }
 
-  // ---- messages ----------------------------------------------------------
-
-  /** Append to the day's local-only messages file. A repeated `id` is ignored. */
   async appendMessage(msg: IncomingMessage): Promise<{ path: string; duplicate: boolean }> {
     const date = localDate(msg.receivedAt, this.timeZone);
     const time = localTime(msg.receivedAt, this.timeZone);
@@ -291,13 +246,11 @@ function newMessagesNote(date: string): Note {
   };
 }
 
-/** The habit ids ticked in a daily note's frontmatter; anything that isn't a string is skipped. */
 export function habitIds(frontmatter: Frontmatter): string[] {
   const value = frontmatter.habits;
   return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
 }
 
-/** Collapse whitespace and strip comment markers so user text can't break the file structure. */
 export function oneLine(s: string): string {
   return s
     .replace(/\s+/g, " ")

@@ -12,7 +12,6 @@ import { paginate } from "./pagination";
 import type { ApiRequests, TaskInput } from "./requests";
 import { requestedFields } from "./update-mask";
 
-/** Reads and edits Obsidian task lines through TaskStore. */
 export class TasksService {
   constructor(
     private readonly tasks: TaskStore,

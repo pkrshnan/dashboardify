@@ -7,7 +7,6 @@ function sets(...spec: [number | null, number, boolean?][]): WorkSet[] {
   return spec.map(([weight, reps, warmUp]) => ({ weight, reps, warmUp: warmUp ?? false }));
 }
 
-// Exactly as written on 9 November: `*` bullets, four-space indent, weight last.
 const NOV_9 = `# 2026-11-09
 
 ## Workouts

@@ -15,7 +15,6 @@ beforeEach(async () => {
 });
 afterEach(() => rm(dir, { recursive: true, force: true }));
 
-/** 70 days: steady before the last week, which moves every number. */
 async function seed() {
   for (const [i, date] of lastDays(TODAY, 70).entries()) {
     const at = (before: number, lastWeek: number, wobble: number) =>

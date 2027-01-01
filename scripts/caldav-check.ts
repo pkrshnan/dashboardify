@@ -1,8 +1,3 @@
-// Lists your iCloud calendars through the CalDAV client, to check it against the real server:
-//   APPLE_ID=you@icloud.com bun scripts/caldav-check.ts
-// It asks for an app-specific password (account.apple.com › Sign-In and Security) and prints
-// only calendar names, write access and whether sync works. Nothing is saved.
-
 import { CalDavClient } from "../src/calendar/caldav";
 
 const username = process.env.APPLE_ID;

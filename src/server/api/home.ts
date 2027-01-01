@@ -11,7 +11,6 @@ import { fromDateParts, toDateParts, toTimeParts } from "./date-time";
 import { invalidArgument } from "./errors";
 import type { ApiRequests } from "./requests";
 
-/** Converts the computed home view into the public API's resource names and date/time fields. */
 export class HomeService {
   constructor(
     private readonly home: HomeDeps,

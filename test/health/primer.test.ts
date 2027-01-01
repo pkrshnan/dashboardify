@@ -1,7 +1,3 @@
-// docs/health-primer.html explains every health number with a worked example. These tests work
-// the same examples with the real functions, so a changed constant or formula fails here until
-// the primer says the new number. See docs/development.md#health-primer.
-
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,20 +24,16 @@ import { DEFAULT_PARAMS, WEIGHT_KEYS } from "../../src/health/params";
 const ROOT = join(import.meta.dir, "../..");
 const PRIMER = readFileSync(join(ROOT, "docs/health-primer.html"), "utf8");
 
-/** The primer's example person. */
 const BODY = { weightKg: 70, heightCm: 175, ageYears: 30, sex: "male" as const };
 const PERSON = { restingHr: 52, maxHr: 190, body: BODY };
 
-/** The stage example's epoch. */
 const EPOCH_Z = { hrZ: 0.9, hrvZ: -0.5, breathingZ: -0.7, dfaZ: 0.6 };
 
-/** The text of one worked example, tags removed. */
 function example(id: string): string {
   const match = new RegExp(`<div class="ex" id="ex-${id}">([\\s\\S]*?)\n</div>`).exec(PRIMER);
   return (match?.[1] ?? "").replace(/<[^>]+>/g, "");
 }
 
-/** A number as the primer prints it: thousands commas and a real minus sign. */
 function shown(value: number | null, digits: number, signed = false): string {
   const n = value ?? Number.NaN;
   const text = Math.abs(n).toLocaleString("en-GB", {
@@ -100,7 +92,6 @@ describe("health primer", () => {
       return sum + gaussian(EPOCH_Z[k], own.mean, own.sd);
     }, 0);
     const heart = gaussian(EPOCH_Z.hrZ, hr.awake.mean, hr.awake.sd);
-    // Still, with no arousal: awake is scored against light's usual.
     const calm =
       Math.log((heartCue.p.awake[0] ?? 1) / (heartCue.p.light[0] ?? 1)) +
       Math.log((movement.p.awake[0] ?? 1) / (movement.p.light[0] ?? 1));
@@ -124,7 +115,7 @@ describe("health primer", () => {
   });
 
   test("DFA α1: independent gaps and a drift", () => {
-    // The same small generator the example's numbers came from.
+    // why: the generator the primer's example numbers came from
     let seed = 7;
     const random = () => {
       seed = (seed * 1103515245 + 12345) % 2147483648;
@@ -182,7 +173,6 @@ describe("health primer", () => {
         0,
       );
     };
-    // The example's spread of c, and 0.5 per °C past +0.3 for the bad night's +0.7 °C.
     const spread = 0.55;
     const good = combined(3.8, 51.2, 80, 15.4);
     const bad = combined(3.46, 54, 69, 16.8) - 0.5 * (0.7 - 0.3);

@@ -1,13 +1,8 @@
-// Streaks, the recent count and this week's progress for one habit (docs/habits.md). Pure: the
-// caller says how each day went, so auto ticks (facts.ts) and hand ticks look the same here.
-
 import type { Habit, Schedule, Weekday } from "./habit-note";
 
-/** How a day went: ticked, not ticked, or not known yet (a fact still to come in). */
 export type DayMark = "done" | "open" | "pending";
 
 export interface HabitDays {
-  /** The habit's first day; earlier days are neither done nor missed. */
   start: string;
   today: string;
   mark: (date: string) => DayMark;
@@ -15,19 +10,14 @@ export interface HabitDays {
 
 export interface HabitStats {
   streak: number;
-  /** A weekly habit's streak counts weeks that met it; the others count scheduled days done. */
   unit: "day" | "week";
-  /** The last scheduled day was missed and today isn't done, so today decides the streak. */
   atRisk: boolean;
-  /** Days done of the days scheduled in the last 30, or weeks met of the last 4. */
   recent: { done: number; of: number };
-  /** Days done this Monday–Sunday week. */
   thisWeek: number;
   dueToday: boolean;
   doneToday: boolean;
 }
 
-/** How far back a streak is followed; the store reads this many days of notes. */
 export const HISTORY_DAYS = 400;
 const RECENT_DAYS = 30;
 const RECENT_WEEKS = 4;
@@ -75,7 +65,6 @@ interface ScheduledDay {
   isToday: boolean;
 }
 
-/** The habit's scheduled days from today back to its start, newest first. */
 function* scheduledDays(habit: Habit, days: HabitDays): Generator<ScheduledDay> {
   const start = plain(days.start);
   let day = plain(days.today);
@@ -88,10 +77,6 @@ function* scheduledDays(habit: Habit, days: HabitDays): Generator<ScheduledDay> 
   }
 }
 
-/**
- * Scheduled days done, back to the second miss in a row: one missed day is forgiven. Today not
- * done yet and days still pending neither count nor break it.
- */
 function dayStreak(habit: Habit, days: HabitDays): number {
   let streak = 0;
   let misses = 0;
@@ -140,7 +125,6 @@ function mondayOf(day: PlainDate): PlainDate {
   return day.subtract({ days: day.dayOfWeek - 1 });
 }
 
-/** Days done in the week starting `monday`, counting only days from the start up to today. */
 function weekCount(days: HabitDays, monday: PlainDate): number {
   const start = plain(days.start);
   const today = plain(days.today);
@@ -153,7 +137,6 @@ function weekCount(days: HabitDays, monday: PlainDate): number {
   return count;
 }
 
-/** Monday of each week from this one back to the one the habit started in, newest first. */
 function* weeks(days: HabitDays): Generator<{ monday: PlainDate; isCurrent: boolean }> {
   const start = plain(days.start);
   let monday = mondayOf(plain(days.today));
@@ -163,7 +146,6 @@ function* weeks(days: HabitDays): Generator<{ monday: PlainDate; isCurrent: bool
   }
 }
 
-/** Weeks in a row that met the target. This week counts once met and never breaks it. */
 function weekStreak(days: HabitDays, times: number): number {
   let streak = 0;
   for (const { monday, isCurrent } of weeks(days)) {
@@ -176,14 +158,12 @@ function weekStreak(days: HabitDays, times: number): number {
   return streak;
 }
 
-/** Every day left this week, today included, is needed to meet it. */
 function isWeekAtRisk(days: HabitDays, times: number, thisWeek: number, streak: number): boolean {
   const daysLeft = 8 - plain(days.today).dayOfWeek;
   const needed = times - thisWeek;
   return streak > 0 && needed > 0 && needed === daysLeft;
 }
 
-/** The last four full weeks, plus this one once it's met. */
 function recentWeeks(days: HabitDays, times: number): { done: number; of: number } {
   const [current, ...past] = weeks(days);
   const met = past.slice(0, RECENT_WEEKS).map(({ monday }) => weekCount(days, monday) >= times);

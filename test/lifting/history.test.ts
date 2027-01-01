@@ -6,7 +6,6 @@ function day(date: string, log: string): DayLog {
   return { date, exercises: parseLiftingLog(`## Workouts\n${log}`) };
 }
 
-// The real logs of 8, 9 and 12 November.
 const REAL = [
   day(
     "2026-11-08",
@@ -16,7 +15,6 @@ const REAL = [
   day("2026-11-12", "- Leg Press\n    - 120lbs, 1x10\n    - 180lbs, 1x10\n    - 200lbs, 3x10\n"),
 ];
 
-/** Chest Press at 80 lb, the reps climbing, as on the boards. */
 function chestPress(reps: number[][]): DayLog[] {
   return reps.map((r, i) =>
     day(

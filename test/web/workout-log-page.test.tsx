@@ -67,7 +67,6 @@ describe("Log screen", () => {
     fireEvent.click(page.getByRole("button", { name: /Chest Press/ }));
 
     await waitFor(() => expect(writes()).toHaveLength(1));
-    // Next time as it stood before today.
     expect(
       calls.some((c) => c.url === "/v1/exercises?before.year=2026&before.month=11&before.day=14"),
     ).toBe(true);
@@ -85,7 +84,6 @@ describe("Log screen", () => {
       },
     });
     expect(page.getAllByText("W")).toHaveLength(1);
-    // The rest of that session is offered next.
     expect(page.getByText("Usually next")).toBeTruthy();
   });
 

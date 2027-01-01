@@ -1,11 +1,8 @@
-// The rules a pull request's description follows (docs/pull-requests.md), checked on CI.
-
 const LABELS = ["Change", "Why", "How"];
 const CHANGE_LIMIT = 300;
 const PICTURE = /!\[[^\]]*\]\([^)\s]+|<(?:img|video)\s[^>]*src=|github\.com\/user-attachments\//i;
 const NO_VISIBLE_CHANGE = /^No visible change: *\S.*$/im;
 
-/** What a description must put right, as sentences; empty when it is fine. */
 export function problems(body: string, changedFiles: string[]): string[] {
   const sections = split(body.replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->/g, ""));
   const paragraphs = labelled(sections.get("What changed") ?? "");
@@ -20,7 +17,6 @@ export function problems(body: string, changedFiles: string[]): string[] {
   ];
 }
 
-/** The text after each bold label, up to the next one. The colon can sit inside the bold or out. */
 function labelled(text: string): Map<string, string> {
   const parts = text.split(/^\*\*(Change|Why|How)(?::\*\*|\*\*:?)/m);
   return new Map(LABELS.map((label) => [label, after(parts, label).trim()]));
@@ -32,7 +28,6 @@ function after(parts: string[], label: string): string {
 }
 
 function changeLength(change: string): string[] {
-  // Only what a reader sees counts, not the addresses behind links.
   const { length } = change.replace(/\]\([^)]*\)/g, "]");
   if (length > CHANGE_LIMIT) {
     return [`"**Change:**" is ${length} characters; keep it under ${CHANGE_LIMIT}.`];
@@ -64,7 +59,6 @@ function isScreen(file: string): boolean {
   return file.startsWith("web/") && !isDoc(file);
 }
 
-/** The text under each "## " heading. */
 function split(body: string): Map<string, string> {
   const sections = new Map<string, string>();
   let heading = "";
@@ -81,7 +75,6 @@ function split(body: string): Map<string, string> {
   return new Map([...sections].map(([name, text]) => [name, text.trim()]));
 }
 
-/** The code block a line leaves us in: its opening marks, or "" outside one. */
 function nextFence(open: string, line: string): string {
   const marks = line.match(/^(`{3,}|~{3,})/)?.[1];
   if (!marks) {

@@ -1,7 +1,3 @@
-// CaptureService: one line in, an event or a task out. The server parses again with its own
-// clock and zone, so a tab left open overnight or a Siri Shortcut (with no parser of its own)
-// can't write the wrong day. A hand-switched kind and a hand-picked calendar win.
-
 import { chooseCalendar } from "../../capture/choose-calendar";
 import { type CaptureKind, type CaptureParse, parseCapture } from "../../capture/parse";
 import { taskFields } from "../../capture/task-fields";
@@ -17,7 +13,6 @@ const KINDS: Record<string, CaptureKind | undefined> = {
   CAPTURE_KIND_REMINDER: "reminder",
 };
 
-/** The two services a capture ends in. */
 export interface CaptureTargets {
   createTask: (request: {
     task: ReturnType<typeof taskFields>;
@@ -45,7 +40,6 @@ interface Request {
   place?: PlaceInput;
 }
 
-/** Place search for the line's "at …", already biased to Settings' places_near. */
 export type FindPlaces = (query: string) => Promise<Place[]>;
 
 export class CaptureService {
@@ -98,10 +92,6 @@ export class CaptureService {
     };
   };
 
-  /**
-   * The place the client showed, else the best match from place search. A search that fails or
-   * finds nothing leaves the typed text as the location: a capture never fails over a place.
-   */
   private async place(typed: string, shown: PlaceInput | undefined): Promise<Place | undefined> {
     const picked = placeFromInput(shown, "place");
     if (picked || !this.findPlaces) {
@@ -116,8 +106,6 @@ export class CaptureService {
 
   private read(request: Request) {
     const hints = this.calendar.hints?.(this.now().getTime());
-    // With no calendar to write to, a line that reads as an event becomes a reminder, as in the
-    // capture box; only an explicit Event fails.
     const kind = (request.kind && KINDS[request.kind]) || (hints ? undefined : "reminder");
     const parse = parseCapture(request.text, { now: this.now(), timeZone: this.timeZone, kind });
     if (!parse?.title) {
@@ -145,7 +133,6 @@ export class CaptureService {
     };
   }
 
-  /** ", Thu 12 Nov 12:30–13:30", ", Fri 13 Nov 10:00", or nothing for Someday. */
   private when(parse: CaptureParse): string {
     const day = (date: string) =>
       new Intl.DateTimeFormat("en-GB", {
@@ -166,7 +153,6 @@ export class CaptureService {
   }
 }
 
-/** A hand-picked calendar if it is writable, else the guess from history, rules and default. */
 function pickCalendar(title: string, hints: CaptureHints | undefined, picked: string | undefined) {
   if (!hints) {
     return undefined;

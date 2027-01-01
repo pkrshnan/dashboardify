@@ -1,8 +1,3 @@
-// Habits, at `#/habits/<habit>` (docs/habits.md#web): this week with a dot per day, then a panel
-// per habit with its streak and history. Picking a habit opens its settings between them, and × or
-// Escape closes them. The phone shows the list at `#/habits` and one habit at `#/habits/<habit>`;
-// `new` is the form for a new one.
-
 import type { ComponentChildren } from "preact";
 import { useCallback, useEffect, useState } from "preact/hooks";
 import {
@@ -59,7 +54,6 @@ function HabitsPage({ params, home }: PageProps) {
   const selected = params.habit;
   const timeZone = home?.view.timeZone ?? "UTC";
   const habit = all.find((h) => h.id === selected) ?? null;
-  // A habit just archived, or an old link, leaves nothing to show, so no panel.
   const open = selected === "new" || habit !== null;
   const panel = (
     <HabitPanel key={selected} habit={habit} facts={facts} back={isPhone} onSaved={reload} />
@@ -89,7 +83,6 @@ function HabitsPage({ params, home }: PageProps) {
   );
 }
 
-/** Every habit not archived, and the facts a rule can use, reloaded after a change. */
 function useHabitList() {
   const { token, onUnauthorized } = useApp();
   const [all, setAll] = useState<HabitView[] | null>(null);
@@ -111,14 +104,12 @@ function useHabitList() {
   return { all, facts, reload };
 }
 
-/** The title, this week and each habit's history; `panel` is the settings between them. */
 function HabitList(props: {
   all: HabitView[];
   facts: FactView[];
   current?: string;
   reload: () => Promise<void>;
   panel?: ComponentChildren;
-  /** The server's, for whether it's evening. */
   timeZone: string;
 }) {
   const { token, isPhone } = useApp();
@@ -153,14 +144,12 @@ function HabitList(props: {
   );
 }
 
-/** Active habits that are due today or done already. */
 function dueToday(all: HabitView[]): { done: boolean }[] {
   return all
     .filter((h) => h.state === "active" && (h.progress.due || h.progress.done))
     .map((h) => ({ done: h.progress.done }));
 }
 
-/** The habits' days for the dots and grids; a tick shows at once and is then read back. */
 function useHabitDays(token: Token, habits: HabitView[], weeks: number, onChanged: () => void) {
   const [days, setDays] = useState<HabitDays>({});
   const today = habits[0]?.progress.day ?? "";
@@ -189,7 +178,6 @@ function useHabitDays(token: Token, habits: HabitView[], weeks: number, onChange
   return { days, tick };
 }
 
-/** The settings beside the list, or on the phone the habit's own screen. */
 function HabitPanel(props: {
   habit: HabitView | null;
   facts: FactView[];
@@ -207,7 +195,6 @@ function HabitPanel(props: {
     }
     const created = await createHabit(token, input);
     await props.onSaved();
-    // A blank form again, so the next habit can follow; the list shows the one just added.
     setAdded({ name: created.displayName, count: (added?.count ?? 0) + 1 });
     navigate(href("/habits/new"));
   };
@@ -222,7 +209,6 @@ function HabitPanel(props: {
   };
   useEscapeCloses(!props.back);
   return (
-    // The habit's colour, for the week's done days as in the list's rows.
     <aside
       class="habit-panel"
       aria-label="Habit settings"
@@ -264,7 +250,6 @@ function HabitPanel(props: {
   );
 }
 
-/** Escape closes the panel; a menu in the form takes its own Escape first. */
 function useEscapeCloses(enabled: boolean) {
   useEffect(() => {
     if (!enabled) {
@@ -280,7 +265,6 @@ function useEscapeCloses(enabled: boolean) {
   }, [enabled]);
 }
 
-/** This week's seven days as buttons, so the phone can fix a day. */
 function ThisWeek(props: { habit: HabitView; onChanged: () => void }) {
   const { token } = useApp();
   const { habit } = props;

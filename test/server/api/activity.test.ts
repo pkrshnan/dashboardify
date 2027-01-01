@@ -17,7 +17,6 @@ describe("activity API", () => {
     },
   });
 
-  /** One day's computed tables, as the daily summary writes them. The test server is on UTC. */
   async function seed() {
     const derived = new DerivedStore(join(api.dir, "derived"));
     await derived.write("days", DAY, { steps: 1764, worn_min: 1400 });
@@ -98,7 +97,6 @@ describe("activity API", () => {
     const { body: lifted } = await api.call("/v1/days/2026-11-04/workouts/1807");
 
     expect(body).toMatchObject({ distanceMeters: 5100, stravaActivityId: "16000000001" });
-    // The walk before the run ends 18:00, far from 18:41, so the window is the run's alone.
     expect(body.heartRateStartTime).toBe("2026-11-04T18:36:00Z");
     expect(lifted.distanceMeters).toBeUndefined();
     expect(lifted.stravaActivityId).toBeUndefined();
@@ -130,7 +128,6 @@ describe("activity API", () => {
 
     expect(status).toBe(200);
     expect(body.heartRateStartTime).toBe("2026-11-04T18:02:00Z");
-    // 5 minutes either side of 24: 34 minutes of 15-second steps.
     expect(body.heartRate).toHaveLength(136);
     expect(body.heartRate.slice(19, 25)).toEqual([0, 100, 100, 100, 100, 0]);
   });

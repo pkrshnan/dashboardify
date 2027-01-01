@@ -1,12 +1,8 @@
-// Each exercise's sessions across the daily notes, and the numbers that show overload: the top
-// working weight, the reps at it, an estimated 1RM, and how each session compares with the one
-// before. docs/lifting.md has the rules.
-
 import type { Exercise, LoadLine, WeightUnit } from "../vault/lifting";
 import { exerciseKey } from "./names";
 
 const LB_PER_KG = 2.20462;
-/** A weight typed in the other unit is rounded, so 132.3 lb is 60 kg. Plates step by 0.5 or more. */
+// why: a weight typed in the other unit is rounded: 132.3 lb is 60 kg
 const SAME_WEIGHT = 0.1;
 
 export interface DayLog {
@@ -15,7 +11,6 @@ export interface DayLog {
 }
 
 export interface WorkSet {
-  /** In the history's unit; null for bodyweight. */
   weight: number | null;
   reps: number;
   warmUp: boolean;
@@ -25,39 +20,29 @@ export type Progress = "weight" | "reps" | "same" | "down";
 
 export interface Session {
   date: string;
-  /** In the order done. */
   sets: WorkSet[];
-  /** The heaviest working weight; null for bodyweight. */
   topWeight: number | null;
-  /** The reps of each working set at the top weight; every working set for bodyweight. */
   repsAtTop: number[];
-  /** Epley on the average set at the top weight; null for bodyweight. */
   est1rm: number | null;
-  /** Weight × reps over the working sets. */
   volume: number;
-  /** Against the session before; null for the first, or when only one of them was bodyweight. */
   progress: Progress | null;
 }
 
 export interface Best<T> {
   value: T;
-  /** The first session that reached it. */
   date: string;
 }
 
 export interface Records {
   heaviest: Best<number> | null;
   est1rm: Best<number> | null;
-  /** The most reps at the latest session's top weight. */
   atTop: Best<number[]> | null;
 }
 
 export interface ExerciseHistory {
   key: string;
   title: string;
-  /** The unit of the latest weighted line; lb when there is none. */
   unit: WeightUnit;
-  /** Oldest first. */
   sessions: Session[];
   records: Records;
 }
@@ -67,10 +52,6 @@ interface Entry {
   lines: LoadLine[];
 }
 
-/**
- * Every exercise in `days`, the one done most recently first. `titles` maps a written name's key
- * (an alias, say) to the exercise's title; otherwise the first spelling seen is the title.
- */
 export function exerciseHistories(
   days: DayLog[],
   titles: ReadonlyMap<string, string> = new Map(),
@@ -90,7 +71,6 @@ export function exerciseHistories(
     .sort(byLatestThenTitle);
 }
 
-/** The same exercise twice in a day is one session. */
 function addEntry(entries: Entry[], date: string, lines: LoadLine[]): void {
   const last = entries[entries.length - 1];
   if (last?.date === date) {
@@ -124,7 +104,6 @@ function session(entry: Entry, unit: WeightUnit): Session {
     })),
   );
   const tagged = sets.filter((s) => !s.warmUp);
-  // A log of only warm-ups still says what was lifted.
   const working = tagged.length > 0 ? tagged : sets;
   const topWeight = heaviest(working);
   const repsAtTop = working.filter((s) => sameWeight(s.weight, topWeight)).map((s) => s.reps);
@@ -166,7 +145,6 @@ function sum(values: number[]): number {
   return values.reduce((total, v) => total + v, 0);
 }
 
-/** Heavier wins; at the same weight, more reps at it. */
 function progress(now: Session, before: Session): Progress | null {
   if ((now.topWeight === null) !== (before.topWeight === null)) {
     return null;
@@ -191,7 +169,6 @@ function records(sessions: Session[]): Records {
   };
 }
 
-/** The highest `value`, dated by the first session that reached it. */
 function best(sessions: Session[], value: (s: Session) => number | null): Best<number> | null {
   let found: Best<number> | null = null;
   for (const s of sessions) {

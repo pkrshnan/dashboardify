@@ -3,7 +3,6 @@ import { MINUTE_MS } from "../../../src/health/metrics/types";
 import { walks } from "../../../src/health/metrics/walks";
 import { T0 } from "./fixtures";
 
-/** Steps per minute from T0, one value per minute. */
 function stepping(spm: number[]): Map<number, number> {
   return new Map(spm.map((count, i) => [T0 + i * MINUTE_MS, count]));
 }

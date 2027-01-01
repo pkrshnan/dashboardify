@@ -1,18 +1,12 @@
-// Minimal CSV handling for health metrics. Values are numbers and slugs only (validated by
-// callers), so no quoting or escaping is needed.
+// why: values are numbers and slugs only, so nothing needs quoting
 
 type Row = Record<string, string>;
 
 interface Table {
   columns: Set<string>;
-  /** Rows keyed by their `date` cell. */
   rows: Map<string, Row>;
 }
 
-/**
- * Insert or replace the row for `date`, keeping existing metrics that aren't in `metrics`.
- * Columns are: date, the metrics sorted by name, then source.
- */
 export function upsertCsvRow(
   text: string | null,
   date: string,

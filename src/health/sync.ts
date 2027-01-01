@@ -1,19 +1,14 @@
-// When strap data last reached the server, so the UI and the daily note can show how far behind
-// the health numbers are. RawStore records it on every stored upload in health-raw/sync.json.
-
-/** Epoch ms. `latestSampleTs` is the newest sample stored, `uploadTs` when the last upload landed. */
 export interface HealthSync {
   latestSampleTs: number;
   uploadTs: number;
 }
 
-/** PPG arrives every ~20 min while the strap is in range, so two hours without data is lagging. */
+// why: PPG arrives about every 20 minutes while the strap is in range
 export const LAG_MS = 2 * 3_600_000;
 
-/** Samples dated further ahead than this are a bad clock, not news, and never count as latest. */
+// why: a sample dated further ahead is a bad clock
 const FUTURE_SLACK_MS = 10 * 60_000;
 
-/** The sync record after an upload of samples with these timestamps arrives at `now`. */
 export function nextSync(
   previous: HealthSync | null,
   timestamps: number[],
@@ -28,13 +23,11 @@ export function nextSync(
   return { latestSampleTs: latest, uploadTs: now };
 }
 
-/** How long the newest data is behind `now`, or null while it is within LAG_MS. */
 export function lag(latestSampleTs: number, now: number): number | null {
   const behind = now - latestSampleTs;
   return behind > LAG_MS ? behind : null;
 }
 
-/** "45m", "5h" or "3d". */
 export function shortDuration(ms: number): string {
   const minutes = Math.floor(ms / 60_000);
   if (minutes < 60) {

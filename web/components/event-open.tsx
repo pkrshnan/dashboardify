@@ -1,6 +1,3 @@
-// Opening a calendar event: the panel for the address's `?event=`, so a reminder can open it too,
-// and what makes a row or a stop open one. Shared by Today and Week.
-
 import type { AgendaEvent } from "../../src/home/types";
 import type { Token } from "../api";
 import { setQuery } from "../lib/use-route";
@@ -25,7 +22,6 @@ export function useEventPanel(
   return [panel, open] as const;
 }
 
-/** An event's name: a button when there is a calendar event to open. */
 export function EventName(props: {
   event: AgendaEvent;
   onOpen: (event: string) => void;

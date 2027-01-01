@@ -15,7 +15,7 @@ const DISHOOM = {
   longitude: -0.0773,
 };
 
-// Hand-written in the shapes iCloud and Outlook produce; not captured from a real account.
+// why: hand-written in the shapes iCloud and Outlook produce, not captured
 async function fixture(name: string): Promise<string> {
   return Bun.file(join(import.meta.dir, "fixtures", name)).text();
 }
@@ -26,7 +26,6 @@ const window: ReadOptions = {
   floatingZone: "Europe/London",
 };
 
-/** Occurrences as plain ISO values, for compact expectations. */
 async function read(name: string, options: Partial<ReadOptions> = {}) {
   return readOccurrences(await fixture(name), { ...window, ...options }).map((o) => ({
     ...o,
@@ -102,7 +101,6 @@ describe("readOccurrences", () => {
         recurrenceId: "2026-10-26T09:00:00.000Z",
         recurring: true,
       },
-      // 2 November is an EXDATE.
       {
         title: "Standup",
         start: "2026-11-09T09:00:00.000Z",
@@ -250,7 +248,7 @@ describe("writeEvent", () => {
   });
 
   test("the VTIMEZONE alone gives the right times, for a reader without IANA zones", () => {
-    // Rename the zone so only the written VTIMEZONE can explain the offset.
+    // why: renamed so only the written VTIMEZONE can explain the offset
     const ics = writeEvent({
       ...event,
       start: new Date("2026-07-01T08:00:00Z"),
