@@ -50,7 +50,7 @@ window: a page that is hides the phone's tab bar.
    line says so.
 4. **Tasks, Reminders and Habits**, a panel each. Tasks: what is late or due, then "3 more".
    Reminders: today's all-day events and timed tasks. Hovering a task shows "Won't do" right of
-   it (always there on touch screens): the task leaves, and a line names it with Undo. Habits: a
+   it, and a touch screen swipes it left instead: the task leaves, and a line names it with Undo. Habits: a
    row each, with a ring in the habit's colour that fills when done, and "ticks itself" for those
    that do.
 5. **This week** on desktop: the [week](#week) from today. On the phone, **Tomorrow**: its events,

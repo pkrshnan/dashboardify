@@ -1,4 +1,18 @@
-export function WontDoButton({ text, onClick }: { text: string; onClick: () => void }) {
+import type { ComponentChildren } from "preact";
+import { SwipeAction } from "./swipe";
+
+export function WontDo(props: { text: string; onWontDo: () => void; children: ComponentChildren }) {
+  return (
+    <>
+      <SwipeAction label="Won't do" touchOnly onAction={props.onWontDo}>
+        {props.children}
+      </SwipeAction>
+      <WontDoButton text={props.text} onClick={props.onWontDo} />
+    </>
+  );
+}
+
+function WontDoButton({ text, onClick }: { text: string; onClick: () => void }) {
   return (
     <button
       type="button"

@@ -957,14 +957,51 @@ label.tick-row {
   color: var(--text);
 }
 
-@media (hover: none), (max-width: 639px) {
-  .wont-do {
-    position: static;
-    width: 44px;
-    height: 44px;
-    margin-right: -14px;
-    opacity: 1;
+@media (hover: none) {
+  .wont-do:not(:focus-visible) {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
+}
+
+.swipe {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.swipe.open {
+  overflow: hidden;
+}
+
+.swipe.open .swipe-row {
+  background: var(--panel);
+}
+
+.swipe-row {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.swipe-action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 74px;
+  padding: 0;
+  border: 0;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--type-footnote);
+}
+
+.swipe-action.danger {
+  background: var(--bad);
+  font-size: var(--type-body);
 }
 
 .today-habit {
@@ -4996,29 +5033,6 @@ button.lift-row {
 
 .lift-menu .danger {
   color: var(--bad);
-}
-
-.lift-swipe {
-  position: relative;
-  overflow: hidden;
-}
-
-.lift-delete {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 74px;
-  border: 0;
-  background: var(--bad);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--type-body);
-}
-
-.lift-swipe-row {
-  position: relative;
-  touch-action: pan-y;
 }
 
 .lifting.phone .lift-set {

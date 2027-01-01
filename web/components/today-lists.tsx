@@ -5,7 +5,7 @@ import type { TaskState } from "../../src/vault/tasks";
 import { href } from "../lib/router";
 import { EventName } from "./event-open";
 import { Panel } from "./panel";
-import { WontDoButton } from "./wont-do";
+import { WontDo } from "./wont-do";
 
 const SHOWN = 3;
 
@@ -168,19 +168,27 @@ function TickRow(props: {
   onTick: (done: boolean) => void;
   onWontDo: () => void;
 }) {
+  const row = (
+    <label class={`tick-row${props.done ? " done" : ""}`}>
+      <input
+        type="checkbox"
+        class="ring"
+        checked={props.done}
+        onChange={() => props.onTick(!props.done)}
+      />
+      <span class="ell">{props.text}</span>
+      <span class={`tick-note${props.late ? " late" : ""}`}>{props.note}</span>
+    </label>
+  );
   return (
     <div class="tick-line">
-      <label class={`tick-row${props.done ? " done" : ""}`}>
-        <input
-          type="checkbox"
-          class="ring"
-          checked={props.done}
-          onChange={() => props.onTick(!props.done)}
-        />
-        <span class="ell">{props.text}</span>
-        <span class={`tick-note${props.late ? " late" : ""}`}>{props.note}</span>
-      </label>
-      {!props.done && <WontDoButton text={props.text} onClick={props.onWontDo} />}
+      {props.done ? (
+        row
+      ) : (
+        <WontDo text={props.text} onWontDo={props.onWontDo}>
+          {row}
+        </WontDo>
+      )}
     </div>
   );
 }

@@ -22,7 +22,7 @@ import {
 import { PageHead } from "../components/page-head";
 import { Panel } from "../components/panel";
 import { PickMenu } from "../components/pick-menu";
-import { WontDoButton } from "../components/wont-do";
+import { WontDo } from "../components/wont-do";
 import {
   cancelledItems,
   doneItems,
@@ -679,6 +679,20 @@ function ItemRow(props: {
 }) {
   const { item, onTick, onWontDo, grip } = props;
   const closed = !isOpen(item);
+  const row = (
+    <button
+      type="button"
+      class={`list-item${item.done ? " done" : ""}${item.cancelled ? " cancelled" : ""}`}
+      aria-pressed={closed}
+      onClick={() => onTick(item, !closed)}
+    >
+      <span class="ring" aria-hidden="true" />
+      <span class="list-text">{item.text}</span>
+      {item.note && (
+        <span class={`list-note${/^\d+d late$/.test(item.note) ? " late" : ""}`}>{item.note}</span>
+      )}
+    </button>
+  );
   return (
     <div class={`list-row${props.dragging ? " dragging" : ""}`}>
       {grip && (
@@ -706,21 +720,13 @@ function ItemRow(props: {
           </svg>
         </button>
       )}
-      <button
-        type="button"
-        class={`list-item${item.done ? " done" : ""}${item.cancelled ? " cancelled" : ""}`}
-        aria-pressed={closed}
-        onClick={() => onTick(item, !closed)}
-      >
-        <span class="ring" aria-hidden="true" />
-        <span class="list-text">{item.text}</span>
-        {item.note && (
-          <span class={`list-note${/^\d+d late$/.test(item.note) ? " late" : ""}`}>
-            {item.note}
-          </span>
-        )}
-      </button>
-      {onWontDo && <WontDoButton text={item.text} onClick={() => onWontDo(item)} />}
+      {onWontDo ? (
+        <WontDo text={item.text} onWontDo={() => onWontDo(item)}>
+          {row}
+        </WontDo>
+      ) : (
+        row
+      )}
     </div>
   );
 }
