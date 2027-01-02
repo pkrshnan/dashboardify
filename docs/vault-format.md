@@ -113,7 +113,7 @@ workout_reviews:
 - **`workout_reviews`** come from the Activity page and can be edited. A review applies to the
   workout it overlaps by at least half. `kind` is `running`, `walking`, `volleyball`, `lifting`,
   `workout` or `none`. Malformed entries are skipped.
-- **`feel`, `effort_rpe`, `health_tags`** come from the morning check-in
+- **`feel`, `effort_rpe`, `health_tags`** come from the check-in
   ([health-feedback.md](health-feedback.md)).
 - **`habits`** lists the ids of the habits ticked that day: `habits: [meditate, read]`
   ([habits.md](habits.md)). The server adds and removes ids and drops the key when none are left.

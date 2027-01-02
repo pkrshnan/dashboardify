@@ -84,7 +84,7 @@ registry lists each fact's label, kind, day and default; the page's "Ticks itsel
 | `lights_out` | time, night | the night's `bed_ts`, the start of the sleep window: lying down and still, not sleep onset, so a slow night doesn't break it | `≤ 23:30` |
 | `asleep_min` | minutes, night | `tst_min` | `≥ 420` |
 | `journal` | count | entries under `## Journal` | `≥ 1` |
-| `feel` | 1–5 | the morning check-in | `≥ 1` (checked in at all) |
+| `feel` | 1–5 | the check-in | `≥ 1` (checked in at all) |
 | `reading_min` | minutes | Readwise Books' time read that day ([readwise.md](readwise.md)) | `≥ 20` |
 | `highlights` | count | Readwise highlights taken that day | `≥ 1` |
 
