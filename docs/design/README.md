@@ -163,6 +163,13 @@ exercise shows next time and a row per set: its number (tap for W), weight and r
 ×. The phone puts today's exercises in a sideways bar (long-press for "Remove from workout"),
 swipes a set left to delete it, and has no ×. Every change is saved at once; removing offers Undo.
 
+## Journal page
+
+`#/journal/<day>`, with a stepper for the day. Entries, then the text box and record button. The
+check-in sits above them, or beside them from 960 px. With nothing written the text box is large, except
+on the phone. On the phone the text box is docked to the
+tab bar.
+
 ## Look
 
 Dark mode only (`color-scheme: dark`). The neutrals and the accent come from the time of day's

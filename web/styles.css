@@ -4525,7 +4525,7 @@ button.habit-cell {
   text-decoration: none;
 }
 
-.lift-row[aria-current="page"] {
+.lift-row[aria-current="true"] {
   background: var(--fill);
 }
 
@@ -4823,7 +4823,7 @@ button.habit-cell {
 }
 
 .lift-date {
-  margin: -10px 10px 12px;
+  margin: 0 10px 12px;
   font-size: var(--type-footnote);
 }
 
@@ -4835,6 +4835,7 @@ button.habit-cell {
 button.lift-row {
   flex: 1;
   min-width: 0;
+  margin-left: 0;
   border: 0;
   background: none;
   font: inherit;
@@ -4892,6 +4893,12 @@ button.lift-row {
   font-size: var(--type-headline);
 }
 
+.lift-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 .lift-sets-table {
   display: flex;
   flex-direction: column;
@@ -4899,12 +4906,12 @@ button.lift-row {
 
 .lift-set {
   display: grid;
-  grid-template-columns: 40px 220px 160px minmax(0, 1fr);
+  grid-template-columns: 40px 220px 160px 32px;
   align-items: center;
   gap: 16px;
   min-height: 60px;
   border-bottom: 1px solid var(--line-2);
-  background: var(--bg);
+  background: var(--panel);
 }
 
 .lift-setn {
@@ -5222,7 +5229,26 @@ button.lift-row {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-width: 900px;
+}
+
+.journal-body,
+.journal-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (min-width: 960px) {
+  .journal-body:has(.checkin) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    align-items: start;
+  }
+
+  .journal-body .checkin {
+    order: 1;
+  }
 }
 
 .journal-entries ul {
@@ -5297,23 +5323,44 @@ button.lift-row {
 }
 
 .journal-composer {
-  position: sticky;
-  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 10px;
-  padding: 10px 0 16px;
-  background: var(--bg);
 }
 
 .journal-composer .journal-input {
   flex: 1;
   min-width: 0;
+  min-height: 56px;
+  padding-block: 16px;
 }
 
 .journal-composer .journal-failed {
   width: 100%;
+}
+
+/* why: a day with nothing written is a page to write on, not a thin bar under the title */
+@media (min-width: 640px) and (min-height: 501px), (min-width: 640px) and (pointer: fine) {
+  .journal-none ~ .journal-composer {
+    position: relative;
+  }
+
+  .journal-none ~ .journal-composer > button {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .journal-none ~ .journal-composer .journal-input {
+    flex-basis: 100%;
+    min-height: 260px;
+    padding: 18px 20px 88px;
+  }
+}
+
+.journal-none {
+  display: none;
 }
 
 .journal-failed {
@@ -5367,6 +5414,7 @@ input.journal-tag {
     position: fixed;
     inset: auto 0 calc(55px + env(safe-area-inset-bottom));
     z-index: 10;
+    background: var(--bg);
     padding: 10px max(var(--gutter), env(safe-area-inset-right)) 10px
       max(var(--gutter), env(safe-area-inset-left));
     border-top: 1px solid var(--line-2);
