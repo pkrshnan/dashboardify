@@ -133,6 +133,7 @@ keys `g b`. Look: [design/README.md](design/README.md#habits-page).
   Stretch." and clears it for the next.
 - Phone: the same panels in one column. A habit's name opens its own screen, with this week's seven
   days as large buttons over the settings; "+" opens a New habit screen with the same fields.
+  "Ticks itself from" opens its list within the page there, so it scrolls with the page.
 - Today: a list, a row per habit due today or done; tap ticks or
   unticks it for the habit day. Auto ones tick themselves. A weekly habit already met is left off.
 - Command bar: "Mark habit" once the command bar's commands land (navigation.md, N4).

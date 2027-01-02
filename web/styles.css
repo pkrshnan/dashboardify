@@ -4236,6 +4236,14 @@ button.habit-cell {
   height: 44px;
 }
 
+/* why: a floating box ran under the tab bar, and touching the page to scroll closed it */
+.habits.phone .pick-menu {
+  position: static;
+  max-height: none;
+  margin-top: 6px;
+  overflow: visible;
+}
+
 .habits.phone .pick-menu button {
   min-height: 44px;
 }
