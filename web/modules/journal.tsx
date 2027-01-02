@@ -99,20 +99,26 @@ function JournalDay({ day, home, voice }: { day: string; home: LoadedHome; voice
           onAfter={day < today ? () => go(addDays(day, 1)) : undefined}
         />
       </PageHead>
-      {checkin.due && <Checkin onSave={checkin.save} onSkip={checkin.skip} />}
-      {data.error && <p class="journal-failed">{data.error}</p>}
-      {voice.refused && <p class="journal-failed">The microphone isn't allowed here.</p>}
-      <Entries day={day} timeZone={home.view.timeZone} data={data} voice={voice} />
-      {voice.phase !== "idle" && <RecordingPanel voice={voice} />}
-      {voice.phase === "idle" && day === today && (
-        <Composer
-          day={day}
-          add={data.add}
-          onRecord={
-            canRecord ? () => voice.start(nowIn(home.view.timeZone, new Date()).date) : undefined
-          }
-        />
-      )}
+      <div class="journal-body">
+        {checkin.due && <Checkin onSave={checkin.save} onSkip={checkin.skip} />}
+        <div class="journal-main">
+          {data.error && <p class="journal-failed">{data.error}</p>}
+          {voice.refused && <p class="journal-failed">The microphone isn't allowed here.</p>}
+          <Entries day={day} timeZone={home.view.timeZone} data={data} voice={voice} />
+          {voice.phase !== "idle" && <RecordingPanel voice={voice} />}
+          {voice.phase === "idle" && day === today && (
+            <Composer
+              day={day}
+              add={data.add}
+              onRecord={
+                canRecord
+                  ? () => voice.start(nowIn(home.view.timeZone, new Date()).date)
+                  : undefined
+              }
+            />
+          )}
+        </div>
+      </div>
     </main>
   );
 }
