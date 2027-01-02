@@ -27,7 +27,7 @@ import { Stepper } from "../components/stepper";
 import { Refused, type Server } from "../lib/clip-upload";
 import { nowIn } from "../lib/clock";
 import { addDays, dayLabel } from "../lib/format";
-import { checkinDue, shownDay } from "../lib/journal";
+import { shownDay } from "../lib/journal";
 import { inProgress, journalRows, type Row } from "../lib/journal-rows";
 import { countWord } from "../lib/page-words";
 import { href } from "../lib/router";
@@ -36,7 +36,6 @@ import { useVoice, type Voice } from "../lib/use-voice";
 import { useApp } from "./context";
 import type { LoadedHome, Module, PageProps } from "./types";
 
-const SKIP_KEY = "journal-checkin-skipped";
 const POLL_MS = 3000;
 
 export const journal: Module = {
@@ -84,7 +83,7 @@ function useServer(): Server {
 function JournalDay({ day, home, voice }: { day: string; home: LoadedHome; voice: Voice }) {
   const today = home.view.date;
   const data = useEntries(day, voice.sent);
-  const checkin = useCheckin(day, today, home.now.minutes);
+  const checkin = useCheckin(day);
   const go = (to: string) =>
     navigate(href(to === today ? "/journal" : `/journal/${to}`), { replace: true });
   const canRecord = data.canRecord && voice.supported;
@@ -100,9 +99,10 @@ function JournalDay({ day, home, voice }: { day: string; home: LoadedHome; voice
         />
       </PageHead>
       <div class="journal-body">
-        {checkin.due && <Checkin onSave={checkin.save} onSkip={checkin.skip} />}
+        {checkin.saved && <Checkin saved={checkin.saved} onSave={checkin.save} />}
         <div class="journal-main">
           {data.error && <p class="journal-failed">{data.error}</p>}
+          {checkin.error && <p class="journal-failed">{checkin.error}</p>}
           {voice.refused && <p class="journal-failed">The microphone isn't allowed here.</p>}
           <Entries day={day} timeZone={home.view.timeZone} data={data} voice={voice} />
           {voice.phase !== "idle" && <RecordingPanel voice={voice} />}
@@ -282,43 +282,20 @@ function useRecordings(day: string, guard: ReturnType<typeof useGuard>["guard"])
   return { ...state, loadRecordings };
 }
 
-function useCheckin(day: string, today: string, minutes: number) {
+function useCheckin(day: string) {
   const { token } = useApp();
-  const { guard } = useGuard();
-  const [rated, setRated] = useState<boolean | null>(null);
-  const [skipped, setSkipped] = useState(readSkipped);
-  const morning = checkinDue({ day, today, minutes, rated: false, skipped });
+  const { error, guard } = useGuard();
+  const [saved, setSaved] = useState<CheckinView | null>(null);
   useEffect(() => {
-    if (morning) {
-      guard(async () => setRated((await fetchCheckin(token, day)).feel !== undefined));
-    }
-  }, [token, day, morning, guard]);
+    guard(async () => setSaved(await fetchCheckin(token, day)));
+  }, [token, day, guard]);
   return {
-    due: morning && rated === false,
+    saved,
+    error,
     save: (checkin: CheckinView) =>
       guard(async () => {
         await updateCheckin(token, day, checkin);
-        setRated(true);
+        setSaved(checkin);
       }),
-    skip: () => {
-      writeSkipped(today);
-      setSkipped(today);
-    },
   };
-}
-
-function readSkipped(): string | null {
-  try {
-    return localStorage.getItem(SKIP_KEY);
-  } catch {
-    return null;
-  }
-}
-
-function writeSkipped(day: string): void {
-  try {
-    localStorage.setItem(SKIP_KEY, day);
-  } catch {
-    // why: private mode refuses storage, so the skip lasts until the page closes
-  }
 }

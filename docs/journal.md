@@ -7,7 +7,7 @@ text lives in the daily note; recordings stay on the server. Status: planned.
 
 - Write or record an entry in one tap from the Journal page.
 - Speak freely and get readable text, without audio or text leaving the server.
-- Do it daily: the morning check-in, a habit that ticks itself and an evening reminder.
+- Do it daily: the check-in, a habit that ticks itself and an evening reminder.
 - Read and edit entries in the app or in Obsidian.
 
 Not goals: prompts, search, summaries, "on this day", offline use, tidying typed text or Siri.
@@ -17,7 +17,7 @@ Not goals: prompts, search, summaries, "on this day", offline use, tidying typed
 | Area | Decision |
 | --- | --- |
 | Storage | `- HH:MM text` under `## Journal` in the daily note, several a day. After midnight is the new day. |
-| Check-in | Feel, effort and tags, before 12:00, on the first visit of a day without one. Skipping hides it for the day on that device. Later visits never ask, so `feel` stays a morning rating. |
+| Check-in | Feel, effort and tags, always on the page, for the day shown. Saved answers stay there and can be changed. |
 | Typed entries | Saved as written, editable |
 | Voice | Recorded in the app, transcribed by whisper.cpp (`large-v3-turbo`) on the server. The raw transcript goes into the note first. |
 | Tidying | `gemma4:12b` through Ollama fixes punctuation, paragraphs, fillers, false starts and clear mishearings. It never rephrases, summarises or drops a thought. |
@@ -91,7 +91,7 @@ recordings keep their audio and can be retried.
 A `journal` module at `#/journal/:date?`, as in [navigation.md](navigation.md#places).
 
 - A day stepper, that day's entries, a text box and a large record button.
-- The check-in above them when it is due.
+- The check-in above them.
 - Each entry: edit, delete, and for voice, play and "show original".
 - Recording is saved to the phone in chunks as you talk, and removed once the server has it.
   A clip that arrives after the server finished its recording becomes an entry of its own.
@@ -131,6 +131,6 @@ Artboards approved 31 Dec.
 | J4 | Transcription | Whisper client and queue, raw text into the note; the homeserver compose PR | Restart resumes; silence; failure and retry; deleted while running |
 | J5 | Tidying | Ollama client and the checks on its output | A long cut, too short or too long keeps raw; edit wins; model down |
 | J6 | Cleanup | The 7-day removal of recordings whose line is gone | Moved to another day; missing note; before 7 days |
-| J7 | Journal page | Check-in, typed entries, stepper, edit, delete | Check-in only before 12:00; failed save keeps the text |
+| J7 | Journal page | Check-in, typed entries, stepper, edit, delete | Check-in only before 12:00 (since dropped); failed save keeps the text |
 | J8 | Voice on the page | Recorder, wake lock, retry, play, original | Mute, hide and stall start a new clip; audio survives a reload; upload failure |
 | J9 | Reminder | The 21:00 push and its setting | Skipped after an entry; off; once a day |

@@ -17,12 +17,14 @@ const ENTRY = {
 let calls: { method: string; url: string; body: Record<string, unknown> | undefined }[];
 let offline: boolean;
 let recordings: Record<string, unknown>[];
+let checkin: Record<string, unknown>;
 let original: typeof fetch;
 
 beforeEach(() => {
   calls = [];
   offline = false;
   recordings = [];
+  checkin = {};
   original = globalThis.fetch;
   globalThis.fetch = (async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
@@ -41,7 +43,7 @@ afterEach(() => {
 
 function answerFor(url: string): unknown {
   if (url.includes("checkin")) {
-    return {};
+    return checkin;
   }
   if (url.includes("recordings")) {
     return { recordings, transcriptionEnabled: true };
@@ -75,23 +77,30 @@ describe("Journal page", () => {
     expect(page.getByRole("heading", { level: 1 }).textContent).toBe("One entry today.");
   });
 
-  test("saves the morning check-in", async () => {
+  test("saves the check-in", async () => {
     const page = show();
 
     const feel = await page.findByRole("group", { name: "Feel, 1 to 5" });
     fireEvent.click(within(feel).getByRole("button", { name: "4" }));
     fireEvent.click(page.getByRole("button", { name: "poor sleep" }));
-    fireEvent.click(page.getByRole("button", { name: "Save" }));
+    fireEvent.click(await page.findByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(sent("PATCH")[0]?.body).toEqual({ feel: 4, tags: ["poor-sleep"] }));
+    expect(await page.findByRole("button", { name: "Saved" })).toBeTruthy();
   });
 
-  test("doesn't ask for a check-in in the afternoon", async () => {
+  test("shows the saved check-in in the afternoon, and takes a tag back", async () => {
+    checkin = { feel: 2, tags: ["sick"] };
     const page = show(15 * 60);
 
-    await page.findByText("Gym felt heavy.");
+    await page.findByRole("button", { name: "Saved" });
+    const tag = page.getByRole("button", { name: "sick" });
+    expect(tag.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(tag);
+    fireEvent.click(page.getByRole("button", { name: "Save" }));
 
-    expect(page.queryByText("How do you feel?")).toBeNull();
+    await waitFor(() => expect(sent("PATCH")[0]?.body).toEqual({ feel: 2, tags: [] }));
+    expect(sent("PATCH")[0]?.url).toContain("updateMask=feel,rpe,tags");
   });
 
   test("keeps the words when saving fails, and retries with the same id", async () => {

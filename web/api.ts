@@ -1577,7 +1577,8 @@ export async function fetchCheckin(token: Token, day: string): Promise<CheckinVi
 }
 
 export async function updateCheckin(token: Token, day: string, checkin: CheckinView) {
-  await call(token, `/v1/days/${day}/checkin`, {
+  // why: the mask clears an effort or tags that were taken back
+  await call(token, `/v1/days/${day}/checkin?updateMask=feel,rpe,tags`, {
     method: "PATCH",
     body: JSON.stringify(checkin),
   });

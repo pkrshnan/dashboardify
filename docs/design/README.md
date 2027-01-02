@@ -166,7 +166,7 @@ swipes a set left to delete it, and has no ×. Every change is saved at once; re
 ## Journal page
 
 `#/journal/<day>`, with a stepper for the day. Entries, then the text box and record button. The
-check-in sits above them, or beside them from 960 px. With nothing written the text box is large, except
+check-in, filled with what was saved, sits above them, or beside them from 960 px. With nothing written the text box is large, except
 on the phone. On the phone the text box is docked to the
 tab bar.
 

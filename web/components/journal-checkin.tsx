@@ -3,10 +3,12 @@ import type { CheckinView } from "../api";
 import { CHECKIN_TAGS, tagOf } from "../lib/journal";
 import { Panel } from "./panel";
 
-export function Checkin(props: { onSave: (checkin: CheckinView) => void; onSkip: () => void }) {
-  const [feel, setFeel] = useState<number | undefined>();
-  const [rpe, setRpe] = useState<number | undefined>();
-  const [tags, setTags] = useState<string[]>([]);
+export function Checkin(props: { saved: CheckinView; onSave: (checkin: CheckinView) => void }) {
+  const { saved } = props;
+  const [feel, setFeel] = useState(saved.feel);
+  const [rpe, setRpe] = useState(saved.rpe);
+  const [tags, setTags] = useState(saved.tags ?? []);
+  const changed = feel !== saved.feel || rpe !== saved.rpe || !sameTags(tags, saved.tags ?? []);
   return (
     <Panel title="How do you feel?" class="checkin">
       <Scale label="Feel, 1 to 5" from={1} to={5} value={feel} onPick={setFeel} />
@@ -17,17 +19,18 @@ export function Checkin(props: { onSave: (checkin: CheckinView) => void; onSkip:
         <button
           type="button"
           class="pill-button primary"
-          disabled={feel === undefined}
+          disabled={!changed || feel === undefined}
           onClick={() => props.onSave({ feel, rpe, tags })}
         >
-          Save
-        </button>
-        <button type="button" class="pill-button" onClick={props.onSkip}>
-          Skip
+          {saved.feel !== undefined && !changed ? "Saved" : "Save"}
         </button>
       </div>
     </Panel>
   );
+}
+
+function sameTags(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((tag) => b.includes(tag));
 }
 
 function Scale(props: {
