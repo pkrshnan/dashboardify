@@ -79,6 +79,7 @@ both opens every secret.
 | `devices revoke <id>` | Its token stops working on the next request |
 | `key show` | The key as base64, for your password manager |
 | `rotate-key` | A new key, every secret re-sealed. Refuses while the server runs. |
+| `notify <title> [body]` | Sends a notification now to every browser that has them on; fails if none got it |
 | `strava connect` | Asks for your Strava app's ID and secret, prints the approval link, takes the address you land on |
 | `strava disconnect` | Revokes access at Strava and forgets the account |
 | `strava status` | The athlete, whether it works, the last sync |

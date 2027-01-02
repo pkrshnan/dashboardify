@@ -1,5 +1,7 @@
 import { join, resolve } from "node:path";
 import "../src/calendar/accounts";
+import { Notifier } from "../src/notifications/notifier";
+import { PushStore } from "../src/notifications/push-store";
 import { ReadwiseAccounts } from "../src/readwise/account";
 import { ReadingCache } from "../src/readwise/cache";
 import { ReadwiseAuthFailed, ReadwiseClient, ReadwiseUnavailable } from "../src/readwise/client";
@@ -39,6 +41,9 @@ async function run(store: SettingsStore, key: Uint8Array): Promise<number> {
   if (command === "export") {
     return exportCommand(store);
   }
+  if (command === "notify") {
+    return notify(store, args[0]?.trim() ?? "", args.slice(1).join(" "));
+  }
   switch (`${command ?? ""} ${args[0] ?? ""}`.trim()) {
     case "devices add":
       return devicesAdd(store, args.slice(1).join(" "));
@@ -67,7 +72,7 @@ async function run(store: SettingsStore, key: Uint8Array): Promise<number> {
       return readwiseSync(store);
     default:
       console.error(
-        "Usage: bun run settings export [--out file] | devices add <name> | devices list | devices revoke <id> | key show | rotate-key | strava connect | strava disconnect | strava status | readwise connect | readwise disconnect | readwise status | readwise sync",
+        "Usage: bun run settings export [--out file] | devices add <name> | devices list | devices revoke <id> | key show | rotate-key | notify <title> [body] | strava connect | strava disconnect | strava status | readwise connect | readwise disconnect | readwise status | readwise sync",
       );
       return 2;
   }
@@ -83,6 +88,21 @@ async function exportCommand(store: SettingsStore): Promise<number> {
     process.stdout.write(toml);
   }
   return 0;
+}
+
+async function notify(store: SettingsStore, title: string, body: string): Promise<number> {
+  if (!title) {
+    console.error("Usage: bun run settings notify <title> [body]");
+    return 2;
+  }
+  const push = new PushStore(store);
+  if (push.count() === 0) {
+    console.error("No browser has notifications on. Turn them on in Settings.");
+    return 1;
+  }
+  const { sent, failed } = await new Notifier(push).announce(title, body);
+  console.log(`Sent to ${sent}, failed for ${failed}.`);
+  return sent > 0 ? 0 : 1;
 }
 
 function devicesAdd(store: SettingsStore, name: string): number {

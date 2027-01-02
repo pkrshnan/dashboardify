@@ -18,12 +18,22 @@ export interface PushResult {
   failed: number;
 }
 
+const ANNOUNCE_TTL_S = 86_400;
+
 export class Notifier {
   constructor(
     readonly store: PushStore,
     private readonly fetchPush?: (request: Request) => Promise<Response>,
     private readonly log: (line: string) => void = console.warn,
   ) {}
+
+  announce(title: string, body: string): Promise<PushResult> {
+    return this.push(
+      this.store.targets(),
+      { title: title.slice(0, 120), body: body.slice(0, 240), tag: "", url: "/#/" },
+      { ttl: ANNOUNCE_TTL_S, urgency: "high" },
+    );
+  }
 
   async push(targets: Target[], message: PushMessage, delivery: Delivery): Promise<PushResult> {
     const keys = this.store.keys();
