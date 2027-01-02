@@ -5340,6 +5340,29 @@ button.lift-row {
   width: 100%;
 }
 
+/* why: a day with nothing written is a page to write on, not a thin bar under the title */
+@media (min-width: 640px) and (min-height: 501px), (min-width: 640px) and (pointer: fine) {
+  .journal-none ~ .journal-composer {
+    position: relative;
+  }
+
+  .journal-none ~ .journal-composer > button {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .journal-none ~ .journal-composer .journal-input {
+    flex-basis: 100%;
+    min-height: 260px;
+    padding: 18px 20px 88px;
+  }
+}
+
+.journal-none {
+  display: none;
+}
+
 .journal-failed {
   margin: 0;
   color: #ff9f0a;

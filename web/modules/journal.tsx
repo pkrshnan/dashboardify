@@ -135,7 +135,7 @@ function Entries(props: {
   );
   const rows = journalRows(data.entries ?? [], data.recordings, waiting);
   if (rows.length === 0) {
-    return null;
+    return data.entries && <div class="journal-none" />;
   }
   return (
     <Panel title="Entries" class="journal-entries">
